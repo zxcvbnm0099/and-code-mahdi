@@ -37,19 +37,52 @@ jobs:
             build/generated/runtime-jni
           key: runtime-assets-${{ hashFiles('runtime_tools/**', 'scripts/prepare_android_runtime_*.py') }}
 
-      - name: Build installable APK (githubDebug, universal 32-bit + 64-bit)
-        run: ./gradlew :app:assembleGithubDebug --no-daemon
-
-      - name: Prepare permanent latest APK filename
+      - name: Decode and verify permanent signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.CODE_MAHDI_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.CODE_MAHDI_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.CODE_MAHDI_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.CODE_MAHDI_KEY_PASSWORD }}
         run: |
-          SRC="$(find app/build/outputs/apk/github/debug -name '*.apk' | head -n 1)"
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "ERROR: Missing CODE_MAHDI_KEYSTORE_* secrets. Refusing to publish APK signed with a random ephemeral debug key." >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/code-mahdi.p12"
+          keytool -list -storetype PKCS12 \
+            -keystore "$RUNNER_TEMP/code-mahdi.p12" \
+            -storepass "$STORE_PASS" \
+            -alias "$KEY_ALIAS"
+
+      - name: Build signed universal APK (githubRelease, 32-bit + 64-bit, V1+V2+V3)
+        env:
+          AND_CODE_STORE_FILE: ${{ runner.temp }}/code-mahdi.p12
+          AND_CODE_STORE_PASSWORD: ${{ secrets.CODE_MAHDI_KEYSTORE_PASSWORD }}
+          AND_CODE_KEY_ALIAS: ${{ secrets.CODE_MAHDI_KEY_ALIAS }}
+          AND_CODE_KEY_PASSWORD: ${{ secrets.CODE_MAHDI_KEY_PASSWORD }}
+        run: ./gradlew -Pkotlin.daemon.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" :app:assembleGithubRelease --no-daemon
+
+      - name: Verify APK signature & prepare permanent latest APK filenames
+        run: |
+          SRC="$(find app/build/outputs/apk/github/release -name '*.apk' ! -name '*-unsigned.apk' | head -n 1)"
           test -n "$SRC"
           cp "$SRC" and-code-mahdi.apk
           cp "$SRC" code-mahdi.apk
           ls -lh and-code-mahdi.apk code-mahdi.apk
-          unzip -l code-mahdi.apk | grep -E "lib/.*\.so$" | head -n 40 || true
+
+          APKSIGNER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs code-mahdi.apk
+
+          echo "=== Packaged ABIs ==="
+          unzip -l code-mahdi.apk | grep -E "lib/.*\.so$" | awk '{print $4}' | cut -d/ -f2 | sort -u
+
           sha256sum and-code-mahdi.apk > and-code-mahdi.apk.sha256
           sha256sum code-mahdi.apk > code-mahdi.apk.sha256
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/code-mahdi.p12"
 
       - name: Publish/Update latest GitHub Release
         env:
@@ -58,14 +91,18 @@ jobs:
           VERSION="$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')"
           TAG="latest"
           TITLE="CODE MAHDI — Latest Build (v${VERSION})"
-          NOTES="Automated installable APK built from \`main\` commit \`${GITHUB_SHA::8}\` (version \`v${VERSION}\`, package \`com.mahdi.andcode\` — installs side-by-side next to original AndCode).
+          NOTES="Automated permanently-signed release APK built from \`main\` commit \`${GITHUB_SHA::8}\` (version \`v${VERSION}\`, package \`com.mahdi.andcode\` — installs side-by-side next to original AndCode).
 
-          - **CODE MAHDI side-by-side edition** (\`com.mahdi.andcode\`)
-          - **ModeAgent 6.23 Pro integration**: 30-section Core + 34-section Build guides, instant Intent Analyzer, one-tap presets, FileClassifier with magic-byte APK detection
-          - **Aurum Gold Luxury Theme & Animated Background** (GPU-accelerated Compose Canvas)
-          - **Project Status & Smart Diagnostics Dashboard** (live DNS, ABI, storage meter, agents matrix, safe cache cleaner, report copy)
-          - **All-agent DNS/hosts sync & mirror failover** (OpenCode, Claude Code, Codex, Antigravity)
-          - **Auto 32-bit (\`armeabi-v7a\`) & 64-bit (\`arm64-v8a\`, \`x86_64\`)** native PRoot binaries
+          - **Permanent Release Signing (V1+V2+V3)**: every future update installs cleanly over the previous version without \"App not installed\" errors.
+            - Signing SHA-256: \`AC:48:F5:EC:E0:2A:58:03:1C:1F:28:6C:0E:DB:6F:65:7D:1F:2E:D4:48:75:B0:32:8E:19:1A:AE:B0:38:36:90\`
+            - Note: if upgrading from an older build before \`v1.2.84\` (which used ephemeral runner debug keys), uninstall that old build **once** before installing \`v1.2.84\`. All future updates from \`v1.2.84+\` will install directly on top without uninstalling.
+          - **R8 Optimized Release Build**: smaller APK, faster startup, smoother animations.
+          - **CODE MAHDI side-by-side edition** (\`com.mahdi.andcode\`) with new **MC / MAHDI CODE** icon & no startup star popup.
+          - **ModeAgent 6.23 Pro integration**: 30-section Core + 34-section Build guides, instant Intent Analyzer, presets (incl. Senior Architect), FileClassifier, Clean Markdown, Token Counter, Prompt Export, and PDF/MD Report Exporter.
+          - **Aurum Gold Luxury Theme & Animated Background** + animated Onboarding.
+          - **Project Status & Smart Diagnostics Dashboard** (live DNS/network latency probe, Sync DNS, ABI badge, storage meter, agents matrix, safe cache cleaner, report copy).
+          - **All-agent DNS/hosts sync & mirror failover** (OpenCode, Claude Code, Codex, Antigravity).
+          - **Auto 32-bit (\`armeabi-v7a\`) & 64-bit (\`arm64-v8a\`, \`x86_64\`)** native PRoot binaries.
 
           Permanent latest download links:
           - https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/code-mahdi.apk

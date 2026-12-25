@@ -148,8 +148,8 @@ android {
         applicationId = "com.mahdi.andcode"
         minSdk = 26
         targetSdk = 35
-        versionCode = 114
-        versionName = "1.2.83"
+        versionCode = 115
+        versionName = "1.2.84"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "IS_PLAY_DISTRIBUTION", "false")
 
@@ -212,6 +212,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
