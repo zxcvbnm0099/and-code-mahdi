@@ -29,6 +29,35 @@
       ],
       "termux_arch": "aarch64"
     },
+    "armeabi-v7a": {
+      "packages": [
+        {
+          "depends": [
+            "libandroid-shmem",
+            "libtalloc"
+          ],
+          "filename": "pool/main/p/proot/proot_5.1.107.105_arm.deb",
+          "name": "proot",
+          "sha256": "6f09d7c90c516b1d83a4260fa7cb6735d3b80bb672b2a7a94cecb2f72382d72e",
+          "version": "5.1.107.105"
+        },
+        {
+          "depends": [],
+          "filename": "pool/main/liba/libandroid-shmem/libandroid-shmem_0.7_arm.deb",
+          "name": "libandroid-shmem",
+          "sha256": "5832fd11dca9be2a288dd8fbc2b2799b289c812c7a8764f1f8234c425aa64ce5",
+          "version": "0.7"
+        },
+        {
+          "depends": [],
+          "filename": "pool/main/libt/libtalloc/libtalloc_2.6.0_arm.deb",
+          "name": "libtalloc",
+          "sha256": "4d158f3035a909f68ee3fe52533101b9437d3ee780382c54f5e4128ee66e96dc",
+          "version": "2.6.0"
+        }
+      ],
+      "termux_arch": "arm"
+    },
     "x86_64": {
       "packages": [
         {

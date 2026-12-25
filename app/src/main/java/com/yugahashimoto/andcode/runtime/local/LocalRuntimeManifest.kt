@@ -29,17 +29,27 @@ data class LocalRuntimeManifest(
 data class LocalRuntimeArchitecture(
     @SerialName("alpineUrl") val alpineUrl: String,
     @SerialName("alpineSha256") val alpineSha256: String,
-    @SerialName("openCodeUrl") val openCodeUrl: String,
-    @SerialName("openCodeSha256") val openCodeSha256: String,
+    @SerialName("openCodeUrl") val openCodeUrl: String = "",
+    @SerialName("openCodeSha256") val openCodeSha256: String = "",
+    @SerialName("openCodeInstallMode") val openCodeInstallMode: String = INSTALL_MODE_ARCHIVE,
 ) {
+    val usesArchiveOpenCode: Boolean get() = openCodeInstallMode == INSTALL_MODE_ARCHIVE
+
     fun validate(abi: String) {
         require(alpineUrl.startsWith("https://")) { "Alpine URL for $abi must use HTTPS" }
-        require(openCodeUrl.startsWith("https://")) { "OpenCode URL for $abi must use HTTPS" }
         require(SHA256.matches(alpineSha256)) { "Invalid Alpine SHA-256 for $abi" }
-        require(SHA256.matches(openCodeSha256)) { "Invalid OpenCode SHA-256 for $abi" }
+        require(openCodeInstallMode == INSTALL_MODE_ARCHIVE || openCodeInstallMode == INSTALL_MODE_NPM) {
+            "Unsupported OpenCode install mode for $abi: $openCodeInstallMode"
+        }
+        if (usesArchiveOpenCode) {
+            require(openCodeUrl.startsWith("https://")) { "OpenCode URL for $abi must use HTTPS" }
+            require(SHA256.matches(openCodeSha256)) { "Invalid OpenCode SHA-256 for $abi" }
+        }
     }
 
     companion object {
+        const val INSTALL_MODE_ARCHIVE = "archive"
+        const val INSTALL_MODE_NPM = "npm"
         private val SHA256 = Regex("^[a-f0-9]{64}$")
     }
 }

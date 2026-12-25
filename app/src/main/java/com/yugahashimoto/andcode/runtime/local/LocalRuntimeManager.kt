@@ -662,7 +662,7 @@ class LocalRuntimeManager(
 
     companion object {
         private const val METADATA_FILE = "metadata.json"
-        private val SUPPORTED_ABIS = setOf("arm64-v8a", "x86_64")
+        private val SUPPORTED_ABIS = setOf("armeabi-v7a", "arm64-v8a", "x86_64")
 
         /** Maps raw exceptions to clearer, actionable messages while keeping the original detail. */
         internal fun classifyInstallError(error: Throwable): String {

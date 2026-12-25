@@ -7,12 +7,13 @@ import re
 from pathlib import Path
 
 
-ANDROID_ABIS = ("arm64-v8a", "x86_64")
+ANDROID_ABIS = ("armeabi-v7a", "arm64-v8a", "x86_64")
 NATIVE_EXECUTABLES = {
     "bin/proot": "libopencode_android_proot.so",
     "libexec/proot/loader": "libopencode_android_proot_loader.so",
     "libexec/proot/loader32": "libopencode_android_proot_loader32.so",
 }
+OPTIONAL_32BIT_EXECUTABLES = {"libexec/proot/loader32"}
 RUNTIME_LIBRARIES = {
     # pattern -> (destination name, required). The talloc SONAME tracks the package
     # version (e.g. libtalloc.so.2.4.3, .2.5.0, or .2.6.0 after the 2.6.0 bump), so it is matched by
@@ -63,6 +64,8 @@ def copy_abi(linux_assets_dir: Path, output_dir: Path, abi: str) -> None:
     for source_relative, destination_name in sorted(NATIVE_EXECUTABLES.items()):
         source = prefix_dir / source_relative
         if not source.is_file():
+            if abi == "armeabi-v7a" and source_relative in OPTIONAL_32BIT_EXECUTABLES:
+                continue
             raise FileNotFoundError(f"Required Android runtime executable missing: {source}")
         destination = abi_output / destination_name
         shutil.copy2(source, destination)

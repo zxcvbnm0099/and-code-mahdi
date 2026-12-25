@@ -233,7 +233,8 @@ private fun RuntimeSummaryCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(10.dp))
-        MetricRow("ABI", diagnostics?.abi ?: android.os.Build.SUPPORTED_ABIS.firstOrNull().orEmpty())
+        val rawAbi = diagnostics?.abi ?: android.os.Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
+        MetricRow("ABI", com.yugahashimoto.andcode.feature.onboarding.formatDeviceArchBadge(rawAbi))
         diagnostics?.process?.let { process ->
             MetricRow("PID", process.pid?.toString() ?: stringResource(R.string.unavailable_value))
             MetricRow(

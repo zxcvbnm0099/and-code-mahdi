@@ -36,7 +36,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUTPUT_DIR="$REPO_ROOT/build/termux-debs"
 
 PACKAGES=(libandroid-shmem libtalloc proot)
-TERMUX_ARCHES=(aarch64 x86_64)
+TERMUX_ARCHES=(arm aarch64 x86_64)
 
 usage() {
   cat <<'USAGE'

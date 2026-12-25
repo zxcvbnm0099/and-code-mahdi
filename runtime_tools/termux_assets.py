@@ -16,6 +16,7 @@ TERMUX_PREFIX = "/data/data/com.termux/files/usr"
 ANDROID_LINUX_ASSET_ROOT = "opencode-runtime"
 
 ANDROID_TO_TERMUX_ARCH = {
+    "armeabi-v7a": "arm",
     "arm64-v8a": "aarch64",
     "x86_64": "x86_64",
 }

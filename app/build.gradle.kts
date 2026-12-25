@@ -153,11 +153,10 @@ android {
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "IS_PLAY_DISTRIBUTION", "false")
 
-        // The on-device runtime (see ANDROID_ABIS in scripts/prepare_android_runtime_native_libs.py)
-        // only exists for these two ABIs. Without the filter JNA and Vosk drag in libraries for
-        // armeabi, mips, mips64, x86 and armeabi-v7a that nothing can use.
+        // Include 32-bit ARM alongside 64-bit ARM and x86_64 so APKs install and run across
+        // both 32-bit and 64-bit Android devices (with npm fallback for 32-bit OpenCode).
         ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -34,14 +34,14 @@ class EmbeddedCommandSuite(
             nativeLibraryDirectory = File(context.applicationInfo.nativeLibraryDir),
             runtimeDirectory = runtimeDirectory,
             abi = abi,
-            requireLoader32 = !BuildConfig.IS_PLAY_DISTRIBUTION,
+            requireLoader32 = !BuildConfig.IS_PLAY_DISTRIBUTION && abi != "armeabi-v7a",
         )
 
     companion object {
         const val PROOT_LIBRARY_NAME = "libopencode_android_proot.so"
         internal const val LOADER_LIBRARY_NAME = "libopencode_android_proot_loader.so"
         internal const val LOADER32_LIBRARY_NAME = "libopencode_android_proot_loader32.so"
-        private val SUPPORTED_ABIS = setOf("arm64-v8a", "x86_64")
+        private val SUPPORTED_ABIS = setOf("armeabi-v7a", "arm64-v8a", "x86_64")
 
         internal fun resolveInstalledPaths(
             nativeLibraryDirectory: File,

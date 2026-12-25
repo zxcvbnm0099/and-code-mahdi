@@ -109,14 +109,25 @@ class LocalRuntimeManagerTest {
     }
 
     @Test
-    fun `unsupported abi is reported`() {
+    fun `armeabi-v7a without metadata is not installed`() {
         val manager =
             LocalRuntimeManager(
                 runtimeDirectory = temporaryFolder.root,
                 abi = "armeabi-v7a",
             )
 
-        assertEquals(LocalRuntimeStatus.UnsupportedAbi("armeabi-v7a"), manager.status())
+        assertEquals(LocalRuntimeStatus.NotInstalled, manager.status())
+    }
+
+    @Test
+    fun `unsupported abi is reported`() {
+        val manager =
+            LocalRuntimeManager(
+                runtimeDirectory = temporaryFolder.root,
+                abi = "mips",
+            )
+
+        assertEquals(LocalRuntimeStatus.UnsupportedAbi("mips"), manager.status())
     }
 
     @Test

@@ -130,8 +130,9 @@ class LocalRuntimeInstaller(
                     onShared,
                 )
                 val withOpenCode = LocalAgent.OPEN_CODE in requestedAgents
+                val useOpenCodeArchive = withOpenCode && architecture.usesArchiveOpenCode
                 val openCodeArchive =
-                    File(cache, openCodeArchiveName(manifest.openCodeVersion, abi)).takeIf { withOpenCode }?.also { archive ->
+                    File(cache, openCodeArchiveName(manifest.openCodeVersion, abi)).takeIf { useOpenCodeArchive }?.also { archive ->
                         download(
                             architecture.openCodeUrl,
                             archive,
@@ -148,9 +149,14 @@ class LocalRuntimeInstaller(
                 alpineArchive.inputStream().use { RuntimeArchive.extractTarGz(it, rootfs) }
 
                 val openCodeBinary =
-                    openCodeArchive?.let { archive ->
+                    if (openCodeArchive != null) {
                         onShared(0.85f, context.getString(R.string.install_step_extracting_opencode))
-                        extractOpenCode(archive, staging, rootfs)
+                        extractOpenCode(openCodeArchive, staging, rootfs)
+                    } else if (withOpenCode && !architecture.usesArchiveOpenCode) {
+                        onShared(0.85f, context.getString(R.string.install_step_extracting_opencode))
+                        installOpenCodeViaScript(rootfs, commandSuite, manifest.openCodeVersion)
+                    } else {
+                        null
                     }
                 configureRootfs(rootfs, commandSuite)
                 val antigravityRootfs =
@@ -487,6 +493,65 @@ class LocalRuntimeInstaller(
         return AntigravityInstaller(runtimeDirectory, downloader).installInto(rootfs, onProgress, release)
     }
 
+    private fun installOpenCodeViaScript(
+        rootfs: File,
+        suite: EmbeddedCommandSuite.Paths,
+        version: String,
+    ): File {
+        configureBaseRootfsLayout(rootfs, chmod)
+        installAndroidHelperScripts(rootfs)
+        val prootTmp = File(runtimeDirectory, "proot-tmp").apply { mkdirs() }
+        val logFile =
+            File(runtimeDirectory, "logs/opencode-install.log").apply {
+                parentFile?.mkdirs()
+                delete()
+            }
+        InstallDetailsTracker.showLog(logFile)
+        val command =
+            listOf(
+                suite.proot.absolutePath,
+                "--kill-on-exit",
+                "--link2symlink",
+                "-0",
+                "-r",
+                rootfs.absolutePath,
+                "-b",
+                "/dev",
+                "-b",
+                "/proc",
+                "-b",
+                "/sys",
+                "-b",
+                "/system",
+                "-w",
+                "/root",
+                "/bin/sh",
+                "/usr/local/bin/opencode-install.sh",
+            )
+        val process =
+            ProcessBuilder(command)
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.to(logFile))
+                .apply {
+                    environment().putAll(suite.environment())
+                    environment()["PROOT_TMP_DIR"] = prootTmp.absolutePath
+                    environment()["OPENCODE_VERSION"] = version
+                    environment()["OPENCODE_CLEAN"] = "1"
+                }
+                .start()
+        val completed = process.waitFor(10, java.util.concurrent.TimeUnit.MINUTES)
+        if (!completed) {
+            process.destroyForcibly()
+            error("OpenCode installation timed out for $abi.")
+        }
+        val binary = File(rootfs, "usr/local/bin/opencode")
+        require(process.exitValue() == 0 && binary.isFile) {
+            "OpenCode could not be installed for $abi.\n\nLast log lines:\n" +
+                runCatching { logFile.readText().takeLast(3_000) }.getOrDefault("")
+        }
+        return binary
+    }
+
     private fun extractOpenCode(
         archive: File,
         staging: File,
@@ -737,6 +802,7 @@ class LocalRuntimeInstaller(
             "android-instrument.sh" to "android-instrument",
             "android-app.sh" to "android-app",
             "android-build-setup.sh" to "android-build-setup",
+            "opencode-install.sh" to "opencode-install.sh",
             "andcode-browser-mcp.py" to "andcode-browser-mcp.py",
             "andcode-schedule-mcp.py" to "andcode-schedule-mcp.py",
             "andcode-settings-mcp.py" to "andcode-settings-mcp.py",
