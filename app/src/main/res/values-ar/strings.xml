@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AndCode</string>
+    <string name="app_name">CODE MAHDI</string>
     <string name="unofficial_client">عميل مفتوح المصدر غير رسمي</string>
 
     <string name="nav_home">الرئيسية</string>
@@ -794,6 +794,28 @@
     <string name="install_error_unsupported_arch">المعمارية غير مدعومة لهذا الثنائي</string>
     <string name="install_error_service_refused">رفض نظام Android بدء خدمة التثبيت في الخلفية. اضغط إعادة المحاولة مع إبقاء التطبيق مفتوحاً.</string>
     <string name="copy">نسخ</string>
+    <string name="modeagent_presets_title">قوالب ModeAgent 6.23 الاحترافية</string>
+    <string name="modeagent_preset_core_exec">تنفيذ سريع</string>
+    <string name="modeagent_preset_debug">إصلاح من الجذور</string>
+    <string name="modeagent_preset_ui_rtl">تصميم فاخر RTL</string>
+    <string name="modeagent_preset_full_core">المرشد الكامل (30 قسماً)</string>
+    <string name="modeagent_preset_full_build">دليل البناء الكامل (34 قسماً)</string>
+    <string name="project_status_title">حالة المشروع والتشخيص</string>
+    <string name="project_status_refresh">تحديث الحالة</string>
+    <string name="project_status_network_title">الشبكة وخوادم DNS</string>
+    <string name="project_status_network_type">نوع الاتصال</string>
+    <string name="project_status_dns_servers">خوادم DNS النشطة</string>
+    <string name="project_status_storage_title">التخزين والكاش</string>
+    <string name="project_status_runtime_size">حجم بيئة Linux</string>
+    <string name="project_status_cache_size">الملفات المؤقتة والسجلات</string>
+    <string name="project_status_free_space">المساحة المتاحة</string>
+    <string name="project_status_agents_title">الوكلاء المثبّتون</string>
+    <string name="project_status_prompt_title">محرك البرومبت المخصص</string>
+    <string name="project_status_log_files">ملفات السجل</string>
+    <string name="project_status_clean_cache">تنظيف المؤقت</string>
+    <string name="project_status_copy_report">نسخ التقرير</string>
+    <string name="project_status_cleaned">تم تنظيف %1$s بأمان</string>
+    <string name="project_status_report_copied">تم نسخ تقرير التشخيص</string>
     <string name="project_actions_malformed_title">تعذّرت قراءة ملف الإجراءات</string>
     <string name="project_actions_malformed_desc">تحقّق من ‎.and-code/actions.json</string>
     <string name="project_actions_trust_title">هل تثق بإجراءات هذا المشروع؟</string>

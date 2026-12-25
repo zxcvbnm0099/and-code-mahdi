@@ -155,6 +155,7 @@ fun SettingsScreenV2(
     onOpenFloatingTodoOverlayPermission: () -> Unit = {},
     onOpenAgentInstructions: () -> Unit = {},
     onOpenProjectActions: () -> Unit = {},
+    onOpenProjectStatus: () -> Unit = {},
     compactionMode: String = "auto",
     onCompactionModeChange: (String) -> Unit = {},
     compactionThresholdPercent: Int = CompactionPolicy.DEFAULT_THRESHOLD_PERCENT,
@@ -378,6 +379,12 @@ fun SettingsScreenV2(
                     icon = Icons.Default.PlayArrow,
                     title = stringResource(R.string.project_actions_settings_row),
                     onClick = onOpenProjectActions,
+                )
+                SettingsDivider()
+                SettingsRow(
+                    icon = Icons.Default.Insights,
+                    title = stringResource(R.string.project_status_title),
+                    onClick = onOpenProjectStatus,
                 )
             }
 
@@ -625,7 +632,7 @@ fun SettingsScreenV2(
     if (showThemeDialog) {
         // "dynamic" (Material You) is only offered where the system provides a wallpaper scheme.
         val themes =
-            listOf("dark", "light", "zinc", "midnight", "claude", "ghostty", "auto") +
+            listOf("aurum", "dark", "light", "zinc", "midnight", "claude", "ghostty", "auto") +
                 if (supportsDynamicColor()) listOf(AppTheme.DYNAMIC.key) else emptyList()
         AlertDialog(
             onDismissRequest = { showThemeDialog = false },

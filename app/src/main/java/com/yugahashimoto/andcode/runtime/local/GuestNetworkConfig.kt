@@ -76,8 +76,7 @@ object GuestNetworkConfig {
         appContext = context.applicationContext
     }
 
-    fun registeredDnsServers(): List<String> =
-        appContext?.let(::resolveDeviceDnsServers) ?: FALLBACK_DNS_SERVERS
+    fun registeredDnsServers(): List<String> = appContext?.let(::resolveDeviceDnsServers) ?: FALLBACK_DNS_SERVERS
 
     fun syncIfRegistered(
         rootfs: File,

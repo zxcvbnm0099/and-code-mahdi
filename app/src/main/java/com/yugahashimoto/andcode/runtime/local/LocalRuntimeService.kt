@@ -365,18 +365,18 @@ class LocalRuntimeService : Service() {
         private const val WAKELOCK_TIMEOUT_MILLIS = 10 * 60 * 1000L
         internal const val WAKELOCK_RENEWAL_INTERVAL_MILLIS = 5 * 60 * 1000L
         private const val RUNTIME_OPERATION_LEASE_TAG = "runtime-op"
-        const val ACTION_INSTALL_AND_START = "com.yugahashimoto.andcode.local.INSTALL_AND_START"
-        const val ACTION_INSTALL_FULL_DEVELOPMENT_TOOLS = "com.yugahashimoto.andcode.local.INSTALL_FULL_DEVELOPMENT_TOOLS"
-        const val ACTION_REINSTALL = "com.yugahashimoto.andcode.local.REINSTALL"
-        const val ACTION_UPDATE = "com.yugahashimoto.andcode.local.UPDATE"
-        const val ACTION_ROLLBACK = "com.yugahashimoto.andcode.local.ROLLBACK"
-        const val ACTION_DELETE = "com.yugahashimoto.andcode.local.DELETE"
-        const val ACTION_KEEP_ALIVE = "com.yugahashimoto.andcode.local.KEEP_ALIVE"
-        const val ACTION_STOP_KEEP_ALIVE = "com.yugahashimoto.andcode.local.STOP_KEEP_ALIVE"
+        const val ACTION_INSTALL_AND_START = "com.mahdi.andcode.local.INSTALL_AND_START"
+        const val ACTION_INSTALL_FULL_DEVELOPMENT_TOOLS = "com.mahdi.andcode.local.INSTALL_FULL_DEVELOPMENT_TOOLS"
+        const val ACTION_REINSTALL = "com.mahdi.andcode.local.REINSTALL"
+        const val ACTION_UPDATE = "com.mahdi.andcode.local.UPDATE"
+        const val ACTION_ROLLBACK = "com.mahdi.andcode.local.ROLLBACK"
+        const val ACTION_DELETE = "com.mahdi.andcode.local.DELETE"
+        const val ACTION_KEEP_ALIVE = "com.mahdi.andcode.local.KEEP_ALIVE"
+        const val ACTION_STOP_KEEP_ALIVE = "com.mahdi.andcode.local.STOP_KEEP_ALIVE"
 
         /** Ids of the agents an install should provision; see [LocalRuntimeInstaller.install]. */
-        const val EXTRA_AGENTS = "com.yugahashimoto.andcode.local.AGENTS"
-        const val EXTRA_FULL_DEVELOPMENT_TOOLS = "com.yugahashimoto.andcode.local.FULL_DEVELOPMENT_TOOLS"
+        const val EXTRA_AGENTS = "com.mahdi.andcode.local.AGENTS"
+        const val EXTRA_FULL_DEVELOPMENT_TOOLS = "com.mahdi.andcode.local.FULL_DEVELOPMENT_TOOLS"
 
         fun send(
             context: Context,

@@ -45,9 +45,11 @@ jobs:
           SRC="$(find app/build/outputs/apk/github/debug -name '*.apk' | head -n 1)"
           test -n "$SRC"
           cp "$SRC" and-code-mahdi.apk
-          ls -lh and-code-mahdi.apk
-          unzip -l and-code-mahdi.apk | grep -E "lib/.*\.so$" | head -n 40 || true
+          cp "$SRC" code-mahdi.apk
+          ls -lh and-code-mahdi.apk code-mahdi.apk
+          unzip -l code-mahdi.apk | grep -E "lib/.*\.so$" | head -n 40 || true
           sha256sum and-code-mahdi.apk > and-code-mahdi.apk.sha256
+          sha256sum code-mahdi.apk > code-mahdi.apk.sha256
 
       - name: Publish/Update latest GitHub Release
         env:
@@ -55,18 +57,22 @@ jobs:
         run: |
           VERSION="$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')"
           TAG="latest"
-          TITLE="AndCode Mahdi — Latest Build (v${VERSION})"
-          NOTES="Automated installable APK built from \`main\` commit \`${GITHUB_SHA::8}\` (version \`v${VERSION}\`).
+          TITLE="CODE MAHDI — Latest Build (v${VERSION})"
+          NOTES="Automated installable APK built from \`main\` commit \`${GITHUB_SHA::8}\` (version \`v${VERSION}\`, package \`com.mahdi.andcode\` — installs side-by-side next to original AndCode).
 
-          - **Custom Prompt / App Instructions**: file import, clipboard paste, manual edit, clear + undo, preview, RTL/LTR.
-          - **Fixed OpenCode installer**: retries with backoff, logs, clean reinstall, skip, and ON_RESUME refresh.
-          - **32-bit (\`armeabi-v7a\`) and 64-bit (\`arm64-v8a\`, \`x86_64\`)** native PRoot binaries.
+          - **CODE MAHDI side-by-side edition** (\`com.mahdi.andcode\`)
+          - **ModeAgent 6.23 Pro integration**: 30-section Core + 34-section Build guides, instant Intent Analyzer, one-tap presets, FileClassifier with magic-byte APK detection
+          - **Aurum Gold Luxury Theme & Animated Background** (GPU-accelerated Compose Canvas)
+          - **Project Status & Smart Diagnostics Dashboard** (live DNS, ABI, storage meter, agents matrix, safe cache cleaner, report copy)
+          - **All-agent DNS/hosts sync & mirror failover** (OpenCode, Claude Code, Codex, Antigravity)
+          - **Auto 32-bit (\`armeabi-v7a\`) & 64-bit (\`arm64-v8a\`, \`x86_64\`)** native PRoot binaries
 
-          Permanent latest download link:
-          https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/and-code-mahdi.apk"
+          Permanent latest download links:
+          - https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/code-mahdi.apk
+          - https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/and-code-mahdi.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" and-code-mahdi.apk and-code-mahdi.apk.sha256 --clobber
+            gh release upload "$TAG" and-code-mahdi.apk and-code-mahdi.apk.sha256 code-mahdi.apk code-mahdi.apk.sha256 --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
           else
-            gh release create "$TAG" and-code-mahdi.apk and-code-mahdi.apk.sha256 --title "$TITLE" --notes "$NOTES" --latest
+            gh release create "$TAG" and-code-mahdi.apk and-code-mahdi.apk.sha256 code-mahdi.apk code-mahdi.apk.sha256 --title "$TITLE" --notes "$NOTES" --latest
           fi

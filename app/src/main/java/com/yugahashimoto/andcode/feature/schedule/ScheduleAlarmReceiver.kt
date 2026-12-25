@@ -47,7 +47,7 @@ class ScheduleAlarmReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_RUN_SCHEDULE = "com.yugahashimoto.andcode.RUN_SCHEDULE"
+        const val ACTION_RUN_SCHEDULE = "com.mahdi.andcode.RUN_SCHEDULE"
         const val EXTRA_SCHEDULE_ID = "schedule_id"
         const val EXTRA_ATTEMPT = "schedule_attempt"
     }

@@ -6,6 +6,7 @@ import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,13 +18,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -59,6 +63,7 @@ import com.yugahashimoto.andcode.data.settings.CustomPromptSource
 import com.yugahashimoto.andcode.data.settings.CustomPromptState
 import com.yugahashimoto.andcode.runtime.local.AND_CODE_AGENT_CONTEXT_ASSET
 import com.yugahashimoto.andcode.runtime.local.CUSTOM_PROMPT_GUEST_PATH
+import com.yugahashimoto.andcode.runtime.local.ModeAgentPromptEngine
 import kotlinx.coroutines.launch
 import java.util.Date
 
@@ -310,6 +315,79 @@ fun AgentInstructionsScreen(
             }
 
             item {
+                val detectedIntent = remember(draft) { ModeAgentPromptEngine.analyzeIntent(draft) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.modeagent_presets_title),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Text(
+                                text = "${detectedIntent.labelAr} · ${detectedIntent.labelEn}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ModeAgentPresetChip(
+                            label = stringResource(R.string.modeagent_preset_core_exec),
+                            onClick = {
+                                draft = ModeAgentPromptEngine.loadPreset(context, ModeAgentPromptEngine.Preset.CORE_EXEC)
+                                draftSource = CustomPromptSource.MANUAL.id
+                                statusError = null
+                            },
+                        )
+                        ModeAgentPresetChip(
+                            label = stringResource(R.string.modeagent_preset_debug),
+                            onClick = {
+                                draft = ModeAgentPromptEngine.loadPreset(context, ModeAgentPromptEngine.Preset.DEBUG_ROOT_CAUSE)
+                                draftSource = CustomPromptSource.MANUAL.id
+                                statusError = null
+                            },
+                        )
+                        ModeAgentPresetChip(
+                            label = stringResource(R.string.modeagent_preset_ui_rtl),
+                            onClick = {
+                                draft = ModeAgentPromptEngine.loadPreset(context, ModeAgentPromptEngine.Preset.LUXURY_UI_RTL)
+                                draftSource = CustomPromptSource.MANUAL.id
+                                statusError = null
+                            },
+                        )
+                        ModeAgentPresetChip(
+                            label = stringResource(R.string.modeagent_preset_full_core),
+                            onClick = {
+                                draft = ModeAgentPromptEngine.loadPreset(context, ModeAgentPromptEngine.Preset.FULL_CORE)
+                                draftSource = CustomPromptSource.MANUAL.id
+                                statusError = null
+                            },
+                        )
+                        ModeAgentPresetChip(
+                            label = stringResource(R.string.modeagent_preset_full_build),
+                            onClick = {
+                                draft = ModeAgentPromptEngine.loadPreset(context, ModeAgentPromptEngine.Preset.FULL_BUILD)
+                                draftSource = CustomPromptSource.MANUAL.id
+                                statusError = null
+                            },
+                        )
+                    }
+                }
+            }
+
+            item {
                 OutlinedTextField(
                     value = draft,
                     onValueChange = {
@@ -525,6 +603,18 @@ fun AgentInstructionsScreen(
             },
         )
     }
+}
+
+@Composable
+private fun ModeAgentPresetChip(
+    label: String,
+    onClick: () -> Unit,
+) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label, maxLines = 1) },
+        leadingIcon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
+    )
 }
 
 private fun formatByteCount(bytes: Long): String =

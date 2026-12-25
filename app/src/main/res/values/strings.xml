@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AndCode</string>
+    <string name="app_name">CODE MAHDI</string>
     <string name="unofficial_client">Unofficial open-source client</string>
 
     <string name="nav_home">Home</string>
@@ -772,6 +772,28 @@
     <string name="install_error_unsupported_arch" translatable="false">Architecture is not supported for this binary</string>
     <string name="install_error_service_refused" translatable="false">Android refused to start the background install service. Tap Retry while keeping the app open.</string>
     <string name="copy" translatable="false">Copy</string>
+    <string name="modeagent_presets_title" translatable="false">ModeAgent 6.23 Pro Presets</string>
+    <string name="modeagent_preset_core_exec" translatable="false">Core Exec</string>
+    <string name="modeagent_preset_debug" translatable="false">Root-Cause Debug</string>
+    <string name="modeagent_preset_ui_rtl" translatable="false">Luxury UI &amp; RTL</string>
+    <string name="modeagent_preset_full_core" translatable="false">Full Core (30 sections)</string>
+    <string name="modeagent_preset_full_build" translatable="false">Full Build (34 sections)</string>
+    <string name="project_status_title" translatable="false">Project Status &amp; Diagnostics</string>
+    <string name="project_status_refresh" translatable="false">Refresh status</string>
+    <string name="project_status_network_title" translatable="false">Network &amp; DNS</string>
+    <string name="project_status_network_type" translatable="false">Connection</string>
+    <string name="project_status_dns_servers" translatable="false">Active DNS</string>
+    <string name="project_status_storage_title" translatable="false">Storage &amp; Cache</string>
+    <string name="project_status_runtime_size" translatable="false">Linux runtime</string>
+    <string name="project_status_cache_size" translatable="false">Temp &amp; logs</string>
+    <string name="project_status_free_space" translatable="false">Free space</string>
+    <string name="project_status_agents_title" translatable="false">Installed Agents</string>
+    <string name="project_status_prompt_title" translatable="false">Custom Prompt Engine</string>
+    <string name="project_status_log_files" translatable="false">Log files</string>
+    <string name="project_status_clean_cache" translatable="false">Clean temp</string>
+    <string name="project_status_copy_report" translatable="false">Copy report</string>
+    <string name="project_status_cleaned" translatable="false">Cleaned %1$s safely</string>
+    <string name="project_status_report_copied" translatable="false">Diagnostics report copied</string>
     <string name="project_actions_malformed_title">Actions file not readable</string>
     <string name="project_actions_malformed_desc">Check .and-code/actions.json</string>
     <string name="project_actions_trust_title">Trust this project\'s actions?</string>

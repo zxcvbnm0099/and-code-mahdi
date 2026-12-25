@@ -372,7 +372,7 @@ class RuntimeNotificationHelper(private val context: Context) {
     companion object {
         const val CHANNEL_APPROVALS = "opencode_approvals"
         const val CHANNEL_STATUS = "opencode_status"
-        const val ACTION_PERMISSION_RESPONSE = "com.yugahashimoto.andcode.PERMISSION_RESPONSE"
+        const val ACTION_PERMISSION_RESPONSE = "com.mahdi.andcode.PERMISSION_RESPONSE"
 
         private const val NOTIFICATION_ID_MASK = 0x000FFFFF
         private const val NOTIFICATION_ID_BASE_PERMISSION = 1_000_000

@@ -31,6 +31,7 @@ enum class AppTheme(val key: String) {
     MIDNIGHT("midnight"),
     CLAUDE("claude"),
     GHOSTTY("ghostty"),
+    AURUM("aurum"),
     AUTO("auto"),
 
     /** Material You: colors derived from the wallpaper on Android 12+, AUTO elsewhere. */
@@ -53,6 +54,7 @@ fun themeColorsFor(
         AppTheme.MIDNIGHT -> MidnightTheme
         AppTheme.CLAUDE -> ClaudeTheme
         AppTheme.GHOSTTY -> GhosttyTheme
+        AppTheme.AURUM -> AurumTheme
         AppTheme.AUTO, AppTheme.DYNAMIC -> if (systemDark) DarkTheme else LightTheme
     }
 

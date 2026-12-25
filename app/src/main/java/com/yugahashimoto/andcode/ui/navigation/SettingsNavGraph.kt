@@ -32,6 +32,7 @@ import com.yugahashimoto.andcode.feature.settings.ModelVisibilityScreen
 import com.yugahashimoto.andcode.feature.settings.OpenCodeAgentSettingsScreen
 import com.yugahashimoto.andcode.feature.settings.OpenCodeAgentSettingsViewModel
 import com.yugahashimoto.andcode.feature.settings.ProjectActionsSettingsScreen
+import com.yugahashimoto.andcode.feature.settings.ProjectStatusScreen
 import com.yugahashimoto.andcode.feature.settings.ProviderSettingsScreen
 import com.yugahashimoto.andcode.feature.settings.SettingsScreenV2
 import com.yugahashimoto.andcode.feature.settings.SettingsViewModel
@@ -161,6 +162,7 @@ fun NavGraphBuilder.settingsNavGraph(
             onOpenFloatingTodoOverlayPermission = openOverlayPermissionSettings,
             onOpenAgentInstructions = { navController.navigate(ROUTE_SETTINGS_AGENT_INSTRUCTIONS) },
             onOpenProjectActions = { navController.navigate(ROUTE_SETTINGS_PROJECT_ACTIONS) },
+            onOpenProjectStatus = { navController.navigate(ROUTE_SETTINGS_PROJECT_STATUS) },
             autoArchiveStaleEnabled = preferences().autoArchiveStaleEnabled,
             onAutoArchiveStaleEnabledChange = appPreferences::setAutoArchiveStaleEnabled,
             autoArchiveStaleDays = preferences().autoArchiveStaleDays,
@@ -500,6 +502,14 @@ fun NavGraphBuilder.settingsNavGraph(
         ProjectActionsSettingsScreen(
             savedJson = preferences().globalProjectActions,
             onSave = appPreferences::setGlobalProjectActions,
+            onBack = { navController.popBackStack() },
+        )
+    }
+
+    composable(ROUTE_SETTINGS_PROJECT_STATUS) {
+        ProjectStatusScreen(
+            onOpenCustomPrompt = { navController.navigate(ROUTE_SETTINGS_AGENT_INSTRUCTIONS) },
+            onOpenLocalRuntime = { navController.navigate(LOCAL_RUNTIME_MANAGEMENT_ROUTE) },
             onBack = { navController.popBackStack() },
         )
     }

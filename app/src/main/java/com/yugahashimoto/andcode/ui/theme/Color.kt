@@ -211,3 +211,34 @@ val GhosttyTheme =
         statusIdle = Color(0xFF6B7385),
         statusUnread = Color(0xFF4C8DF6),
     )
+
+/** ModeAgent 6.23 inspired obsidian + burnished gold luxury palette. */
+val AurumTheme =
+    ThemeColors(
+        surface0 = Color(0xFF0B0A08),
+        surface1 = Color(0xFF14120E),
+        surface2 = Color(0xFF1D1A13),
+        surface3 = Color(0xFF282319),
+        surface4 = Color(0xFF332D20),
+        surfaceSidebar = Color(0xFF0F0D0A),
+        foreground = Color(0xFFF6F1E3),
+        foregroundMuted = Color(0xFFC0B69C),
+        foregroundExtraMuted = Color(0xFF7D745F),
+        border = Color(0xFF362F22),
+        borderAccent = Color(0xFF5A4B2C),
+        accent = Color(0xFFE6B84F),
+        accentBright = Color(0xFFF5D27B),
+        accentForeground = Color(0xFF14110A),
+        secondary = Color(0xFF5EC2B7),
+        destructive = Color(0xFFEF6C6C),
+        success = Color(0xFF5DD39E),
+        warning = Color(0xFFF2C14E),
+        diffAddition = Color(0x2A5DD39E),
+        diffDeletion = Color(0x2AEF6C6C),
+        statusRunning = Color(0xFF5DD39E),
+        statusWaiting = Color(0xFFE6B84F),
+        statusError = Color(0xFFEF6C6C),
+        statusPermission = Color(0xFFF2C14E),
+        statusIdle = Color(0xFF7D745F),
+        statusUnread = Color(0xFFF5D27B),
+    )

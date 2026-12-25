@@ -214,7 +214,7 @@
             android:name=".core.notification.PermissionActionReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.yugahashimoto.andcode.PERMISSION_RESPONSE" />
+                <action android:name="com.mahdi.andcode.PERMISSION_RESPONSE" />
             </intent-filter>
         </receiver>
 
@@ -222,7 +222,7 @@
             android:name=".feature.schedule.ScheduleAlarmReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.yugahashimoto.andcode.RUN_SCHEDULE" />
+                <action android:name="com.mahdi.andcode.RUN_SCHEDULE" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
