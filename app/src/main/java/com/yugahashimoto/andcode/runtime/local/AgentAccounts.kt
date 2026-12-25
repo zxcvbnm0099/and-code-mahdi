@@ -108,6 +108,19 @@ internal class AgentAccountStore(
         return true
     }
 
+    /**
+     * Rotates to the next saved account in alphabetical order (wrapping around).
+     * Returns false when fewer than two accounts are saved or the switch cannot be applied.
+     */
+    @Synchronized
+    fun switchToNext(): Boolean {
+        val list = accounts()
+        if (list.size < 2) return false
+        val currentIndex = list.indexOfFirst(SavedAgentAccount::active)
+        val next = list[(currentIndex + 1) % list.size]
+        return switchTo(next.id)
+    }
+
     /** Forgets the saved copy. The account signed in now stays signed in. */
     @Synchronized
     fun remove(id: String) {
@@ -245,6 +258,8 @@ class AgentAccounts internal constructor(
     fun addAnother() = perform { if (store.setAsideCurrent()) null else AgentAccountsProblem.UNKNOWN_ACCOUNT }
 
     fun switchTo(id: String) = perform { if (store.switchTo(id)) null else AgentAccountsProblem.UNKNOWN_ACCOUNT }
+
+    fun switchToNext() = perform { if (store.switchToNext()) null else AgentAccountsProblem.UNKNOWN_ACCOUNT }
 
     fun remove(id: String) =
         perform(changes = false, checkBusy = false) {

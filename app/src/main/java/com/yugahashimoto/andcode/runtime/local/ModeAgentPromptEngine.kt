@@ -120,6 +120,32 @@ object ModeAgentPromptEngine {
             Preset.FULL_BUILD -> readAsset(context, BUILD_ASSET).ifBlank { COMPACT_LUXURY_UI_PROMPT }
         }
 
+    /**
+     * Composes the user's custom instructions with the ultra-compact ModeAgent 6.23 engineering
+     * rules so every agent (OpenCode, Claude Code, Codex, Gemini CLI) benefits automatically
+     * without adding heavy token overhead per turn.
+     */
+    fun composeWithAutoBoost(
+        userInstructions: String,
+        autoBoostEnabled: Boolean,
+    ): String {
+        val trimmed = userInstructions.trim()
+        if (!autoBoostEnabled) return trimmed
+        if (trimmed.contains("ModeAgent", ignoreCase = true)) return trimmed
+        return if (trimmed.isEmpty()) {
+            AUTO_BOOST_RULES
+        } else {
+            "$trimmed\n\n$AUTO_BOOST_RULES"
+        }
+    }
+
+    const val AUTO_BOOST_RULES =
+        "## ModeAgent 6.23 Auto-Boost\n" +
+            "- Inspect actual files, logs, and errors before editing; identify root causes instead of patching symptoms.\n" +
+            "- Build cleanly on existing code with minimal, focused diffs and verify results before claiming completion.\n" +
+            "- Support Arabic (RTL) and English (LTR) clearly, reply in the user's language, and never fabricate outputs.\n" +
+            "- On Android tasks, preserve 32-bit (armeabi-v7a) and 64-bit (arm64-v8a / x86_64) compatibility."
+
     private fun readAsset(
         context: Context,
         path: String,

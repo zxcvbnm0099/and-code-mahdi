@@ -1724,4 +1724,20 @@
     <string name="agent_accounts_busy">Hay un chat en curso con este agente. Cambia de cuenta cuando termine.</string>
     <string name="agent_accounts_unknown">Este inicio de sesión no indica ninguna cuenta, así que no se puede guardar por separado.</string>
     <string name="agent_accounts_failed">No se pudo cambiar la cuenta. Inténtalo de nuevo.</string>
+
+    <string name="chat_error_usage_limit_title">Límite de uso alcanzado</string>
+    <string name="chat_error_usage_limit_body">Este modelo o cuenta alcanzó su límite en el servidor. Cambia al modelo de respaldo, conecta otro proveedor/API key o cambia de cuenta.</string>
+    <string name="chat_error_continue_backup">Continuar con %1$s</string>
+    <string name="chat_error_switch_account">Cambiar cuenta</string>
+    <string name="agent_accounts_next">Cambiar a la siguiente cuenta guardada</string>
+    <string name="project_status_failover_title">Failover automático y ModeAgent Boost</string>
+    <string name="project_status_auto_boost">ModeAgent 6.23 Auto-Boost para todos los agentes</string>
+    <string name="project_status_auto_failover">Cambiar automáticamente al modelo de respaldo</string>
+    <string name="project_status_backup_model_label">Modelo de respaldo (provider/model)</string>
+    <string name="project_status_backup_model_hint">ej. openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">Guardar respaldo</string>
+    <string name="project_status_backup_saved">Configuración de respaldo guardada</string>
+    <string name="project_status_error_log_title">Registro de errores (Diag)</string>
+    <string name="project_status_error_log_empty">Sin errores registrados.</string>
+    <string name="project_status_clear_errors">Limpiar registro</string>
 </resources>

@@ -1637,4 +1637,20 @@
     <string name="agent_accounts_busy">এই এজেন্টে একটি চ্যাট চলছে। শেষ হলে অ্যাকাউন্ট পরিবর্তন করুন।</string>
     <string name="agent_accounts_unknown">এই সাইন-ইন কোনো অ্যাকাউন্টের নাম দেয় না, তাই আলাদা করে সংরক্ষণ করা যায় না।</string>
     <string name="agent_accounts_failed">অ্যাকাউন্ট পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।</string>
+
+    <string name="chat_error_usage_limit_title">ব্যবহারের সীমা শেষ হয়েছে</string>
+    <string name="chat_error_usage_limit_body">এই মডেল বা অ্যাকাউন্ট সার্ভারের ব্যবহারের সীমায় পৌঁছেছে। ব্যাকআপ মডেলে যান, অন্য প্রোভাইডার/API কী যোগ করুন, অথবা সংরক্ষিত অন্য অ্যাকাউন্টে যান।</string>
+    <string name="chat_error_continue_backup">%1$s দিয়ে চালিয়ে যান</string>
+    <string name="chat_error_switch_account">অ্যাকাউন্ট পরিবর্তন করুন</string>
+    <string name="agent_accounts_next">পরবর্তী সংরক্ষিত অ্যাকাউন্টে যান</string>
+    <string name="project_status_failover_title">অটো-ফেইলওভার ও ModeAgent বুস্ট</string>
+    <string name="project_status_auto_boost">সব এজেন্টে ModeAgent 6.23 অটো-বুস্ট</string>
+    <string name="project_status_auto_failover">সীমা শেষ হলে ব্যাকআপ মডেলে যান</string>
+    <string name="project_status_backup_model_label">ব্যাকআপ মডেল (provider/model)</string>
+    <string name="project_status_backup_model_hint">যেমন openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">ব্যাকআপ সংরক্ষণ</string>
+    <string name="project_status_backup_saved">ব্যাকআপ সেটিংস সংরক্ষিত হয়েছে</string>
+    <string name="project_status_error_log_title">ত্রুটি লগ (Diag)</string>
+    <string name="project_status_error_log_empty">কোনো ত্রুটি রেকর্ড করা হয়নি।</string>
+    <string name="project_status_clear_errors">লগ মুছুন</string>
 </resources>

@@ -1708,4 +1708,20 @@
     <string name="agent_accounts_busy">このエージェントでチャットが実行中です。終わってから切り替えてください。</string>
     <string name="agent_accounts_unknown">このサインインはアカウント名が分からないため、ほかと区別して保存できません。</string>
     <string name="agent_accounts_failed">アカウントを変更できませんでした。もう一度お試しください。</string>
+
+    <string name="chat_error_usage_limit_title">使用制限に達しました</string>
+    <string name="chat_error_usage_limit_body">このモデルまたはアカウントはサーバー側の使用制限に達しました。バックアップモデルに切り替えるか、別のプロバイダー/APIキーを接続するか、別のアカウントに切り替えてください。</string>
+    <string name="chat_error_continue_backup">%1$s で続行</string>
+    <string name="chat_error_switch_account">アカウントを切り替え</string>
+    <string name="agent_accounts_next">次の保存済みアカウントへ切り替え</string>
+    <string name="project_status_failover_title">自動切替と ModeAgent ブースト</string>
+    <string name="project_status_auto_boost">全エージェントに ModeAgent 6.23 自動ブースト</string>
+    <string name="project_status_auto_failover">制限時にバックアップモデルへ自動切替</string>
+    <string name="project_status_backup_model_label">バックアップモデル (provider/model)</string>
+    <string name="project_status_backup_model_hint">例: openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">バックアップを保存</string>
+    <string name="project_status_backup_saved">バックアップ設定を保存しました</string>
+    <string name="project_status_error_log_title">エラーログ (Diag)</string>
+    <string name="project_status_error_log_empty">記録されたエラーはありません。</string>
+    <string name="project_status_clear_errors">ログを消去</string>
 </resources>

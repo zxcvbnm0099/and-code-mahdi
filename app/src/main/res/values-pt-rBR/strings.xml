@@ -1724,4 +1724,20 @@
     <string name="agent_accounts_busy">Há um chat em andamento neste agente. Troque de conta quando ele terminar.</string>
     <string name="agent_accounts_unknown">Este login não indica nenhuma conta, então não pode ser salvo separadamente.</string>
     <string name="agent_accounts_failed">Não foi possível trocar de conta. Tente novamente.</string>
+
+    <string name="chat_error_usage_limit_title">Limite de uso atingido</string>
+    <string name="chat_error_usage_limit_body">Este modelo ou conta atingiu o limite no servidor. Troque para o modelo de backup, conecte outro provedor/chave API ou troque de conta.</string>
+    <string name="chat_error_continue_backup">Continuar com %1$s</string>
+    <string name="chat_error_switch_account">Trocar conta</string>
+    <string name="agent_accounts_next">Ir para a próxima conta salva</string>
+    <string name="project_status_failover_title">Failover automático e ModeAgent Boost</string>
+    <string name="project_status_auto_boost">ModeAgent 6.23 Auto-Boost para todos os agentes</string>
+    <string name="project_status_auto_failover">Trocar automaticamente para modelo de backup</string>
+    <string name="project_status_backup_model_label">Modelo de backup (provider/model)</string>
+    <string name="project_status_backup_model_hint">ex. openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">Salvar backup</string>
+    <string name="project_status_backup_saved">Configurações de backup salvas</string>
+    <string name="project_status_error_log_title">Log de erros (Diag)</string>
+    <string name="project_status_error_log_empty">Nenhum erro registrado.</string>
+    <string name="project_status_clear_errors">Limpar log</string>
 </resources>

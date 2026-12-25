@@ -24,6 +24,7 @@ import com.yugahashimoto.andcode.core.api.QuestionPrompt
 import com.yugahashimoto.andcode.core.api.QuestionRequest
 import com.yugahashimoto.andcode.core.api.RunRetry
 import com.yugahashimoto.andcode.core.api.sessionIdOrNull
+import com.yugahashimoto.andcode.core.diagnostics.AppErrorLog
 import com.yugahashimoto.andcode.core.diagnostics.RunSignals
 import com.yugahashimoto.andcode.core.diagnostics.StallDiagnosis
 import com.yugahashimoto.andcode.core.diagnostics.StallEvidence
@@ -953,6 +954,12 @@ class ChatViewModel(
     /** Keeps the pre-switch transcript attached to the session created on the new agent. */
     private val continuityStore: SessionContinuityStore? = null,
     private val effortStore: SessionEffortRepository = SessionEffortRepository(InMemorySharedPreferences()),
+    /** Returns the user's configured backup `(providerId, modelId)` for quota/rate-limit failover. */
+    private val backupModelProvider: (() -> Pair<String, String>?)? = null,
+    /** Whether hitting a usage/rate limit should automatically switch once to [backupModelProvider]. */
+    private val autoBackupFailoverEnabled: () -> Boolean = { true },
+    /** Notifies the app to persist and apply the backup model after failover triggers. */
+    private val onBackupModelActivated: (providerId: String, modelId: String) -> Unit = { _, _ -> },
 ) : ViewModel() {
     /** [workspaceAttachmentNoteTemplate] split around its placeholder, or null when it has none. */
     private val workspaceNoteAffixes: Pair<String, String>? = workspaceNoteAffixesFor(workspaceAttachmentNoteTemplate)
@@ -1125,6 +1132,8 @@ class ChatViewModel(
     /** Last failure reported by the event stream, or null while it is healthy. */
     private var streamError: String? = null
     private var stickySessionError: String? = null
+    private var lastOutgoingPromptText: String? = null
+    private var backupFailoverUsedForPrompt = false
 
     init {
         if (backend is CodexTarget) trackCodexUsage(backend)
@@ -2587,6 +2596,7 @@ class ChatViewModel(
     }
 
     fun sendMessage(text: String) {
+        backupFailoverUsedForPrompt = false
         sendMessage(text, fromQueue = false)
     }
 
@@ -2622,6 +2632,7 @@ class ChatViewModel(
         text: String,
         behavior: SendBehavior,
     ) {
+        backupFailoverUsedForPrompt = false
         sendMessage(text, fromQueue = false, overrideBehavior = behavior)
     }
 
@@ -3200,6 +3211,9 @@ class ChatViewModel(
         val continuationEpochSnapshot = continuationEpoch
         val handoffContextSnapshot = takePendingHandoffContext()
         val request = promptRequest(state, prompt, handoffContextSnapshot)
+        if (prompt.text.isNotBlank()) {
+            lastOutgoingPromptText = prompt.text
+        }
         val summarize = prompt.sessionId != null && (prompt.compactFirst ?: shouldSummarizeBeforePrompt())
         val draft = draftEffort
         launchTurn {
@@ -4679,6 +4693,11 @@ class ChatViewModel(
         if (event.isAbort) return
         event.sessionId?.let(::closeInterruptWindow)
         val message = event.message ?: "OpenCode session failed"
+        AppErrorLog.record("ChatSession", message)
+        val kind = classifyChatError(message)
+        if (isLimitOrQuotaError(kind) && autoBackupFailoverEnabled() && tryContinueWithBackupModel(automatic = true)) {
+            return
+        }
         // Errors the chat recovers from on its own must not outlive the reconnect.
         val transient = isSafeToAutoResume(message)
         stickySessionError = if (transient) null else message
@@ -4705,6 +4724,37 @@ class ChatViewModel(
         if (transient) {
             scheduleTransientRecovery()
         }
+    }
+
+    /**
+     * Switches to the user's configured backup provider/model and re-sends the last prompt so the
+     * task continues cleanly after a quota or rate-limit error. Never loops on the same prompt.
+     */
+    fun continueWithBackupModel(): Boolean = tryContinueWithBackupModel(automatic = false)
+
+    private fun tryContinueWithBackupModel(automatic: Boolean): Boolean {
+        if (automatic && backupFailoverUsedForPrompt) return false
+        val backup = backupModelProvider?.invoke() ?: return false
+        val state = _uiState.value
+        val currentProvider = state.selectedProviderId
+        val currentModel = state.selectedModelId
+        if (backup.first == currentProvider && backup.second == currentModel) return false
+        val promptText = lastOutgoingPromptText?.takeIf(String::isNotBlank) ?: return false
+        backupFailoverUsedForPrompt = true
+        stickySessionError = null
+        AppErrorLog.record("BackupFailover", "Switching to ${backup.first}/${backup.second} (auto=$automatic)")
+        onBackupModelActivated(backup.first, backup.second)
+        _uiState.update {
+            it.copy(
+                selectedProviderId = backup.first,
+                selectedModelId = backup.second,
+                error = null,
+                isRunning = false,
+                isThinking = false,
+            )
+        }
+        sendMessage(promptText, fromQueue = false, overrideBehavior = SendBehavior.INTERRUPT)
+        return true
     }
 
     private fun handleSessionIdle(sessionId: String) {

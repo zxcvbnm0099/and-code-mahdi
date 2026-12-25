@@ -661,6 +661,24 @@ class SecureSettingsRepository(context: Context) :
         get() = preferences.getBoolean(KEY_READ_ANSWERS_ALOUD, false)
         set(value) = preferences.edit().putBoolean(KEY_READ_ANSWERS_ALOUD, value).apply()
 
+    /** Automatically appends compact ModeAgent 6.23 engineering rules to every local agent. */
+    var modeAgentAutoBoostEnabled: Boolean
+        get() = preferences.getBoolean(KEY_MODE_AGENT_AUTO_BOOST, true)
+        set(value) = preferences.edit().putBoolean(KEY_MODE_AGENT_AUTO_BOOST, value).apply()
+
+    /** Optional user-configured backup provider/model for legitimate failover on usage limits. */
+    var backupProviderId: String?
+        get() = preferences.getString(KEY_BACKUP_PROVIDER_ID, null)?.takeIf(String::isNotBlank)
+        set(value) = preferences.edit().putString(KEY_BACKUP_PROVIDER_ID, value?.takeIf(String::isNotBlank)).apply()
+
+    var backupModelId: String?
+        get() = preferences.getString(KEY_BACKUP_MODEL_ID, null)?.takeIf(String::isNotBlank)
+        set(value) = preferences.edit().putString(KEY_BACKUP_MODEL_ID, value?.takeIf(String::isNotBlank)).apply()
+
+    var autoBackupModelFailoverEnabled: Boolean
+        get() = preferences.getBoolean(KEY_AUTO_BACKUP_MODEL_FAILOVER, true)
+        set(value) = preferences.edit().putBoolean(KEY_AUTO_BACKUP_MODEL_FAILOVER, value).apply()
+
     companion object {
         /**
          * Reads the saved app language before the Application exists, so it opens the file itself.
@@ -778,5 +796,9 @@ class SecureSettingsRepository(context: Context) :
         private const val KEY_CLAUDE_IMPORT_TERMINAL_SESSIONS = "claude_import_terminal_sessions"
         private const val KEY_FLOATING_TODO_OVERLAY = "floating_todo_overlay"
         private const val KEY_READ_ANSWERS_ALOUD = "read_answers_aloud"
+        private const val KEY_MODE_AGENT_AUTO_BOOST = "modeagent_auto_boost_enabled"
+        private const val KEY_BACKUP_PROVIDER_ID = "backup_provider_id"
+        private const val KEY_BACKUP_MODEL_ID = "backup_model_id"
+        private const val KEY_AUTO_BACKUP_MODEL_FAILOVER = "auto_backup_model_failover"
     }
 }

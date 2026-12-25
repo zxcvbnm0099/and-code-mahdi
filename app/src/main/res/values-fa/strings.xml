@@ -1730,4 +1730,20 @@
     <string name="agent_accounts_busy">یک گفتگو روی این عامل در حال اجراست. پس از پایان آن حساب را عوض کنید.</string>
     <string name="agent_accounts_unknown">این ورود هیچ حسابی را مشخص نمی‌کند، پس نمی‌توان آن را جداگانه ذخیره کرد.</string>
     <string name="agent_accounts_failed">تغییر حساب ممکن نشد. دوباره تلاش کنید.</string>
+
+    <string name="chat_error_usage_limit_title">سقف استفاده به پایان رسید</string>
+    <string name="chat_error_usage_limit_body">این مدل یا حساب به محدودیت سرور رسیده است. به مدل پشتیبان بروید، سرویس‌دهنده/کلید API دیگری متصل کنید یا حساب را تغییر دهید.</string>
+    <string name="chat_error_continue_backup">ادامه با %1$s</string>
+    <string name="chat_error_switch_account">تغییر حساب</string>
+    <string name="agent_accounts_next">رفتن به حساب ذخیره‌شده بعدی</string>
+    <string name="project_status_failover_title">جابه‌جایی خودکار و تقویت ModeAgent</string>
+    <string name="project_status_auto_boost">تقویت خودکار ModeAgent 6.23 برای همه عامل‌ها</string>
+    <string name="project_status_auto_failover">جابه‌جایی خودکار به مدل پشتیبان در پایان سقف</string>
+    <string name="project_status_backup_model_label">مدل پشتیبان (provider/model)</string>
+    <string name="project_status_backup_model_hint">مثال: openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">ذخیره پشتیبان</string>
+    <string name="project_status_backup_saved">تنظیمات مدل پشتیبان ذخیره شد</string>
+    <string name="project_status_error_log_title">گزارش خطاها (Diag)</string>
+    <string name="project_status_error_log_empty">هیچ خطایی ثبت نشده است.</string>
+    <string name="project_status_clear_errors">پاک کردن گزارش</string>
 </resources>

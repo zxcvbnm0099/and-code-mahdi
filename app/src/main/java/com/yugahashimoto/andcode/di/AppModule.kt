@@ -40,6 +40,7 @@ import com.yugahashimoto.andcode.runtime.local.LocalRuntimeReleaseClient
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeServiceController
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeTarget
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeUpdater
+import com.yugahashimoto.andcode.runtime.local.ModeAgentPromptEngine
 import com.yugahashimoto.andcode.runtime.local.RuntimeAbiResolver
 import com.yugahashimoto.andcode.runtime.local.StartupCommandsRunner
 import com.yugahashimoto.andcode.runtime.local.VerifiedRuntimeDownloader
@@ -95,18 +96,25 @@ val appModule =
             val runtimeDirectory: File = get()
             val abi = RuntimeAbiResolver.resolvePreferredAbi()
             val customPromptRepository: CustomPromptRepository = get()
+            val preferences: AppPreferencesRepository = get()
             LocalRuntimeInstaller(
                 context = androidContext(),
                 runtimeDirectory = runtimeDirectory,
                 abi = abi,
                 accessCoordinator = get(),
-                userAgentInstructions = customPromptRepository::effectivePrompt,
+                userAgentInstructions = {
+                    ModeAgentPromptEngine.composeWithAutoBoost(
+                        customPromptRepository.effectivePrompt(),
+                        preferences.state.value.modeAgentAutoBoostEnabled,
+                    )
+                },
             )
         }
 
         single {
             val settings: SecureSettingsRepository = get()
             val customPromptRepository: CustomPromptRepository = get()
+            val preferences: AppPreferencesRepository = get()
             val providerCredentials: LocalProviderCredentialStore = get()
             val customProviders: CustomProviderStore = get()
             val runtimeDirectory: File = get()
@@ -120,7 +128,12 @@ val appModule =
             LocalRuntimeProcessLauncher(
                 runtimeDirectory = runtimeDirectory,
                 githubToken = { settings.githubToken },
-                customPrompt = customPromptRepository::effectivePrompt,
+                customPrompt = {
+                    ModeAgentPromptEngine.composeWithAutoBoost(
+                        customPromptRepository.effectivePrompt(),
+                        preferences.state.value.modeAgentAutoBoostEnabled,
+                    )
+                },
                 isMeteredNetwork = { isActiveNetworkMetered(androidContext()) },
                 beforeStart = { installed ->
                     runCatching { GuestNetworkConfig.syncGuestDnsAndHosts(androidContext(), installed.rootfs) }

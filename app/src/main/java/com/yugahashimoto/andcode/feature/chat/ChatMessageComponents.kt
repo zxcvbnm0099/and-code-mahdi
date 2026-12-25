@@ -200,13 +200,14 @@ fun TimelineEntryRow(
     onOpenSubagent: (SubagentMeta) -> Unit = {},
     onImageClick: (ChatImageSource) -> Unit = {},
     onOpenProviderSettings: (() -> Unit)? = null,
+    onSwitchModel: (() -> Unit)? = null,
     onPreviewRequested: (String) -> Unit = {},
 ) {
     when (entry) {
         is TimelineEntry.UserMessage -> MessageBubble(entry.message, onImageClick)
         is TimelineEntry.Body -> MarkdownText(entry.part.text, onImageClick = onImageClick, onPreviewRequested = onPreviewRequested)
         is TimelineEntry.Image -> ImagePartView(entry.part, onImageClick)
-        is TimelineEntry.Error -> ErrorPartCard(entry.part, onOpenProviderSettings)
+        is TimelineEntry.Error -> ErrorPartCard(entry.part, onOpenProviderSettings, onSwitchModel)
         is TimelineEntry.Activity ->
             AssistantActivityRow(
                 parts = entry.parts,
@@ -227,8 +228,10 @@ fun TimelineEntryRow(
 private fun ErrorPartCard(
     part: ChatPart.Error,
     onOpenProviderSettings: (() -> Unit)?,
+    onSwitchModel: (() -> Unit)? = null,
 ) {
-    val guided = guidedErrorText(classifyChatError(part.message))
+    val kind = classifyChatError(part.message)
+    val guided = guidedErrorText(kind)
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
@@ -263,10 +266,22 @@ private fun ErrorPartCard(
                 color = MaterialTheme.colorScheme.onSurface,
                 style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
             )
-            if (guided != null && onOpenProviderSettings != null) {
+            if (guided != null && (onOpenProviderSettings != null || onSwitchModel != null)) {
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = onOpenProviderSettings) {
-                    Text(stringResource(R.string.chat_error_zen_free_tier_action))
+                if (onSwitchModel != null && isLimitOrQuotaError(kind)) {
+                    Button(onClick = onSwitchModel) {
+                        Text(stringResource(R.string.chat_error_switch_agent))
+                    }
+                    if (onOpenProviderSettings != null) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = onOpenProviderSettings) {
+                            Text(stringResource(R.string.chat_error_zen_free_tier_action))
+                        }
+                    }
+                } else if (onOpenProviderSettings != null) {
+                    Button(onClick = onOpenProviderSettings) {
+                        Text(stringResource(R.string.chat_error_zen_free_tier_action))
+                    }
                 }
             }
         }

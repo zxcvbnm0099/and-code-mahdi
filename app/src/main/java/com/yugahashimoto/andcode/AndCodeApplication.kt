@@ -9,6 +9,7 @@ import android.os.PowerManager
 import androidx.startup.AppInitializer
 import com.yugahashimoto.andcode.core.api.GitHubApiClient
 import com.yugahashimoto.andcode.core.diagnostics.AnalyticsReporter
+import com.yugahashimoto.andcode.core.diagnostics.AppErrorLog
 import com.yugahashimoto.andcode.core.diagnostics.CrashLog
 import com.yugahashimoto.andcode.core.diagnostics.CrashReporter
 import com.yugahashimoto.andcode.core.lifecycle.AppForeground
@@ -108,6 +109,7 @@ import com.yugahashimoto.andcode.runtime.local.LocalRuntimeServiceController
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeTarget
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeUpdater
 import com.yugahashimoto.andcode.runtime.local.LocalTerminalSessionFactory
+import com.yugahashimoto.andcode.runtime.local.ModeAgentPromptEngine
 import com.yugahashimoto.andcode.runtime.local.OrphanedRootfsPruner
 import com.yugahashimoto.andcode.runtime.local.ProjectActionRunner
 import com.yugahashimoto.andcode.runtime.local.ProotTmpPruner
@@ -352,6 +354,7 @@ class AndCodeApplication : Application() {
         super.onCreate()
         // First, so a crash in the rest of this method is recorded too.
         CrashLog.install(this)
+        AppErrorLog.init(this)
         GuestNetworkConfig.register(this)
         // CrashLog handles the local file; Crashlytics adds remote fatal and non-fatal reporting.
         CrashReporter.install()
@@ -420,7 +423,12 @@ class AndCodeApplication : Application() {
                 runtimeDirectory = runtimeDirectory,
                 abi = abi,
                 accessCoordinator = accessCoordinator,
-                userAgentInstructions = customPromptRepository::effectivePrompt,
+                userAgentInstructions = {
+                    ModeAgentPromptEngine.composeWithAutoBoost(
+                        customPromptRepository.effectivePrompt(),
+                        preferences.state.value.modeAgentAutoBoostEnabled,
+                    )
+                },
             )
         localRuntimeInstaller = installer
         // Built-in MCP servers are otherwise only re-registered when OpenCode starts, which never
@@ -446,7 +454,12 @@ class AndCodeApplication : Application() {
             LocalRuntimeProcessLauncher(
                 runtimeDirectory = runtimeDirectory,
                 githubToken = { settings.githubToken },
-                customPrompt = customPromptRepository::effectivePrompt,
+                customPrompt = {
+                    ModeAgentPromptEngine.composeWithAutoBoost(
+                        customPromptRepository.effectivePrompt(),
+                        preferences.state.value.modeAgentAutoBoostEnabled,
+                    )
+                },
                 isMeteredNetwork = { isActiveNetworkMetered(this) },
                 beforeStart = { installed ->
                     runCatching { GuestNetworkConfig.syncGuestDnsAndHosts(this, installed.rootfs) }

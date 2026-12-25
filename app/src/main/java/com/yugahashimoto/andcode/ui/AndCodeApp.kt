@@ -169,6 +169,7 @@ import com.yugahashimoto.andcode.ui.navigation.ROUTE_SCHEDULES
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SCHEDULE_EDIT
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SEARCH
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS
+import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS_AGENT_CLAUDE
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS_AGENT_CODEX
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS_AGENT_INSTRUCTIONS
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS_PROVIDERS
@@ -460,6 +461,18 @@ fun AndCodeApp(
                             }
                         },
                         onTurnAnswered = { _, answer -> app.answerReader.read(answer) },
+                        backupModelProvider = {
+                            val prefs = app.preferences.state.value
+                            val p = prefs.backupProviderId
+                            val m = prefs.backupModelId
+                            if (!p.isNullOrBlank() && !m.isNullOrBlank()) p to m else null
+                        },
+                        autoBackupFailoverEnabled = {
+                            app.preferences.state.value.autoBackupModelFailoverEnabled
+                        },
+                        onBackupModelActivated = { providerId, modelId ->
+                            settingsViewModel.selectModel(providerId, modelId)
+                        },
                         draftRepo = DraftRepository(context.applicationContext),
                         monitorConnectionQuality = true,
                         resolvedPermissionFlow = app.activityRepository.resolvedPermissions,
@@ -1863,6 +1876,23 @@ fun AndCodeApp(
                                     val codexSelected = selectedRuntime?.agent == com.yugahashimoto.andcode.runtime.LocalAgent.CODEX
                                     navController.navigate(if (codexSelected) ROUTE_SETTINGS_AGENT_CODEX else ROUTE_SETTINGS_PROVIDERS)
                                 },
+                                onOpenAgentAccounts =
+                                    when (selectedRuntime?.agent) {
+                                        com.yugahashimoto.andcode.runtime.LocalAgent.CLAUDE_CODE -> {
+                                            { navController.navigate(ROUTE_SETTINGS_AGENT_CLAUDE) }
+                                        }
+                                        com.yugahashimoto.andcode.runtime.LocalAgent.CODEX -> {
+                                            { navController.navigate(ROUTE_SETTINGS_AGENT_CODEX) }
+                                        }
+                                        else -> null
+                                    },
+                                backupModelLabel =
+                                    run {
+                                        val bp = preferences.backupProviderId
+                                        val bm = preferences.backupModelId
+                                        if (!bp.isNullOrBlank() && !bm.isNullOrBlank()) "$bp/$bm" else null
+                                    },
+                                onContinueWithBackup = { chatViewModel.continueWithBackupModel() },
                                 onSelectModel = { providerId, modelId ->
                                     configureChatModel(providerId, modelId, fromPreferences = false)
                                     settingsViewModel.selectModel(providerId, modelId)

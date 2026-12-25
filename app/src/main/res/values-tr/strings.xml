@@ -1730,4 +1730,20 @@
     <string name="agent_accounts_busy">Bu ajanda bir sohbet çalışıyor. Bittiğinde hesap değiştirin.</string>
     <string name="agent_accounts_unknown">Bu oturum bir hesap belirtmiyor, bu yüzden diğerlerinden ayrı kaydedilemez.</string>
     <string name="agent_accounts_failed">Hesap değiştirilemedi. Tekrar deneyin.</string>
+
+    <string name="chat_error_usage_limit_title">Kullanım sınırına ulaşıldı</string>
+    <string name="chat_error_usage_limit_body">Bu model veya hesap sunucu kullanım sınırına ulaştı. Yedek modele geçin, başka bir sağlayıcı/API anahtarı bağlayın veya başka bir hesaba geçin.</string>
+    <string name="chat_error_continue_backup">%1$s ile devam et</string>
+    <string name="chat_error_switch_account">Hesap değiştir</string>
+    <string name="agent_accounts_next">Sonraki kayıtlı hesaba geç</string>
+    <string name="project_status_failover_title">Otomatik geçiş ve ModeAgent Boost</string>
+    <string name="project_status_auto_boost">Tüm aracılar için ModeAgent 6.23 Auto-Boost</string>
+    <string name="project_status_auto_failover">Sınır dolunca yedek modele otomatik geç</string>
+    <string name="project_status_backup_model_label">Yedek model (provider/model)</string>
+    <string name="project_status_backup_model_hint">örn. openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">Yedeği kaydet</string>
+    <string name="project_status_backup_saved">Yedek model ayarları kaydedildi</string>
+    <string name="project_status_error_log_title">Hata günlüğü (Diag)</string>
+    <string name="project_status_error_log_empty">Kayıtlı hata yok.</string>
+    <string name="project_status_clear_errors">Günlüğü temizle</string>
 </resources>

@@ -103,6 +103,7 @@ data class AgentAccountActions(
     val onAdd: () -> Unit,
     val onSwitch: (String) -> Unit,
     val onRemove: (String) -> Unit,
+    val onSwitchNext: () -> Unit = {},
 )
 
 /** Codex's own settings: install and sign-in, the latter through the same dialog OpenCode's providers use. */

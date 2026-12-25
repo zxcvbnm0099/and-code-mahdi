@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +56,27 @@ internal fun AgentAccountsSection(
             SettingsDivider()
         }
         AddAccountRow(enabled = signedIn && !state.working, onClick = actions.onAdd)
+        if (state.accounts.size >= 2) {
+            SettingsDivider()
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !state.working, onClick = actions.onSwitchNext)
+                        .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                SettingsIconTile {
+                    Icon(Icons.Default.SwapHoriz, contentDescription = null, modifier = Modifier.size(20.dp))
+                }
+                Text(
+                    stringResource(R.string.agent_accounts_next),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
         state.problem?.let { problem ->
             Text(
                 text = stringResource(problem.messageRes()),

@@ -1858,4 +1858,20 @@
     <string name="agent_accounts_busy">تعمل محادثة على هذا الوكيل. بدّل الحساب عند انتهائها.</string>
     <string name="agent_accounts_unknown">لا يحدد تسجيل الدخول هذا أي حساب، لذا لا يمكن حفظه بشكل منفصل.</string>
     <string name="agent_accounts_failed">تعذّر تغيير الحساب. حاول مرة أخرى.</string>
+
+    <string name="chat_error_usage_limit_title">انتهى حد الاستخدام (Limit)</string>
+    <string name="chat_error_usage_limit_body">وصل هذا النموذج أو الحساب إلى حد الاستخدام المحدد من الخادم. يمكنك المتابعة باستخدام النموذج الاحتياطي أو ربط مزوّد/مفتاح API آخر أو التبديل إلى حساب آخر محفوظ.</string>
+    <string name="chat_error_continue_backup">المتابعة باستخدام %1$s</string>
+    <string name="chat_error_switch_account">تبديل الحساب</string>
+    <string name="agent_accounts_next">التبديل إلى الحساب المحفوظ التالي</string>
+    <string name="project_status_failover_title">التبديل التلقائي وتعزيز ModeAgent</string>
+    <string name="project_status_auto_boost">تفعيل تعزيز ModeAgent 6.23 تلقائيًا لكل الوكلاء</string>
+    <string name="project_status_auto_failover">التبديل التلقائي للنموذج الاحتياطي عند انتهاء الحد</string>
+    <string name="project_status_backup_model_label">النموذج الاحتياطي (provider/model)</string>
+    <string name="project_status_backup_model_hint">مثال: openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">حفظ الاحتياطي</string>
+    <string name="project_status_backup_saved">تم حفظ إعدادات النموذج الاحتياطي</string>
+    <string name="project_status_error_log_title">سجل الأخطاء (Diag)</string>
+    <string name="project_status_error_log_empty">لا توجد أخطاء مسجلة.</string>
+    <string name="project_status_clear_errors">مسح السجل</string>
 </resources>

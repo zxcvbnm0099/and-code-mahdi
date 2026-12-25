@@ -1688,4 +1688,20 @@
     <string name="agent_accounts_busy">此代理正在运行对话。请在完成后再切换账户。</string>
     <string name="agent_accounts_unknown">此登录未标明账户，无法与其他账户区分保存。</string>
     <string name="agent_accounts_failed">无法更改账户。请重试。</string>
+
+    <string name="chat_error_usage_limit_title">已达到使用上限</string>
+    <string name="chat_error_usage_limit_body">当前模型或账号已达到服务端使用上限。请切换备用模型、连接其他提供商/API 密钥，或切换至其他已保存账号。</string>
+    <string name="chat_error_continue_backup">使用 %1$s 继续</string>
+    <string name="chat_error_switch_account">切换账号</string>
+    <string name="agent_accounts_next">切换至下一个已保存账号</string>
+    <string name="project_status_failover_title">自动故障转移与 ModeAgent 增强</string>
+    <string name="project_status_auto_boost">为所有代理自动启用 ModeAgent 6.23 增强</string>
+    <string name="project_status_auto_failover">达到上限时自动切换至备用模型</string>
+    <string name="project_status_backup_model_label">备用模型 (provider/model)</string>
+    <string name="project_status_backup_model_hint">例如 openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">保存备用</string>
+    <string name="project_status_backup_saved">备用模型设置已保存</string>
+    <string name="project_status_error_log_title">错误日志 (Diag)</string>
+    <string name="project_status_error_log_empty">暂无错误记录。</string>
+    <string name="project_status_clear_errors">清除日志</string>
 </resources>

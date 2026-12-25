@@ -83,6 +83,12 @@ data class AppPreferences(
     val floatingTodoOverlayEnabled: Boolean = false,
     /** Opt-in: reads each finished chat answer aloud (#873). */
     val readAnswersAloud: Boolean = false,
+    /** Automatically attaches compact ModeAgent 6.23 engineering rules to every local agent. */
+    val modeAgentAutoBoostEnabled: Boolean = true,
+    /** Optional backup provider/model selected by the user for quota/rate-limit failover. */
+    val backupProviderId: String? = null,
+    val backupModelId: String? = null,
+    val autoBackupModelFailoverEnabled: Boolean = true,
 )
 
 class AppPreferencesRepository(
@@ -149,6 +155,10 @@ class AppPreferencesRepository(
                 claudeImportTerminalSessionsEnabled = settings.claudeImportTerminalSessionsEnabled,
                 floatingTodoOverlayEnabled = settings.floatingTodoOverlayEnabled,
                 readAnswersAloud = settings.readAnswersAloud,
+                modeAgentAutoBoostEnabled = settings.modeAgentAutoBoostEnabled,
+                backupProviderId = settings.backupProviderId,
+                backupModelId = settings.backupModelId,
+                autoBackupModelFailoverEnabled = settings.autoBackupModelFailoverEnabled,
             ),
         )
     val state: StateFlow<AppPreferences> = mutableState.asStateFlow()
@@ -534,6 +544,29 @@ class AppPreferencesRepository(
     fun setReadAnswersAloud(enabled: Boolean) {
         settings.readAnswersAloud = enabled
         mutableState.update { it.copy(readAnswersAloud = enabled) }
+    }
+
+    fun setModeAgentAutoBoostEnabled(enabled: Boolean) {
+        settings.modeAgentAutoBoostEnabled = enabled
+        mutableState.update { it.copy(modeAgentAutoBoostEnabled = enabled) }
+    }
+
+    fun setBackupModel(
+        providerId: String?,
+        modelId: String?,
+    ) {
+        val cleanProvider = providerId?.takeIf(String::isNotBlank)
+        val cleanModel = modelId?.takeIf(String::isNotBlank)
+        settings.backupProviderId = cleanProvider
+        settings.backupModelId = cleanModel
+        mutableState.update {
+            it.copy(backupProviderId = cleanProvider, backupModelId = cleanModel)
+        }
+    }
+
+    fun setAutoBackupModelFailoverEnabled(enabled: Boolean) {
+        settings.autoBackupModelFailoverEnabled = enabled
+        mutableState.update { it.copy(autoBackupModelFailoverEnabled = enabled) }
     }
 }
 

@@ -312,6 +312,12 @@ fun ChatHomeScreen(
     onOpenRemoteSetup: () -> Unit,
     onRefreshCatalog: () -> Unit = {},
     onOpenProviderSettings: (() -> Unit)? = null,
+    /** Opens saved multi-account switching for agents that support it (Claude Code / Codex). */
+    onOpenAgentAccounts: (() -> Unit)? = null,
+    /** Label of the user's configured backup provider/model for quota failover, if set. */
+    backupModelLabel: String? = null,
+    /** Switches to the configured backup provider/model and re-sends the last prompt. */
+    onContinueWithBackup: (() -> Unit)? = null,
     onOpenDrawer: () -> Unit,
     subagents: List<SubagentInfo> = emptyList(),
     onSubagentClick: (String) -> Unit = {},
@@ -754,6 +760,10 @@ fun ChatHomeScreen(
                                             onImageClick = { selectedImage = it },
                                             onPreviewRequested = { url -> onPreviewRequested(PreviewTarget.Url(url)) },
                                             onOpenProviderSettings = onOpenProviderSettings,
+                                            onSwitchModel = {
+                                                onRefreshCatalog()
+                                                showModelPicker = true
+                                            },
                                         )
                                     }
                                 }
@@ -816,8 +826,21 @@ fun ChatHomeScreen(
                                             onOpenLocalSetup = onOpenLocalSetup,
                                             onOpenRemoteSetup = onOpenRemoteSetup,
                                             onOpenProviderSettings = onOpenProviderSettings,
+                                            onOpenAgentAccounts =
+                                                if (errorKind == ChatErrorKind.USAGE_LIMIT_REACHED ||
+                                                    errorKind == ChatErrorKind.RATE_LIMITED ||
+                                                    errorKind == ChatErrorKind.AUTH_ERROR
+                                                ) {
+                                                    onOpenAgentAccounts
+                                                } else {
+                                                    null
+                                                },
+                                            backupModelLabel = backupModelLabel,
+                                            onContinueWithBackup =
+                                                if (isLimitOrQuotaError(errorKind)) onContinueWithBackup else null,
                                             onSwitchAgent =
                                                 if (errorKind == ChatErrorKind.RATE_LIMITED ||
+                                                    errorKind == ChatErrorKind.USAGE_LIMIT_REACHED ||
                                                     errorKind == ChatErrorKind.MODEL_REGION_LOCKED ||
                                                     errorKind == ChatErrorKind.AUTH_ERROR
                                                 ) {
@@ -1798,6 +1821,9 @@ private fun ChatErrorCard(
     onOpenLocalSetup: () -> Unit,
     onOpenRemoteSetup: () -> Unit,
     onOpenProviderSettings: (() -> Unit)?,
+    onOpenAgentAccounts: (() -> Unit)? = null,
+    backupModelLabel: String? = null,
+    onContinueWithBackup: (() -> Unit)? = null,
     onSwitchAgent: (() -> Unit)? = null,
     historyLoadFailed: Boolean = false,
     onRetryHistoryLoad: () -> Unit = {},
@@ -1819,7 +1845,24 @@ private fun ChatErrorCard(
                     text = stringResource(guided.second),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (onSwitchAgent != null) {
+                if (onContinueWithBackup != null && !backupModelLabel.isNullOrBlank()) {
+                    Spacer(Modifier.height(12.dp))
+                    Button(onClick = onContinueWithBackup) {
+                        Text(stringResource(R.string.chat_error_continue_backup, backupModelLabel))
+                    }
+                    if (onSwitchAgent != null) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = onSwitchAgent) {
+                            Text(stringResource(R.string.chat_error_switch_agent))
+                        }
+                    }
+                    if (onOpenProviderSettings != null) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = onOpenProviderSettings) {
+                            Text(stringResource(R.string.chat_error_zen_free_tier_action))
+                        }
+                    }
+                } else if (onSwitchAgent != null) {
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = onSwitchAgent) {
                         Text(stringResource(R.string.chat_error_switch_agent))
@@ -1834,6 +1877,12 @@ private fun ChatErrorCard(
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = onOpenProviderSettings) {
                         Text(stringResource(R.string.chat_error_zen_free_tier_action))
+                    }
+                }
+                if (onOpenAgentAccounts != null) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(onClick = onOpenAgentAccounts) {
+                        Text(stringResource(R.string.chat_error_switch_account))
                     }
                 }
             } else if (kind == ChatErrorKind.RUNTIME_NOT_READY) {

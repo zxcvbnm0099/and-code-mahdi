@@ -1724,4 +1724,20 @@
     <string name="agent_accounts_busy">Une discussion est en cours avec cet agent. Changez de compte une fois qu’elle est terminée.</string>
     <string name="agent_accounts_unknown">Cette connexion n’indique aucun compte, elle ne peut donc pas être enregistrée à part.</string>
     <string name="agent_accounts_failed">Impossible de changer de compte. Réessayez.</string>
+
+    <string name="chat_error_usage_limit_title">Limite d’utilisation atteinte</string>
+    <string name="chat_error_usage_limit_body">Ce modèle ou compte a atteint sa limite serveur. Passez au modèle de secours, connectez un autre fournisseur/clé API ou changez de compte.</string>
+    <string name="chat_error_continue_backup">Continuer avec %1$s</string>
+    <string name="chat_error_switch_account">Changer de compte</string>
+    <string name="agent_accounts_next">Passer au compte enregistré suivant</string>
+    <string name="project_status_failover_title">Bascule auto et ModeAgent Boost</string>
+    <string name="project_status_auto_boost">ModeAgent 6.23 Auto-Boost pour tous les agents</string>
+    <string name="project_status_auto_failover">Bascule auto vers le modèle de secours</string>
+    <string name="project_status_backup_model_label">Modèle de secours (provider/model)</string>
+    <string name="project_status_backup_model_hint">ex. openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">Enregistrer</string>
+    <string name="project_status_backup_saved">Paramètres de secours enregistrés</string>
+    <string name="project_status_error_log_title">Journal d’erreurs (Diag)</string>
+    <string name="project_status_error_log_empty">Aucune erreur enregistrée.</string>
+    <string name="project_status_clear_errors">Vider le journal</string>
 </resources>

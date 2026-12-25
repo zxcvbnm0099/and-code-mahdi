@@ -722,4 +722,5 @@ private fun com.yugahashimoto.andcode.runtime.local.AgentAccounts.actions() =
         onAdd = this::addAnother,
         onSwitch = this::switchTo,
         onRemove = this::remove,
+        onSwitchNext = this::switchToNext,
     )

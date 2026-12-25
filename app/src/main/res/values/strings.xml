@@ -1808,4 +1808,20 @@
     <string name="agent_accounts_busy">A chat is running on this agent. Switch accounts when it has finished.</string>
     <string name="agent_accounts_unknown">This sign-in names no account, so it cannot be kept apart from the others.</string>
     <string name="agent_accounts_failed">Could not change the account. Try again.</string>
+
+    <string name="chat_error_usage_limit_title">Usage limit reached</string>
+    <string name="chat_error_usage_limit_body">This model or account reached its server-side usage limit. Switch to your backup model, connect another provider/API key, or switch to another saved account.</string>
+    <string name="chat_error_continue_backup">Continue with %1$s</string>
+    <string name="chat_error_switch_account">Switch account</string>
+    <string name="agent_accounts_next">Switch to next saved account</string>
+    <string name="project_status_failover_title">Auto-Failover &amp; ModeAgent Boost</string>
+    <string name="project_status_auto_boost">ModeAgent 6.23 Auto-Boost for all agents</string>
+    <string name="project_status_auto_failover">Auto-switch to backup model on usage limit</string>
+    <string name="project_status_backup_model_label">Backup model (provider/model)</string>
+    <string name="project_status_backup_model_hint">e.g. openrouter/deepseek/deepseek-chat</string>
+    <string name="project_status_save_backup">Save backup</string>
+    <string name="project_status_backup_saved">Backup model settings saved</string>
+    <string name="project_status_error_log_title">Error Log (Diag)</string>
+    <string name="project_status_error_log_empty">No runtime errors recorded.</string>
+    <string name="project_status_clear_errors">Clear log</string>
 </resources>

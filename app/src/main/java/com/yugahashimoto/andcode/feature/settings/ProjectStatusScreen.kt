@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.ContentCopy
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -46,12 +48,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import com.yugahashimoto.andcode.AndCodeApplication
 import com.yugahashimoto.andcode.BuildConfig
 import com.yugahashimoto.andcode.R
+import com.yugahashimoto.andcode.core.diagnostics.AppErrorLog
 import com.yugahashimoto.andcode.feature.onboarding.formatDeviceArchBadge
 import com.yugahashimoto.andcode.runtime.LocalAgent
 import com.yugahashimoto.andcode.runtime.local.GuestNetworkConfig
@@ -99,6 +105,8 @@ private data class ProjectStatusSnapshot(
     val customPromptChars: Int = 0,
     val customPromptLines: Int = 0,
     val logFileCount: Int = 0,
+    val errorLogCount: Int = 0,
+    val errorLogRecent: String = "",
 )
 
 /**
@@ -129,6 +137,17 @@ fun ProjectStatusScreen(
     val cleanedMessage = stringResource(R.string.project_status_cleaned)
     val copiedMessage = stringResource(R.string.project_status_report_copied)
     val dnsSyncedMessage = stringResource(R.string.project_status_dns_synced)
+    val backupSavedMessage = stringResource(R.string.project_status_backup_saved)
+    val prefs by app.preferences.state.collectAsState()
+    var backupDraft by remember(prefs.backupProviderId, prefs.backupModelId) {
+        mutableStateOf(
+            if (!prefs.backupProviderId.isNullOrBlank() && !prefs.backupModelId.isNullOrBlank()) {
+                "${prefs.backupProviderId}/${prefs.backupModelId}"
+            } else {
+                ""
+            },
+        )
+    }
 
     LaunchedEffect(refreshKey) {
         snapshot = withContext(Dispatchers.IO) { collectProjectSnapshot(context, app) }
@@ -326,6 +345,128 @@ fun ProjectStatusScreen(
                                 stringResource(R.string.project_status_log_files),
                                 snapshot.logFileCount.toString(),
                             )
+                        }
+                    }
+                    item {
+                        StatusCard(
+                            icon = Icons.Default.SwapHoriz,
+                            title = stringResource(R.string.project_status_failover_title),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.project_status_auto_boost),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                                )
+                                Switch(
+                                    checked = prefs.modeAgentAutoBoostEnabled,
+                                    onCheckedChange = app.preferences::setModeAgentAutoBoostEnabled,
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.project_status_auto_failover),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                                )
+                                Switch(
+                                    checked = prefs.autoBackupModelFailoverEnabled,
+                                    onCheckedChange = app.preferences::setAutoBackupModelFailoverEnabled,
+                                )
+                            }
+                            OutlinedTextField(
+                                value = backupDraft,
+                                onValueChange = { backupDraft = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                label = { Text(stringResource(R.string.project_status_backup_model_label)) },
+                                placeholder = { Text(stringResource(R.string.project_status_backup_model_hint)) },
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Button(
+                                    onClick = {
+                                        val parts = backupDraft.trim().split('/', limit = 2)
+                                        if (parts.size == 2 && parts[0].isNotBlank() && parts[1].isNotBlank()) {
+                                            app.preferences.setBackupModel(parts[0].trim(), parts[1].trim())
+                                        } else if (backupDraft.isBlank()) {
+                                            app.preferences.setBackupModel(null, null)
+                                        }
+                                        scope.launch { snackbarHostState.showSnackbar(backupSavedMessage) }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(stringResource(R.string.project_status_save_backup), maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        backupDraft = ""
+                                        app.preferences.setBackupModel(null, null)
+                                        scope.launch { snackbarHostState.showSnackbar(backupSavedMessage) }
+                                    },
+                                ) {
+                                    Text(stringResource(R.string.custom_prompt_clear), maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    item {
+                        StatusCard(
+                            icon = Icons.Default.BugReport,
+                            title = stringResource(R.string.project_status_error_log_title),
+                        ) {
+                            if (snapshot.errorLogCount == 0 || snapshot.errorLogRecent.isBlank()) {
+                                Text(
+                                    text = stringResource(R.string.project_status_error_log_empty),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.foregroundMuted,
+                                )
+                            } else {
+                                Text(
+                                    text = snapshot.errorLogRecent,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = colors.foregroundMuted,
+                                    maxLines = 8,
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            val cm =
+                                                context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                            cm?.setPrimaryClip(
+                                                ClipData.newPlainText("code-mahdi-errors", snapshot.errorLogRecent),
+                                            )
+                                            scope.launch { snackbarHostState.showSnackbar(copiedMessage) }
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text(stringResource(R.string.project_status_copy_report), maxLines = 1)
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            AppErrorLog.clear()
+                                            refreshKey++
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text(stringResource(R.string.project_status_clear_errors), maxLines = 1)
+                                    }
+                                }
+                            }
                         }
                     }
                     item {
@@ -557,6 +698,8 @@ private fun collectProjectSnapshot(
         customPromptChars = promptState.characterCount,
         customPromptLines = promptState.lineCount,
         logFileCount = logsDir.listFiles()?.count(File::isFile) ?: 0,
+        errorLogCount = AppErrorLog.count(),
+        errorLogRecent = AppErrorLog.readRecent(maxLines = 12),
     )
 }
 

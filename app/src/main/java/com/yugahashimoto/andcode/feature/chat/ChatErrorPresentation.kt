@@ -8,6 +8,7 @@ internal enum class ChatErrorKind {
     TRANSIENT_CONNECTION,
     AUTH_ERROR,
     RATE_LIMITED,
+    USAGE_LIMIT_REACHED,
     SERVER_ERROR,
     NOT_FOUND,
     ZEN_FREE_TIER,
@@ -39,6 +40,20 @@ internal fun classifyChatError(message: String?): ChatErrorKind? {
         listOf(
             "free tier can only be used from within opencode",
             "free tier can only be used in opencode",
+        )
+    val usageLimitSignals =
+        listOf(
+            "free usage limit",
+            "usage limit reached",
+            "subscribe to opencode go",
+            "quota exceeded",
+            "insufficient_quota",
+            "credit balance",
+            "billing limit",
+            "monthly limit",
+            "daily limit",
+            "reached your usage limit",
+            "limit reached",
         )
     // OpenCode's free default model answers a restricted region with a 403 RegionError (#521).
     // Matched before the HTTP code, which alone would read as a plain auth failure.
@@ -82,6 +97,7 @@ internal fun classifyChatError(message: String?): ChatErrorKind? {
     return when {
         runtimeNotReadySignals.any(normalized::contains) -> ChatErrorKind.RUNTIME_NOT_READY
         zenFreeTierSignals.any(normalized::contains) -> ChatErrorKind.ZEN_FREE_TIER
+        usageLimitSignals.any(normalized::contains) -> ChatErrorKind.USAGE_LIMIT_REACHED
         regionLockedSignals.any(normalized::contains) -> ChatErrorKind.MODEL_REGION_LOCKED
         httpCode != null -> classifyByStatusCode(httpCode)
         transientSignals.any(normalized::contains) -> ChatErrorKind.TRANSIENT_CONNECTION
@@ -127,6 +143,7 @@ internal fun isSafeToAutoResume(message: String?): Boolean {
     val normalized = autoResumeNormalized(message) ?: return false
     val screeningUnavailable = CONTENT_SAFETY_UNAVAILABLE_SIGNALS.any(normalized::contains)
     if (normalized.contains(CONTENT_SAFETY_SIGNAL) && !screeningUnavailable) return false
+    if (classifyChatError(normalized) == ChatErrorKind.USAGE_LIMIT_REACHED) return false
     val httpCode = autoResumeHttpCode(normalized)
     if (httpCode == RATE_LIMIT_STATUS_CODE) return false
     return screeningUnavailable ||
@@ -162,10 +179,15 @@ private fun autoResumeHttpCode(normalized: String): Int? = HTTP_CODE_REGEX.find(
  * The title and body string resources that explain a [ChatErrorKind] with a known way out, in place
  * of the runtime's raw message, or null when the raw message is shown as it is.
  */
+internal fun isLimitOrQuotaError(kind: ChatErrorKind?): Boolean =
+    kind == ChatErrorKind.USAGE_LIMIT_REACHED || kind == ChatErrorKind.RATE_LIMITED
+
 internal fun guidedErrorText(kind: ChatErrorKind?): Pair<Int, Int>? =
     when (kind) {
         ChatErrorKind.ZEN_FREE_TIER ->
             R.string.chat_error_zen_free_tier_title to R.string.chat_error_zen_free_tier_body
+        ChatErrorKind.USAGE_LIMIT_REACHED ->
+            R.string.chat_error_usage_limit_title to R.string.chat_error_usage_limit_body
         ChatErrorKind.MODEL_REGION_LOCKED ->
             R.string.chat_error_region_locked_title to R.string.chat_error_region_locked_body
         else -> null
