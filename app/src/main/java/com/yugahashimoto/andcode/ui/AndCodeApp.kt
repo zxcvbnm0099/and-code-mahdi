@@ -159,7 +159,6 @@ import com.yugahashimoto.andcode.ui.navigation.ADB_SETTINGS_ROUTE
 import com.yugahashimoto.andcode.ui.navigation.ClaudeSettingsActions
 import com.yugahashimoto.andcode.ui.navigation.DRAWER_ROOT_ROUTES
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_ANDROID_SETUP
-import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS_AGENT_INSTRUCTIONS
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_ARCHIVE
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_CHAT
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_GUEST_BROWSER
@@ -171,6 +170,7 @@ import com.yugahashimoto.andcode.ui.navigation.ROUTE_SCHEDULE_EDIT
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SEARCH
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS_AGENT_CODEX
+import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS_AGENT_INSTRUCTIONS
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS_PROVIDERS
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_USAGE
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_WORKSPACES

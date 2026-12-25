@@ -10,15 +10,106 @@ import java.nio.file.Files
 
 class RuntimeEnhancementsTest {
     @Test
-    fun `classifyInstallError labels timeouts, network, extraction, and arch errors`() {
-        assertTrue(LocalRuntimeManager.classifyInstallError(SocketTimeoutException("read timed out")).startsWith("Timed out:"))
-        assertTrue(LocalRuntimeManager.classifyInstallError(RuntimeException("HTTP 503 Service Unavailable")).startsWith("Network error:"))
-        assertTrue(LocalRuntimeManager.classifyInstallError(RuntimeException("Failed to extract tar.gz")).startsWith("Extraction error:"))
+    fun `classifyInstallError labels dns, timeouts, network, extraction, and arch errors`() {
+        assertTrue(
+            LocalRuntimeManager
+                .classifyInstallError(RuntimeException("DNS: transient error (try again later)"))
+                .startsWith("Network/DNS error:"),
+        )
+        assertTrue(
+            LocalRuntimeManager
+                .classifyInstallError(SocketTimeoutException("read timed out"))
+                .startsWith("Timed out:"),
+        )
+        assertTrue(
+            LocalRuntimeManager
+                .classifyInstallError(RuntimeException("HTTP 503 Service Unavailable"))
+                .startsWith("Network/DNS error:"),
+        )
+        assertTrue(
+            LocalRuntimeManager
+                .classifyInstallError(RuntimeException("Failed to extract tar.gz"))
+                .startsWith("Extraction error:"),
+        )
         assertTrue(
             LocalRuntimeManager
                 .classifyInstallError(RuntimeException("Unsupported ABI mips"))
                 .startsWith("Unsupported architecture:"),
         )
+    }
+
+    @Test
+    fun `choosePreferredAbi automatically selects fastest matching 32-bit or 64-bit abi`() {
+        assertEquals(
+            "arm64-v8a",
+            RuntimeAbiResolver.choosePreferredAbi(
+                isProcess64Bit = true,
+                supportedAbis = listOf("arm64-v8a", "armeabi-v7a"),
+                supported64BitAbis = listOf("arm64-v8a"),
+                supported32BitAbis = listOf("armeabi-v7a"),
+            ),
+        )
+        assertEquals(
+            "armeabi-v7a",
+            RuntimeAbiResolver.choosePreferredAbi(
+                isProcess64Bit = false,
+                supportedAbis = listOf("arm64-v8a", "armeabi-v7a"),
+                supported64BitAbis = listOf("arm64-v8a"),
+                supported32BitAbis = listOf("armeabi-v7a"),
+            ),
+        )
+        assertEquals(
+            "armeabi-v7a",
+            RuntimeAbiResolver.choosePreferredAbi(
+                isProcess64Bit = false,
+                supportedAbis = listOf("armeabi-v7a", "armeabi"),
+                supported64BitAbis = emptyList(),
+                supported32BitAbis = listOf("armeabi-v7a", "armeabi"),
+            ),
+        )
+        assertEquals(
+            "x86_64",
+            RuntimeAbiResolver.choosePreferredAbi(
+                isProcess64Bit = true,
+                supportedAbis = listOf("x86_64", "x86"),
+                supported64BitAbis = listOf("x86_64"),
+                supported32BitAbis = listOf("x86"),
+            ),
+        )
+    }
+
+    @Test
+    fun `updateManagedHosts pre-resolves hosts idempotently without losing base entries`() {
+        val rootfs = Files.createTempDirectory("andcode-dns-test").toFile()
+        try {
+            GuestNetworkConfig.writeGuestResolvConf(rootfs, listOf("192.168.1.1"))
+            GuestNetworkConfig.writeGuestNsswitchConf(rootfs)
+            val resolv = File(rootfs, "etc/resolv.conf").readText()
+            assertTrue(resolv.startsWith("nameserver 192.168.1.1\n"))
+            assertTrue(resolv.contains("options timeout:3 attempts:3 ndots:0"))
+            assertEquals("hosts: files dns\n", File(rootfs, "etc/nsswitch.conf").readText())
+
+            GuestNetworkConfig.updateManagedHosts(
+                rootfs = rootfs,
+                hostnames = listOf("dl-cdn.alpinelinux.org"),
+                resolver = { listOf("151.101.2.133") },
+            )
+            GuestNetworkConfig.updateManagedHosts(
+                rootfs = rootfs,
+                hostnames = listOf("dl-cdn.alpinelinux.org"),
+                resolver = { listOf("151.101.2.133") },
+            )
+            val hosts = File(rootfs, "etc/hosts").readText()
+            assertTrue(hosts.contains("127.0.0.1 localhost"))
+            assertEquals(1, hosts.split("151.101.2.133 dl-cdn.alpinelinux.org").size - 1)
+            assertEquals(
+                "https://alpine.global.ssl.fastly.net/alpine/v3.24/main\n" +
+                    "https://alpine.global.ssl.fastly.net/alpine/v3.24/community\n",
+                GuestNetworkConfig.alpineRepositoriesContent("3.24.1", "https://alpine.global.ssl.fastly.net/alpine"),
+            )
+        } finally {
+            rootfs.deleteRecursively()
+        }
     }
 
     @Test

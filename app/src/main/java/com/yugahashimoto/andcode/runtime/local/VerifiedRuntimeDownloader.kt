@@ -14,6 +14,8 @@ import java.io.IOException
 
 class VerifiedRuntimeDownloader(
     private val httpClient: OkHttpClient = OkHttpClient(),
+    private val maxRetryAttempts: Int = MAX_RETRY_ATTEMPTS,
+    private val initialBackoffMillis: Long = INITIAL_RETRY_BACKOFF_MILLIS,
 ) {
     private val operationMutex = Mutex()
 
@@ -29,9 +31,10 @@ class VerifiedRuntimeDownloader(
     ) = operationMutex.withLock {
         withContext(Dispatchers.IO) {
             var attempt = 1
-            var backoffMillis = INITIAL_RETRY_BACKOFF_MILLIS
+            var backoffMillis = initialBackoffMillis
             var lastError: Throwable? = null
-            while (attempt <= MAX_RETRY_ATTEMPTS) {
+            val totalAttempts = maxRetryAttempts.coerceAtLeast(1)
+            while (attempt <= totalAttempts) {
                 try {
                     downloadLocked(
                         url = url,
@@ -45,7 +48,7 @@ class VerifiedRuntimeDownloader(
                     return@withContext
                 } catch (error: Throwable) {
                     lastError = error
-                    if (!isRetryableError(error) || attempt == MAX_RETRY_ATTEMPTS) {
+                    if (!isRetryableError(error) || attempt == totalAttempts) {
                         throw error
                     }
                     delay(backoffMillis)

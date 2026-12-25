@@ -409,8 +409,7 @@ class LocalRuntimeServiceController(private val context: Context) {
     fun installFullDevelopmentTools(): Boolean =
         LocalRuntimeService.send(context, LocalRuntimeService.ACTION_INSTALL_FULL_DEVELOPMENT_TOOLS)
 
-    fun reinstall(): Boolean =
-        LocalRuntimeService.send(context, LocalRuntimeService.ACTION_REINSTALL)
+    fun reinstall(): Boolean = LocalRuntimeService.send(context, LocalRuntimeService.ACTION_REINSTALL)
 
     fun update() {
         LocalRuntimeService.send(context, LocalRuntimeService.ACTION_UPDATE)

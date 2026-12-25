@@ -3,7 +3,6 @@ package com.yugahashimoto.andcode
 import android.app.Application
 import android.content.Context
 import android.net.nsd.NsdManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -93,6 +92,7 @@ import com.yugahashimoto.andcode.runtime.local.DefaultLocalRuntimeUpdateEngine
 import com.yugahashimoto.andcode.runtime.local.GitCloneRepository
 import com.yugahashimoto.andcode.runtime.local.GitCredentialHelper
 import com.yugahashimoto.andcode.runtime.local.GuestAdbServer
+import com.yugahashimoto.andcode.runtime.local.GuestNetworkConfig
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeAcpRuntime
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeBackend
 import com.yugahashimoto.andcode.runtime.local.LocalProviderCredentialStore
@@ -111,6 +111,7 @@ import com.yugahashimoto.andcode.runtime.local.LocalTerminalSessionFactory
 import com.yugahashimoto.andcode.runtime.local.OrphanedRootfsPruner
 import com.yugahashimoto.andcode.runtime.local.ProjectActionRunner
 import com.yugahashimoto.andcode.runtime.local.ProotTmpPruner
+import com.yugahashimoto.andcode.runtime.local.RuntimeAbiResolver
 import com.yugahashimoto.andcode.runtime.local.StaleAttachmentPruner
 import com.yugahashimoto.andcode.runtime.local.StartupCommandsRunner
 import com.yugahashimoto.andcode.runtime.local.SystemPromptStore
@@ -410,7 +411,7 @@ class AndCodeApplication : Application() {
         // The registry is read when a search runs, by which time it is set.
         messageSearch = MessageSearchRepository(targets = { runtimeRegistry.targets.value })
         val runtimeDirectory = File(filesDir, "runtime")
-        val abi = Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
+        val abi = RuntimeAbiResolver.resolvePreferredAbi()
         val accessCoordinator = LocalRuntimeAccessCoordinator()
         val installer =
             LocalRuntimeInstaller(
@@ -447,6 +448,7 @@ class AndCodeApplication : Application() {
                 customPrompt = customPromptRepository::effectivePrompt,
                 isMeteredNetwork = { isActiveNetworkMetered(this) },
                 beforeStart = { installed ->
+                    runCatching { GuestNetworkConfig.syncGuestDnsAndHosts(this, installed.rootfs) }
                     runCatching { providerCredentials.syncToRuntime(installed.rootfs) }
                     runCatching { customProviders.syncToRuntime(installed.rootfs) }
                     runCatching {

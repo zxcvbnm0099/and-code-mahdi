@@ -3,7 +3,6 @@ package com.yugahashimoto.andcode.feature.onboarding
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,11 +65,11 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.yugahashimoto.andcode.R
 import com.yugahashimoto.andcode.core.UrlLauncher
 import com.yugahashimoto.andcode.core.api.OpenCodeProvider
@@ -858,7 +857,7 @@ private fun RuntimeDownloadStep(
     val installing = runtimeStatus as? LocalRuntimeStatus.Installing
     val sharedStep = installing?.takeIf { it.agent == null }
     val stepFor = { agent: LocalAgent -> installing?.takeIf { it.agent == agent } }
-    val deviceAbi = Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
+    val deviceAbi = com.yugahashimoto.andcode.runtime.local.RuntimeAbiResolver.resolvePreferredAbi()
     val archLabel = formatDeviceArchBadge(deviceAbi)
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {

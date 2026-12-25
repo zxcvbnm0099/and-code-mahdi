@@ -500,6 +500,7 @@ class LocalRuntimeInstaller(
         version: String,
     ): File {
         configureBaseRootfsLayout(rootfs, chmod)
+        GuestNetworkConfig.syncGuestDnsAndHosts(context, rootfs)
         installAndroidHelperScripts(rootfs)
         val prootTmp = File(runtimeDirectory, "proot-tmp").apply { mkdirs() }
         val logFile =
@@ -619,61 +620,91 @@ class LocalRuntimeInstaller(
         val prootTmp = File(runtimeDirectory, "proot-tmp").apply { mkdirs() }
         val apkCache = File(runtimeDirectory, "cache/apk").apply { mkdirs() }
         File(rootfs, "var/cache/apk").mkdirs()
-        val command =
-            listOf(
-                suite.proot.absolutePath,
-                "--kill-on-exit",
-                "--link2symlink",
-                "-0",
-                "-r",
-                rootfs.absolutePath,
-                "-b",
-                "/dev",
-                "-b",
-                "/proc",
-                "-b",
-                "/sys",
-                "-b",
-                "/system",
-                "-b",
-                "${apkCache.absolutePath}:/var/cache/apk",
-                "-w",
-                "/root",
-                "/bin/sh",
-                "-lc",
-                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin " +
-                    "/sbin/apk --cache-dir /var/cache/apk add ${packages.joinToString(" ")} && " +
-                    "/usr/sbin/update-ca-certificates && " +
-                    // Drop cached packages no installed package needs any more, such as the
-                    // previous version after an upgrade (#800). A failed clean never fails the install.
-                    "{ /sbin/apk --cache-dir /var/cache/apk cache clean || true; }",
-            )
+        // Refresh live Android DNS servers and host-resolved /etc/hosts entries before invoking
+        // Alpine's apk inside PRoot so carriers/routers/Private DNS blocking raw UDP/53 do not
+        // cause "DNS: transient error (try again later)".
+        GuestNetworkConfig.syncGuestDnsAndHosts(context, rootfs)
+        val alpineVersion = runCatching { manifestReader.read().alpineVersion }.getOrDefault("3.24.1")
+        val mirrors = GuestNetworkConfig.ALPINE_MIRRORS
         val installLog =
             File(runtimeDirectory, "logs/tool-install.log").apply {
                 parentFile?.mkdirs()
                 delete()
             }
         InstallDetailsTracker.showLog(installLog)
-        val process =
-            ProcessBuilder(command)
-                .redirectErrorStream(true)
-                .redirectOutput(ProcessBuilder.Redirect.to(installLog))
-                .apply {
-                    environment().putAll(suite.environment())
-                    environment()["PROOT_TMP_DIR"] = prootTmp.absolutePath
+
+        var lastExitCode = -1
+        for (attempt in mirrors.indices) {
+            val mirror = mirrors[attempt]
+            File(rootfs, "etc/apk/repositories").apply {
+                parentFile?.mkdirs()
+                writeText(GuestNetworkConfig.alpineRepositoriesContent(alpineVersion, mirror), Charsets.UTF_8)
+            }
+            if (attempt > 0) {
+                GuestNetworkConfig.syncGuestDnsAndHosts(context, rootfs)
+                runCatching {
+                    installLog.appendText(
+                        "\n[and-code] Retrying apk with mirror $mirror (attempt ${attempt + 1}/${mirrors.size})...\n",
+                    )
                 }
-                .start()
-        val completed = process.waitFor(15, java.util.concurrent.TimeUnit.MINUTES)
-        if (!completed) {
-            process.destroyForcibly()
-            error("Development tool installation timed out. $PACKAGE_INSTALL_RETRY_HINT")
+            }
+            val command =
+                listOf(
+                    suite.proot.absolutePath,
+                    "--kill-on-exit",
+                    "--link2symlink",
+                    "-0",
+                    "-r",
+                    rootfs.absolutePath,
+                    "-b",
+                    "/dev",
+                    "-b",
+                    "/proc",
+                    "-b",
+                    "/sys",
+                    "-b",
+                    "/system",
+                    "-b",
+                    "${apkCache.absolutePath}:/var/cache/apk",
+                    "-w",
+                    "/root",
+                    "/bin/sh",
+                    "-lc",
+                    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin " +
+                        "/sbin/apk --cache-dir /var/cache/apk update && " +
+                        "/sbin/apk --cache-dir /var/cache/apk add --no-interactive ${packages.joinToString(" ")} && " +
+                        "/usr/sbin/update-ca-certificates && " +
+                        "{ /sbin/apk --cache-dir /var/cache/apk cache clean || true; }",
+                )
+            val process =
+                ProcessBuilder(command)
+                    .redirectErrorStream(true)
+                    .redirectOutput(ProcessBuilder.Redirect.appendTo(installLog))
+                    .apply {
+                        environment().putAll(suite.environment())
+                        environment()["PROOT_TMP_DIR"] = prootTmp.absolutePath
+                    }
+                    .start()
+            val completed = process.waitFor(8, java.util.concurrent.TimeUnit.MINUTES)
+            if (!completed) {
+                process.destroyForcibly()
+                lastExitCode = 124
+                continue
+            }
+            lastExitCode = process.exitValue()
+            if (lastExitCode == 0) return
+            if (attempt < mirrors.lastIndex) {
+                runCatching { Thread.sleep(2_000L * (attempt + 1)) }
+            }
         }
-        require(process.exitValue() == 0) {
-            // The hint sits between the headline and the raw log, or a 4000-character tail scrolls
-            // it off the screen the error is read on.
-            "Unable to install runtime packages. $PACKAGE_INSTALL_RETRY_HINT\n\n" +
-                "Last log lines:\n${installLog.readText().takeLast(4000)}"
-        }
+        error(
+            if (lastExitCode == 124) {
+                "Development tool installation timed out. $PACKAGE_INSTALL_RETRY_HINT"
+            } else {
+                "Unable to install runtime packages. $PACKAGE_INSTALL_RETRY_HINT\n\n" +
+                    "Last log lines:\n${runCatching { installLog.readText().takeLast(4000) }.getOrDefault("")}"
+            },
+        )
     }
 
     private fun configureRootfs(
@@ -939,7 +970,11 @@ internal fun configureBaseRootfsLayout(
     File(rootfs, "workspace").mkdirs()
     File(rootfs, "etc/resolv.conf").apply {
         parentFile?.mkdirs()
-        writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
+        writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\nnameserver 9.9.9.9\noptions timeout:3 attempts:3 ndots:0\n")
+    }
+    File(rootfs, "etc/nsswitch.conf").apply {
+        parentFile?.mkdirs()
+        writeText("hosts: files dns\n")
     }
     File(rootfs, "etc/hosts").writeText("127.0.0.1 localhost\n::1 localhost\n")
     File(rootfs, "etc/profile.d/android-code.sh").apply {

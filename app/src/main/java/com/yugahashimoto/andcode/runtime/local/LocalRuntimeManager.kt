@@ -670,13 +670,16 @@ class LocalRuntimeManager(
             val lower = raw.lowercase()
             val prefix =
                 when {
+                    lower.contains("dns") || lower.contains("transient error") ||
+                        lower.contains("unknownhost") || lower.contains("connect") ||
+                        lower.contains("ssl") || lower.contains("http 5") || lower.contains("http 429") ->
+                        "Network/DNS error: "
                     lower.contains("timeout") || lower.contains("timed out") -> "Timed out: "
-                    lower.contains("unknownhost") || lower.contains("connect") || lower.contains("network") ||
-                        lower.contains("ssl") || lower.contains("http 5") || lower.contains("http 429") -> "Network error: "
                     lower.contains("tar") || lower.contains("extract") || lower.contains("gzip") ||
                         lower.contains("archive") -> "Extraction error: "
                     lower.contains("unsupported") || lower.contains("abi") || lower.contains("architecture") ->
                         "Unsupported architecture: "
+                    lower.contains("network") -> "Network error: "
                     else -> ""
                 }
             return (prefix + raw.ifBlank { error::class.java.simpleName }).trim()

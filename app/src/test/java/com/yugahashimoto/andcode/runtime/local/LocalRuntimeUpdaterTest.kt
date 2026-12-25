@@ -375,7 +375,7 @@ class VerifiedRuntimeDownloaderTest {
             try {
                 val destination = root.resolve("asset.tar.gz").apply { writeText("existing") }
                 server.enqueue(MockResponse().setResponseCode(503).setBody("unavailable"))
-                val downloader = VerifiedRuntimeDownloader(OkHttpClient())
+                val downloader = VerifiedRuntimeDownloader(OkHttpClient(), maxRetryAttempts = 1)
 
                 val error =
                     runCatching {
@@ -401,7 +401,7 @@ class VerifiedRuntimeDownloaderTest {
                 val destination = root.resolve("asset.tar.gz")
                 destination.writeText("existing")
                 server.enqueue(MockResponse().setResponseCode(200).setBody("downloaded"))
-                val downloader = VerifiedRuntimeDownloader(OkHttpClient())
+                val downloader = VerifiedRuntimeDownloader(OkHttpClient(), maxRetryAttempts = 1)
                 val wrongSha = "0".repeat(64)
 
                 val error =
@@ -484,7 +484,7 @@ class VerifiedRuntimeDownloaderTest {
                 val destination = root.resolve("asset.tar.gz").apply { writeText("existing") }
                 val partial = root.resolve("asset.tar.gz.partial")
                 val payload = "0123456789abcdef".repeat(8192)
-                val downloader = VerifiedRuntimeDownloader(OkHttpClient())
+                val downloader = VerifiedRuntimeDownloader(OkHttpClient(), maxRetryAttempts = 1)
                 server.enqueue(MockResponse().setBody(payload).setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY))
 
                 val failure =
@@ -598,7 +598,7 @@ class VerifiedRuntimeDownloaderTest {
                 val destination = root.resolve("asset.tar.gz").apply { writeText("unverified-current") }
                 val backup = root.resolve("asset.tar.gz.backup").apply { writeText("last-known-good") }
                 server.enqueue(MockResponse().setResponseCode(200).setBody("bad-new-download"))
-                val downloader = VerifiedRuntimeDownloader(OkHttpClient())
+                val downloader = VerifiedRuntimeDownloader(OkHttpClient(), maxRetryAttempts = 1)
 
                 runCatching {
                     downloader.download(
@@ -625,7 +625,7 @@ class VerifiedRuntimeDownloaderTest {
                 val backup = root.resolve("asset.tar.gz.backup").apply { writeText("last-known-good") }
                 val payload = "verified-new"
                 server.enqueue(MockResponse().setResponseCode(200).setBody(payload))
-                val downloader = VerifiedRuntimeDownloader(OkHttpClient())
+                val downloader = VerifiedRuntimeDownloader(OkHttpClient(), maxRetryAttempts = 1)
 
                 downloader.download(
                     url = server.url("/asset").toString(),
@@ -650,7 +650,7 @@ class VerifiedRuntimeDownloaderTest {
                 destination.writeText("old")
                 val payload = "verified-payload"
                 server.enqueue(MockResponse().setResponseCode(200).setBody(payload))
-                val downloader = VerifiedRuntimeDownloader(OkHttpClient())
+                val downloader = VerifiedRuntimeDownloader(OkHttpClient(), maxRetryAttempts = 1)
 
                 downloader.download(
                     url = server.url("/asset").toString(),

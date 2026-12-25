@@ -18,8 +18,7 @@ enum class CustomPromptSource(val id: String) {
     ;
 
     companion object {
-        fun fromId(id: String?): CustomPromptSource =
-            entries.firstOrNull { it.id == id } ?: MANUAL
+        fun fromId(id: String?): CustomPromptSource = entries.firstOrNull { it.id == id } ?: MANUAL
     }
 }
 

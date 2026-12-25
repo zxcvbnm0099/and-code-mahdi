@@ -1,6 +1,5 @@
 package com.yugahashimoto.andcode.di
 
-import android.os.Build
 import com.yugahashimoto.andcode.AndCodeApplication
 import com.yugahashimoto.andcode.core.api.GitHubApiClient
 import com.yugahashimoto.andcode.core.notification.RuntimeNotificationHelper
@@ -27,6 +26,7 @@ import com.yugahashimoto.andcode.runtime.local.AntigravityTarget
 import com.yugahashimoto.andcode.runtime.local.CustomProviderStore
 import com.yugahashimoto.andcode.runtime.local.DefaultLocalRuntimeUpdateEngine
 import com.yugahashimoto.andcode.runtime.local.GitCredentialHelper
+import com.yugahashimoto.andcode.runtime.local.GuestNetworkConfig
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeAcpRuntime
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeBackend
 import com.yugahashimoto.andcode.runtime.local.LocalProviderCredentialStore
@@ -40,6 +40,7 @@ import com.yugahashimoto.andcode.runtime.local.LocalRuntimeReleaseClient
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeServiceController
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeTarget
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeUpdater
+import com.yugahashimoto.andcode.runtime.local.RuntimeAbiResolver
 import com.yugahashimoto.andcode.runtime.local.StartupCommandsRunner
 import com.yugahashimoto.andcode.runtime.local.VerifiedRuntimeDownloader
 import kotlinx.coroutines.CoroutineScope
@@ -92,7 +93,7 @@ val appModule =
 
         single {
             val runtimeDirectory: File = get()
-            val abi = Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
+            val abi = RuntimeAbiResolver.resolvePreferredAbi()
             val customPromptRepository: CustomPromptRepository = get()
             LocalRuntimeInstaller(
                 context = androidContext(),
@@ -122,6 +123,7 @@ val appModule =
                 customPrompt = customPromptRepository::effectivePrompt,
                 isMeteredNetwork = { isActiveNetworkMetered(androidContext()) },
                 beforeStart = { installed ->
+                    runCatching { GuestNetworkConfig.syncGuestDnsAndHosts(androidContext(), installed.rootfs) }
                     runCatching { providerCredentials.syncToRuntime(installed.rootfs) }
                     runCatching { customProviders.syncToRuntime(installed.rootfs) }
                     runCatching {
@@ -147,7 +149,7 @@ val appModule =
 
         single {
             val runtimeDirectory: File = get()
-            val abi = Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
+            val abi = RuntimeAbiResolver.resolvePreferredAbi()
             val httpClient: OkHttpClient = get()
             val commandRunner: LocalRuntimeCommandRunner = get()
             val verifiedDownloader = VerifiedRuntimeDownloader(httpClient)
