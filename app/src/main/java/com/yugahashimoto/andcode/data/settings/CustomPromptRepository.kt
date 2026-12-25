@@ -257,11 +257,7 @@ class CustomPromptRepository(
          * due to interleaved NUL bytes. For non-BOM payloads, any NUL byte marks it binary.
          */
         internal fun isLikelyBinary(bytes: ByteArray): Boolean {
-            if (bytes.size >= 2) {
-                val b0 = bytes[0].toInt() and 0xFF
-                val b1 = bytes[1].toInt() and 0xFF
-                if ((b0 == 0xFF && b1 == 0xFE) || (b0 == 0xFE && b1 == 0xFF)) return false
-            }
+            if (isUtf16LeBom(bytes) || isUtf16BeBom(bytes)) return false
             val inspectLen = minOf(bytes.size, 64 * 1024)
             for (i in 0 until inspectLen) {
                 if (bytes[i].toInt() == 0) return true
@@ -269,20 +265,26 @@ class CustomPromptRepository(
             return false
         }
 
-        private fun detectCharset(bytes: ByteArray): Pair<Charset, Int> {
-            if (bytes.size >= 3 &&
+        private fun isUtf8Bom(bytes: ByteArray): Boolean =
+            bytes.size >= 3 &&
                 (bytes[0].toInt() and 0xFF) == 0xEF &&
                 (bytes[1].toInt() and 0xFF) == 0xBB &&
                 (bytes[2].toInt() and 0xFF) == 0xBF
-            ) {
-                return StandardCharsets.UTF_8 to 3
-            }
-            if (bytes.size >= 2) {
-                val b0 = bytes[0].toInt() and 0xFF
-                val b1 = bytes[1].toInt() and 0xFF
-                if (b0 == 0xFF && b1 == 0xFE) return StandardCharsets.UTF_16LE to 2
-                if (b0 == 0xFE && b1 == 0xFF) return StandardCharsets.UTF_16BE to 2
-            }
+
+        private fun isUtf16LeBom(bytes: ByteArray): Boolean =
+            bytes.size >= 2 &&
+                (bytes[0].toInt() and 0xFF) == 0xFF &&
+                (bytes[1].toInt() and 0xFF) == 0xFE
+
+        private fun isUtf16BeBom(bytes: ByteArray): Boolean =
+            bytes.size >= 2 &&
+                (bytes[0].toInt() and 0xFF) == 0xFE &&
+                (bytes[1].toInt() and 0xFF) == 0xFF
+
+        private fun detectCharset(bytes: ByteArray): Pair<Charset, Int> {
+            if (isUtf8Bom(bytes)) return StandardCharsets.UTF_8 to 3
+            if (isUtf16LeBom(bytes)) return StandardCharsets.UTF_16LE to 2
+            if (isUtf16BeBom(bytes)) return StandardCharsets.UTF_16BE to 2
             return try {
                 val decoder = StandardCharsets.UTF_8.newDecoder()
                 decoder.decode(java.nio.ByteBuffer.wrap(bytes))

@@ -130,6 +130,7 @@ internal fun shouldLeaveFullToolsInstallWait(
  * skips the OpenCode binary entirely — and which sign-in the third step has to offer.
  */
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
 @Composable
 fun AndroidSetupScreen(
     runtimeStatus: LocalRuntimeStatus,
@@ -833,6 +834,7 @@ private fun DevelopmentToolsStep(
     }
 }
 
+@Suppress("LongParameterList", "LongMethod")
 @Composable
 private fun RuntimeDownloadStep(
     runtimeStatus: LocalRuntimeStatus,

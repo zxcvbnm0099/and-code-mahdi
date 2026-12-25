@@ -13,6 +13,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
+@Suppress("LargeClass")
 class LocalRuntimeInstaller(
     private val context: Context,
     private val runtimeDirectory: File,

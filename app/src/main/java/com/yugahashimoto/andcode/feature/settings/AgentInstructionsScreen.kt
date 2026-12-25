@@ -67,17 +67,20 @@ import java.util.Date
  * Antigravity, Codex).
  *
  * Supports manual editing, importing any readable text file (`.txt`, `.md`, `.json`, `.yaml`,
- * `.yml`, `.xml`, `.csv`, `.ini`, `.conf`, `*/*`), clipboard paste (replace/append), clear with
- * confirmation + undo, enable/disable toggle, local persistence + `filesDir` backup, and a live
- * preview of the exact payload injected into each agent runtime.
+ * `.yml`, `.xml`, `.csv`, `.ini`, `.conf`, and any text MIME type), clipboard paste (replace/append),
+ * clear with confirmation + undo, enable/disable toggle, local persistence + `filesDir` backup, and
+ * a live preview of the exact payload injected into each agent runtime.
  */
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
 fun AgentInstructionsScreen(
     savedInstructions: String,
     onSave: (String) -> Unit,
     onBack: () -> Unit,
     customPromptState: CustomPromptState = CustomPromptState(content = savedInstructions),
-    onSaveCustomPrompt: ((content: String, source: CustomPromptSource, fileName: String?, fileSize: Long?, enabled: Boolean) -> Unit)? = null,
+    onSaveCustomPrompt: (
+        (content: String, source: CustomPromptSource, fileName: String?, fileSize: Long?, enabled: Boolean) -> Unit
+    )? = null,
     onToggleCustomPromptEnabled: ((Boolean) -> Unit)? = null,
     onClearCustomPrompt: (() -> Unit)? = null,
 ) {

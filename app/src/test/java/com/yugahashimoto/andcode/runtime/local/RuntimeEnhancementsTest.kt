@@ -14,7 +14,11 @@ class RuntimeEnhancementsTest {
         assertTrue(LocalRuntimeManager.classifyInstallError(SocketTimeoutException("read timed out")).startsWith("Timed out:"))
         assertTrue(LocalRuntimeManager.classifyInstallError(RuntimeException("HTTP 503 Service Unavailable")).startsWith("Network error:"))
         assertTrue(LocalRuntimeManager.classifyInstallError(RuntimeException("Failed to extract tar.gz")).startsWith("Extraction error:"))
-        assertTrue(LocalRuntimeManager.classifyInstallError(RuntimeException("Unsupported ABI mips")).startsWith("Unsupported architecture:"))
+        assertTrue(
+            LocalRuntimeManager
+                .classifyInstallError(RuntimeException("Unsupported ABI mips"))
+                .startsWith("Unsupported architecture:"),
+        )
     }
 
     @Test

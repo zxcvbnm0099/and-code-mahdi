@@ -69,27 +69,33 @@ internal fun syncCustomPromptToGuestRootfs(
             rootfs.absoluteFile
         }
     val trimmed = customPrompt.trim()
-    val targets = listOf(CUSTOM_PROMPT_RELATIVE_PATH, CUSTOM_AGENTS_MD_RELATIVE_PATH)
-    targets.forEach { relPath ->
+    listOf(CUSTOM_PROMPT_RELATIVE_PATH, CUSTOM_AGENTS_MD_RELATIVE_PATH).forEach { relPath ->
         val target = manageablePathOrNull(rootfsCanonical, File(rootfs, relPath)) ?: return@forEach
-        try {
-            if (trimmed.isEmpty()) {
-                if (target.exists()) target.delete()
-            } else {
-                target.parentFile?.mkdirs()
-                val staging = File.createTempFile("${target.name}.", ".staged", target.parentFile)
-                try {
-                    staging.writeText(trimmed + "\n", Charsets.UTF_8)
-                    if (!staging.renameTo(target)) {
-                        target.writeText(trimmed + "\n", Charsets.UTF_8)
-                    }
-                } finally {
-                    staging.delete()
-                }
-            }
-        } catch (_: IOException) {
-            // Best-effort: never fail runtime launch over a convenience prompt mirror.
+        writeCustomPromptTarget(target, trimmed)
+    }
+}
+
+private fun writeCustomPromptTarget(
+    target: File,
+    trimmed: String,
+) {
+    try {
+        if (trimmed.isEmpty()) {
+            if (target.exists()) target.delete()
+            return
         }
+        target.parentFile?.mkdirs()
+        val staging = File.createTempFile("${target.name}.", ".staged", target.parentFile)
+        try {
+            staging.writeText(trimmed + "\n", Charsets.UTF_8)
+            if (!staging.renameTo(target)) {
+                target.writeText(trimmed + "\n", Charsets.UTF_8)
+            }
+        } finally {
+            staging.delete()
+        }
+    } catch (_: IOException) {
+        // Best-effort: never fail runtime launch over a convenience prompt mirror.
     }
 }
 
