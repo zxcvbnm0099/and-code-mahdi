@@ -189,6 +189,7 @@
     <string name="chat_stall_reason_tool_running_unnamed">Инструмент всё ещё работает и ничего не вернул.</string>
     <string name="chat_stall_recheck">Проверить снова</string>
     <string name="chat_stall_stop">Остановить выполнение</string>
+    <string name="chat_stall_restart_runtime">Перезапустить среду и синхронизировать DNS</string>
     <string name="chat_retry_title">Поставщик модели вернул ошибку</string>
     <string name="chat_retry_attempt">Автоматический повтор · попытка %1$d</string>
     <string name="chat_retry_hint">Выполнение продолжится само, если поставщик восстановится. Остановить его можно в любой момент кнопкой остановки.</string>

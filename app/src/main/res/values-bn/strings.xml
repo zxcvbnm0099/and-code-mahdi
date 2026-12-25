@@ -138,6 +138,7 @@
     <string name="chat_stall_reason_tool_running_unnamed">একটি টুল এখনও চলছে এবং এখনও ফল ফেরত দেয়নি।</string>
     <string name="chat_stall_recheck">আবার দেখুন</string>
     <string name="chat_stall_stop">রানটি বন্ধ করুন</string>
+    <string name="chat_stall_restart_runtime">রানটাইম রিস্টার্ট ও DNS সিঙ্ক করুন</string>
     <string name="chat_retry_title">মডেল প্রোভাইডার একটি ত্রুটি ফেরত দিয়েছে</string>
     <string name="chat_retry_attempt">স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হচ্ছে · চেষ্টা %1$d</string>
     <string name="chat_retry_hint">প্রোভাইডার ঠিক হলে রানটি নিজেই চলতে থাকবে। স্টপ বোতাম দিয়ে যেকোনো সময় এটি বন্ধ করতে পারেন।</string>

@@ -168,6 +168,7 @@
     <string name="chat_stall_reason_tool_running_unnamed">有工具仍在运行，尚未返回结果。</string>
     <string name="chat_stall_recheck">重新检查</string>
     <string name="chat_stall_stop">停止运行</string>
+    <string name="chat_stall_restart_runtime">重启运行环境并同步 DNS</string>
     <string name="chat_retry_title">模型提供商返回了错误</string>
     <string name="chat_retry_attempt">正在自动重试 · 第 %1$d 次</string>
     <string name="chat_retry_hint">提供商恢复后会自动继续。不想等待时可随时点击停止按钮。</string>

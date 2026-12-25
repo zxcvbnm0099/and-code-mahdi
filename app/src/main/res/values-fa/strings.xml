@@ -175,6 +175,7 @@
     <string name="chat_stall_reason_tool_running_unnamed">یک ابزار هنوز در حال اجراست و خبری نداده.</string>
     <string name="chat_stall_recheck">دوباره چک کن</string>
     <string name="chat_stall_stop">اجرا را متوقف کن</string>
+    <string name="chat_stall_restart_runtime">راه‌اندازی مجدد محیط و همگام‌سازی DNS</string>
     <string name="chat_retry_title">ارائه‌دهنده مدل خطا داد</string>
     <string name="chat_retry_attempt">تلاش دوباره خودکار · تلاش %1$d</string>
     <string name="chat_retry_hint">اگر ارائه‌دهنده درست شود، اجرا خودش ادامه می‌یابد. هر وقت خواستید با دکمه توقف متوقفش کنید.</string>

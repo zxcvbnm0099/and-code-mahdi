@@ -175,6 +175,7 @@
     <string name="chat_stall_reason_tool_running_unnamed">Bir araç hâlâ çalışıyor ve geri bildirimde bulunmadı.</string>
     <string name="chat_stall_recheck">Tekrar kontrol edin</string>
     <string name="chat_stall_stop">Çalıştırmayı durdur</string>
+    <string name="chat_stall_restart_runtime">Çalışma ortamını yeniden başlat ve DNS’i eşitle</string>
     <string name="chat_retry_title">Model sağlayıcı bir hata döndürdü</string>
     <string name="chat_retry_attempt">Otomatik olarak yeniden deneniyor · deneme %1$d</string>
     <string name="chat_retry_hint">Sağlayıcı düzelirse çalıştırma kendi kendine devam eder. Durdur düğmesiyle istediğiniz zaman durdurun.</string>

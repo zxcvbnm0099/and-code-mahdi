@@ -182,6 +182,7 @@
     <string name="chat_stall_reason_tool_running_unnamed">Uma ferramenta continua em execução e não retornou nada.</string>
     <string name="chat_stall_recheck">Verificar de novo</string>
     <string name="chat_stall_stop">Parar a execução</string>
+    <string name="chat_stall_restart_runtime">Reiniciar runtime e sincronizar DNS</string>
     <string name="chat_retry_title">O provedor do modelo retornou um erro</string>
     <string name="chat_retry_attempt">Tentando novamente automaticamente · tentativa %1$d</string>
     <string name="chat_retry_hint">A execução continua sozinha se o provedor se recuperar. Você pode interrompê-la a qualquer momento com o botão de parar.</string>

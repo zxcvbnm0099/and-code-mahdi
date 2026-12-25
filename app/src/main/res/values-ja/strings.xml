@@ -168,6 +168,7 @@
     <string name="chat_stall_reason_tool_running_unnamed">ツールの実行が終わっていません。</string>
     <string name="chat_stall_recheck">再確認</string>
     <string name="chat_stall_stop">実行を停止</string>
+    <string name="chat_stall_restart_runtime">ランタイムを再起動して DNS を同期</string>
     <string name="chat_retry_title">モデルプロバイダーからエラーが返されました</string>
     <string name="chat_retry_attempt">自動で再試行しています(%1$d 回目)</string>
     <string name="chat_retry_hint">プロバイダーが回復すれば自動で続行されます。待たない場合は停止ボタンで止められます。</string>
