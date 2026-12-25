@@ -220,6 +220,7 @@ object ClaudeCodeInstaller {
         onStep: (Step) -> Unit = {},
         timeoutMinutes: Long = 15,
     ) {
+        GuestNetworkConfig.syncIfRegistered(rootfs, force = true)
         onStep(Step.ADDING_REPOSITORY)
         val log =
             File(runtimeDirectory, "logs/claude-install.log").apply {
@@ -254,16 +255,11 @@ object ClaudeCodeInstaller {
      */
     fun ensureDnsPreload(rootfs: File) {
         runCatching {
+            val servers = GuestNetworkConfig.registeredDnsServers()
+            val quoted = servers.joinToString(", ") { "\"$it\"" }
             File(rootfs, DNS_PRELOAD.removePrefix("/")).apply {
-                if (isFile) return@runCatching
                 parentFile?.mkdirs()
-                writeText(
-                    """
-                    try { require("dns").setServers(["1.1.1.1", "8.8.8.8"]); } catch (e) {}
-                    """.trimIndent()
-                        +
-                        "\n",
-                )
+                writeText("try { require(\"dns\").setServers([$quoted]); } catch (e) {}\n")
             }
         }
     }
@@ -275,6 +271,7 @@ object ClaudeCodeInstaller {
         runtimeDirectory: File,
         timeoutMinutes: Long = 15,
     ) {
+        GuestNetworkConfig.syncIfRegistered(rootfs, force = true)
         val log =
             File(runtimeDirectory, "logs/claude-update.log").apply {
                 parentFile?.mkdirs()

@@ -66,6 +66,7 @@ object CodexInstaller {
         onBytes: (done: Long, total: Long?) -> Unit = { _, _ -> },
     ): String =
         withContext(Dispatchers.IO) {
+            GuestNetworkConfig.syncIfRegistered(rootfs, force = true)
             val targetTriple = requireNotNull(TARGET_TRIPLE_BY_ABI[abi]) { "Unsupported Android ABI for Codex: $abi" }
             val release = releaseClient.latest(abi)
             val downloadDir = File(runtimeDirectory, "tmp").apply { mkdirs() }

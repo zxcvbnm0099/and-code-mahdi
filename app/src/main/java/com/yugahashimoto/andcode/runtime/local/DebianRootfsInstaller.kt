@@ -80,11 +80,18 @@ class DebianRootfsInstaller(
     private fun configure(rootfs: File) {
         listOf("root", "workspace", "dev", "proc", "sys", "system").forEach { File(rootfs, it).mkdirs() }
         ensureGuestTmpDirectory(rootfs, chmod)
-        File(rootfs, "etc/resolv.conf").apply {
-            parentFile?.mkdirs()
-            writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
+        GuestNetworkConfig.writeGuestResolvConf(rootfs, GuestNetworkConfig.registeredDnsServers())
+        GuestNetworkConfig.writeGuestNsswitchConf(rootfs)
+        File(rootfs, "etc/hosts").apply {
+            if (!isFile) writeText("127.0.0.1 localhost\n::1 localhost\n")
         }
-        File(rootfs, "etc/hosts").writeText("127.0.0.1 localhost\n::1 localhost\n")
+        val (mainMirror, securityMirror) = GuestNetworkConfig.DEBIAN_MIRRORS.first()
+        File(rootfs, "etc/apt/sources.list.d/debian.sources").delete()
+        File(rootfs, "etc/apt/sources.list").apply {
+            parentFile?.mkdirs()
+            writeText(GuestNetworkConfig.debianSourcesContent(mainMirror, securityMirror), Charsets.UTF_8)
+        }
+        GuestNetworkConfig.syncIfRegistered(rootfs, force = true)
         File(rootfs, "root/.config/antigravity").mkdirs()
         File(rootfs, "root/.gemini").mkdirs()
         AntigravityGuestSettings.write(rootfs)
@@ -152,14 +159,59 @@ class DebianRootfsInstaller(
         val dockerClean = File(rootfs, "etc/apt/apt.conf.d/docker-clean")
         require(!dockerClean.exists() || dockerClean.delete()) { "Unable to enable the Debian package cache" }
         File(rootfs, "etc/apt/apt.conf.d/keep-downloads").writeText("APT::Keep-Downloaded-Packages \"true\";\n")
-        File(rootfs, "etc/apt/sources.list").apply {
-            parentFile?.mkdirs()
-            writeText(
-                "deb http://deb.debian.org/debian bookworm main contrib non-free non-free-firmware\n" +
-                    "deb http://deb.debian.org/debian bookworm-updates main contrib non-free non-free-firmware\n" +
-                    "deb http://security.debian.org/debian-security bookworm-security main contrib non-free non-free-firmware\n",
-            )
+        // Docker's bookworm-slim image ships deb822 debian.sources alongside sources.list, which
+        // causes duplicate APT target warnings/errors and blocks mirror failover. Remove it once.
+        File(rootfs, "etc/apt/sources.list.d/debian.sources").delete()
+        val installLog =
+            File(runtimeDirectory, "logs/debian-tool-install.log").apply {
+                parentFile?.mkdirs()
+                delete()
+            }
+        InstallDetailsTracker.showLog(installLog)
+        val filteredPackages = packages.filterNot { it == "gh" }.joinToString(" ")
+        val autoclean = if ("gh" in packages) "" else APT_AUTOCLEAN
+        val mirrors = GuestNetworkConfig.DEBIAN_MIRRORS
+        var lastExitCode = -1
+        for (attempt in mirrors.indices) {
+            val (mainMirror, securityMirror) = mirrors[attempt]
+            GuestNetworkConfig.syncIfRegistered(rootfs, force = true)
+            File(rootfs, "etc/apt/sources.list").apply {
+                parentFile?.mkdirs()
+                writeText(GuestNetworkConfig.debianSourcesContent(mainMirror, securityMirror), Charsets.UTF_8)
+            }
+            if (attempt > 0) {
+                runCatching {
+                    installLog.appendText(
+                        "\n[and-code] Retrying apt with mirror $mainMirror (attempt ${attempt + 1}/${mirrors.size})...\n",
+                    )
+                }
+            }
+            lastExitCode = runDebianAptAttempt(rootfs, suite, prootTmp, aptCache, installLog, filteredPackages, autoclean, isActive)
+            if (lastExitCode == 0) {
+                if ("gh" in packages) installGitHubCli(rootfs, suite, prootTmp, aptCache, isActive)
+                return
+            }
+            if (attempt < mirrors.lastIndex) {
+                runCatching { Thread.sleep(2_000L * (attempt + 1)) }
+            }
         }
+        error(
+            "Unable to install Debian runtime packages. $PACKAGE_INSTALL_RETRY_HINT\n\n" +
+                "Last log lines:\n${runCatching { installLog.readText().takeLast(4000) }.getOrDefault("")}",
+        )
+    }
+
+    @Suppress("LongParameterList")
+    private fun runDebianAptAttempt(
+        rootfs: File,
+        suite: EmbeddedCommandSuite.Paths,
+        prootTmp: File,
+        aptCache: File,
+        installLog: File,
+        filteredPackages: String,
+        autoclean: String,
+        isActive: () -> Boolean,
+    ): Int {
         val command =
             listOf(
                 suite.proot.absolutePath,
@@ -178,45 +230,27 @@ class DebianRootfsInstaller(
                 "${aptCache.absolutePath}:/var/cache/apt/archives",
                 "-w",
                 "/root",
-                // Debian 12 has a merged /usr: this is the real interpreter, and `/bin/sh` only
-                // reaches it through the `/bin` -> `usr/bin` link. Naming it directly keeps the
-                // install working even against a rootfs extracted by an older build.
                 "/usr/bin/sh",
                 "-c",
                 GUEST_ENV +
-                    "apt-get update -qq && " +
-                    "DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends " +
-                    "${packages.filterNot { it == "gh" }.joinToString(" ")} && " +
-                    // Keep-Downloaded-Packages holds every .deb ever fetched; drop the versions no
-                    // source offers any more while the package lists are still there (#800). When gh
-                    // follows, its own run cleans instead: here its repository is not listed yet, so
-                    // its cached .deb would be dropped and downloaded again.
-                    (if ("gh" in packages) "" else APT_AUTOCLEAN) +
+                    "rm -rf /var/lib/apt/lists/* && " +
+                    "apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -qq && " +
+                    "DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 " +
+                    "-o Acquire::https::Timeout=30 install -y -q --no-install-recommends $filteredPackages && " +
+                    autoclean +
                     "rm -rf /var/lib/apt/lists/*",
             )
-        val installLog =
-            File(runtimeDirectory, "logs/debian-tool-install.log").apply {
-                parentFile?.mkdirs()
-                delete()
-            }
-        InstallDetailsTracker.showLog(installLog)
         val process =
             ProcessBuilder(command)
                 .redirectErrorStream(true)
-                .redirectOutput(ProcessBuilder.Redirect.to(installLog))
+                .redirectOutput(ProcessBuilder.Redirect.appendTo(installLog))
                 .apply {
                     environment().putAll(suite.environment())
                     environment()["PROOT_TMP_DIR"] = prootTmp.absolutePath
                 }
                 .start()
         awaitInstall(process, installLog, isActive) { "Debian development tool installation timed out. $PACKAGE_INSTALL_RETRY_HINT" }
-        require(process.exitValue() == 0) {
-            // Same shape as LocalRuntimeInstaller: hint before the log tail, which is the only part
-            // long enough to push it out of view.
-            "Unable to install Debian runtime packages. $PACKAGE_INSTALL_RETRY_HINT\n\n" +
-                "Last log lines:\n${installLog.readText().takeLast(4000)}"
-        }
-        if ("gh" in packages) installGitHubCli(rootfs, suite, prootTmp, aptCache, isActive)
+        return process.exitValue()
     }
 
     /**
@@ -264,6 +298,7 @@ class DebianRootfsInstaller(
         aptCache: File,
         isActive: () -> Boolean,
     ) {
+        GuestNetworkConfig.syncIfRegistered(rootfs, force = true)
         val arch = if (abi == "arm64-v8a") "arm64" else "amd64"
         val command =
             listOf(

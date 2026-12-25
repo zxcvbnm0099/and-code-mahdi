@@ -107,6 +107,19 @@ class RuntimeEnhancementsTest {
                     "https://alpine.global.ssl.fastly.net/alpine/v3.24/community\n",
                 GuestNetworkConfig.alpineRepositoriesContent("3.24.1", "https://alpine.global.ssl.fastly.net/alpine"),
             )
+            assertEquals(
+                "deb https://deb.debian.org/debian bookworm main contrib non-free non-free-firmware\n" +
+                    "deb https://deb.debian.org/debian bookworm-updates main contrib non-free non-free-firmware\n" +
+                    "deb https://security.debian.org/debian-security bookworm-security main contrib non-free non-free-firmware\n",
+                GuestNetworkConfig.debianSourcesContent(
+                    "https://deb.debian.org/debian",
+                    "https://security.debian.org/debian-security",
+                ),
+            )
+            assertTrue("downloads.claude.ai" in GuestNetworkConfig.DEFAULT_PRE_RESOLVE_HOSTS)
+            assertTrue("deb.debian.org" in GuestNetworkConfig.DEFAULT_PRE_RESOLVE_HOSTS)
+            assertTrue("security.debian.org" in GuestNetworkConfig.DEFAULT_PRE_RESOLVE_HOSTS)
+            assertTrue("registry.npmjs.org" in GuestNetworkConfig.DEFAULT_PRE_RESOLVE_HOSTS)
         } finally {
             rootfs.deleteRecursively()
         }

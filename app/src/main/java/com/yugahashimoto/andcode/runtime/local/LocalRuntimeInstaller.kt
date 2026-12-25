@@ -248,9 +248,11 @@ class LocalRuntimeInstaller(
                 }
                 if (LocalAgent.ANTIGRAVITY in requestedAgents) {
                     onAntigravity(0.94f, context.getString(R.string.install_step_downloading_antigravity))
+                    val targetRootfs = antigravityRootfs ?: rootfs
+                    GuestNetworkConfig.syncGuestDnsAndHosts(context, targetRootfs, force = true)
                     val antigravityRelease = resolveAntigravityRelease(abi, httpClient)
                     AntigravityInstaller(runtimeDirectory, downloader).installInto(
-                        antigravityRootfs ?: rootfs,
+                        targetRootfs,
                         { progress ->
                             onAntigravity(0.94f + progress * 0.04f, context.getString(R.string.install_step_installing_antigravity))
                         },
@@ -349,7 +351,11 @@ class LocalRuntimeInstaller(
             )
         }?.also { installed ->
             ensureAndCodeAgentContext(installed.rootfs, context, userAgentInstructions())
-            installed.antigravityRootfs?.let { ensureAndCodeAgentContext(it, context, userAgentInstructions()) }
+            GuestNetworkConfig.syncGuestDnsAndHosts(context, installed.rootfs, force = false)
+            installed.antigravityRootfs?.let {
+                ensureAndCodeAgentContext(it, context, userAgentInstructions())
+                GuestNetworkConfig.syncGuestDnsAndHosts(context, it, force = false)
+            }
         }
 
     /** Metadata of the active install, without requiring the command suite to be extractable. */
@@ -620,10 +626,7 @@ class LocalRuntimeInstaller(
         val prootTmp = File(runtimeDirectory, "proot-tmp").apply { mkdirs() }
         val apkCache = File(runtimeDirectory, "cache/apk").apply { mkdirs() }
         File(rootfs, "var/cache/apk").mkdirs()
-        // Refresh live Android DNS servers and host-resolved /etc/hosts entries before invoking
-        // Alpine's apk inside PRoot so carriers/routers/Private DNS blocking raw UDP/53 do not
-        // cause "DNS: transient error (try again later)".
-        GuestNetworkConfig.syncGuestDnsAndHosts(context, rootfs)
+        GuestNetworkConfig.syncGuestDnsAndHosts(context, rootfs, force = true)
         val alpineVersion = runCatching { manifestReader.read().alpineVersion }.getOrDefault("3.24.1")
         val mirrors = GuestNetworkConfig.ALPINE_MIRRORS
         val installLog =
@@ -641,61 +644,14 @@ class LocalRuntimeInstaller(
                 writeText(GuestNetworkConfig.alpineRepositoriesContent(alpineVersion, mirror), Charsets.UTF_8)
             }
             if (attempt > 0) {
-                GuestNetworkConfig.syncGuestDnsAndHosts(context, rootfs)
+                GuestNetworkConfig.syncGuestDnsAndHosts(context, rootfs, force = true)
                 runCatching {
-                    installLog.appendText(
-                        "\n[and-code] Retrying apk with mirror $mirror (attempt ${attempt + 1}/${mirrors.size})...\n",
-                    )
+                    installLog.appendText("\n[and-code] Retrying apk with mirror $mirror (attempt ${attempt + 1}/${mirrors.size})...\n")
                 }
             }
-            val command =
-                listOf(
-                    suite.proot.absolutePath,
-                    "--kill-on-exit",
-                    "--link2symlink",
-                    "-0",
-                    "-r",
-                    rootfs.absolutePath,
-                    "-b",
-                    "/dev",
-                    "-b",
-                    "/proc",
-                    "-b",
-                    "/sys",
-                    "-b",
-                    "/system",
-                    "-b",
-                    "${apkCache.absolutePath}:/var/cache/apk",
-                    "-w",
-                    "/root",
-                    "/bin/sh",
-                    "-lc",
-                    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin " +
-                        "/sbin/apk --cache-dir /var/cache/apk update && " +
-                        "/sbin/apk --cache-dir /var/cache/apk add --no-interactive ${packages.joinToString(" ")} && " +
-                        "/usr/sbin/update-ca-certificates && " +
-                        "{ /sbin/apk --cache-dir /var/cache/apk cache clean || true; }",
-                )
-            val process =
-                ProcessBuilder(command)
-                    .redirectErrorStream(true)
-                    .redirectOutput(ProcessBuilder.Redirect.appendTo(installLog))
-                    .apply {
-                        environment().putAll(suite.environment())
-                        environment()["PROOT_TMP_DIR"] = prootTmp.absolutePath
-                    }
-                    .start()
-            val completed = process.waitFor(8, java.util.concurrent.TimeUnit.MINUTES)
-            if (!completed) {
-                process.destroyForcibly()
-                lastExitCode = 124
-                continue
-            }
-            lastExitCode = process.exitValue()
+            lastExitCode = runApkAttempt(rootfs, suite, apkCache, prootTmp, installLog, packages)
             if (lastExitCode == 0) return
-            if (attempt < mirrors.lastIndex) {
-                runCatching { Thread.sleep(2_000L * (attempt + 1)) }
-            }
+            if (attempt < mirrors.lastIndex) runCatching { Thread.sleep(2_000L * (attempt + 1)) }
         }
         error(
             if (lastExitCode == 124) {
@@ -705,6 +661,60 @@ class LocalRuntimeInstaller(
                     "Last log lines:\n${runCatching { installLog.readText().takeLast(4000) }.getOrDefault("")}"
             },
         )
+    }
+
+    @Suppress("LongParameterList")
+    private fun runApkAttempt(
+        rootfs: File,
+        suite: EmbeddedCommandSuite.Paths,
+        apkCache: File,
+        prootTmp: File,
+        installLog: File,
+        packages: List<String>,
+    ): Int {
+        val command =
+            listOf(
+                suite.proot.absolutePath,
+                "--kill-on-exit",
+                "--link2symlink",
+                "-0",
+                "-r",
+                rootfs.absolutePath,
+                "-b",
+                "/dev",
+                "-b",
+                "/proc",
+                "-b",
+                "/sys",
+                "-b",
+                "/system",
+                "-b",
+                "${apkCache.absolutePath}:/var/cache/apk",
+                "-w",
+                "/root",
+                "/bin/sh",
+                "-lc",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin " +
+                    "/sbin/apk --cache-dir /var/cache/apk update && " +
+                    "/sbin/apk --cache-dir /var/cache/apk add --no-interactive ${packages.joinToString(" ")} && " +
+                    "/usr/sbin/update-ca-certificates && " +
+                    "{ /sbin/apk --cache-dir /var/cache/apk cache clean || true; }",
+            )
+        val process =
+            ProcessBuilder(command)
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.appendTo(installLog))
+                .apply {
+                    environment().putAll(suite.environment())
+                    environment()["PROOT_TMP_DIR"] = prootTmp.absolutePath
+                }
+                .start()
+        val completed = process.waitFor(8, java.util.concurrent.TimeUnit.MINUTES)
+        if (!completed) {
+            process.destroyForcibly()
+            return 124
+        }
+        return process.exitValue()
     }
 
     private fun configureRootfs(

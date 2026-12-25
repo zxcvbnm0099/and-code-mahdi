@@ -352,6 +352,7 @@ class AndCodeApplication : Application() {
         super.onCreate()
         // First, so a crash in the rest of this method is recorded too.
         CrashLog.install(this)
+        GuestNetworkConfig.register(this)
         // CrashLog handles the local file; Crashlytics adds remote fatal and non-fatal reporting.
         CrashReporter.install()
         startKoin {

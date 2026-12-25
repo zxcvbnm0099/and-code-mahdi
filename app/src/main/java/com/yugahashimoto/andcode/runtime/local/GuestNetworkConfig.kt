@@ -4,12 +4,14 @@ import android.content.Context
 import android.net.ConnectivityManager
 import java.io.File
 import java.net.InetAddress
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Keeps DNS and `/etc/hosts` inside PRoot guest rootfs working reliably across Android networks.
  *
- * Alpine's musl resolver inside PRoot often fails with `DNS: transient error (try again later)`
- * when `/etc/resolv.conf` only lists hardcoded public resolvers (`1.1.1.1` / `8.8.8.8`) on carriers,
+ * Alpine's musl resolver and Debian's glibc resolver inside PRoot frequently fail with
+ * `DNS: transient error (try again later)` or `Temporary failure resolving 'deb.debian.org'` when
+ * `/etc/resolv.conf` only lists hardcoded public resolvers (`1.1.1.1` / `8.8.8.8`) on carriers,
  * Wi-Fi routers, VPNs, NAT64 networks, or Android Private DNS (DoT) setups that block raw UDP/53.
  *
  * Calling [syncGuestDnsAndHosts] before launching PRoot:
@@ -17,8 +19,9 @@ import java.net.InetAddress
  *    public fallback resolvers.
  * 2. Ensures `/etc/nsswitch.conf` checks `files` before `dns`.
  * 3. Pre-resolves essential package-manager and agent hostnames via Android's native resolver
- *    ([InetAddress.getAllByName]) into a managed `/etc/hosts` block so `apk`, `curl`, `git`, and
- *    `npm` connect immediately even when UDP/53 from inside PRoot is blocked.
+ *    ([InetAddress.getAllByName]) into a managed `/etc/hosts` block so `apk`, `apt-get`, `curl`,
+ *    `git`, `npm`, `claude`, `codex`, `opencode`, and `agy` connect immediately even when UDP/53
+ *    from inside PRoot is blocked.
  */
 object GuestNetworkConfig {
     internal val FALLBACK_DNS_SERVERS = listOf("1.1.1.1", "8.8.8.8", "9.9.9.9", "8.8.4.4")
@@ -31,22 +34,58 @@ object GuestNetworkConfig {
             "https://mirror.math.princeton.edu/pub/alpinelinux",
         )
 
+    internal val DEBIAN_MIRRORS =
+        listOf(
+            "https://deb.debian.org/debian" to "https://security.debian.org/debian-security",
+            "http://deb.debian.org/debian" to "http://security.debian.org/debian-security",
+            "https://cdn-fastly.deb.debian.org/debian" to "https://security.debian.org/debian-security",
+            "https://ftp.debian.org/debian" to "https://security.debian.org/debian-security",
+        )
+
     internal val DEFAULT_PRE_RESOLVE_HOSTS =
         listOf(
             "dl-cdn.alpinelinux.org",
             "alpine.global.ssl.fastly.net",
             "uk.alpinelinux.org",
             "mirror.math.princeton.edu",
+            "deb.debian.org",
+            "security.debian.org",
+            "cdn-fastly.deb.debian.org",
+            "ftp.debian.org",
+            "downloads.claude.ai",
+            "api.anthropic.com",
+            "cli.github.com",
             "github.com",
             "api.github.com",
             "objects.githubusercontent.com",
             "registry.npmjs.org",
-            "deb.debian.org",
-            "security.debian.org",
+            "api.openai.com",
+            "chatgpt.com",
         )
 
     private const val HOSTS_BEGIN_MARKER = "# BEGIN AND-CODE MANAGED HOSTS"
     private const val HOSTS_END_MARKER = "# END AND-CODE MANAGED HOSTS"
+    private const val SYNC_TTL_MILLIS = 60_000L
+
+    @Volatile
+    private var appContext: Context? = null
+
+    private val lastSyncByRootfs = ConcurrentHashMap<String, Long>()
+
+    fun register(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    fun registeredDnsServers(): List<String> =
+        appContext?.let(::resolveDeviceDnsServers) ?: FALLBACK_DNS_SERVERS
+
+    fun syncIfRegistered(
+        rootfs: File,
+        force: Boolean = false,
+    ) {
+        val ctx = appContext ?: return
+        syncGuestDnsAndHosts(ctx, rootfs, force = force)
+    }
 
     fun resolveDeviceDnsServers(context: Context): List<String> {
         val discovered =
@@ -66,12 +105,20 @@ object GuestNetworkConfig {
         rootfs: File,
         hostnames: List<String> = DEFAULT_PRE_RESOLVE_HOSTS,
         resolver: (String) -> List<String> = ::resolveHostViaAndroid,
+        force: Boolean = true,
     ) {
         if (!rootfs.isDirectory) return
+        val key = runCatching { rootfs.canonicalPath }.getOrDefault(rootfs.absolutePath)
+        val now = System.currentTimeMillis()
+        if (!force) {
+            val previous = lastSyncByRootfs[key] ?: 0L
+            if (now - previous < SYNC_TTL_MILLIS) return
+        }
         val dnsServers = resolveDeviceDnsServers(context)
         writeGuestResolvConf(rootfs, dnsServers)
         writeGuestNsswitchConf(rootfs)
         updateManagedHosts(rootfs, hostnames, resolver)
+        lastSyncByRootfs[key] = now
     }
 
     internal fun writeGuestResolvConf(
@@ -157,6 +204,17 @@ object GuestNetworkConfig {
         val branch = alpineBranchFromVersion(alpineVersion)
         val cleanBase = mirrorBaseUrl.trimEnd('/')
         return "$cleanBase/$branch/main\n$cleanBase/$branch/community\n"
+    }
+
+    internal fun debianSourcesContent(
+        debianMirrorUrl: String,
+        securityMirrorUrl: String,
+    ): String {
+        val base = debianMirrorUrl.trimEnd('/')
+        val sec = securityMirrorUrl.trimEnd('/')
+        return "deb $base bookworm main contrib non-free non-free-firmware\n" +
+            "deb $base bookworm-updates main contrib non-free non-free-firmware\n" +
+            "deb $sec bookworm-security main contrib non-free non-free-firmware\n"
     }
 
     internal fun alpineBranchFromVersion(version: String): String {
