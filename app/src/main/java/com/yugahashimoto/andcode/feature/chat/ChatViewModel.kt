@@ -4733,13 +4733,15 @@ class ChatViewModel(
     fun continueWithBackupModel(): Boolean = tryContinueWithBackupModel(automatic = false)
 
     private fun tryContinueWithBackupModel(automatic: Boolean): Boolean {
-        if (automatic && backupFailoverUsedForPrompt) return false
-        val backup = backupModelProvider?.invoke() ?: return false
+        val backup = backupModelProvider?.invoke()
         val state = _uiState.value
-        val currentProvider = state.selectedProviderId
-        val currentModel = state.selectedModelId
-        if (backup.first == currentProvider && backup.second == currentModel) return false
-        val promptText = lastOutgoingPromptText?.takeIf(String::isNotBlank) ?: return false
+        val promptText = lastOutgoingPromptText?.takeIf(String::isNotBlank)
+        val canFailover =
+            !(automatic && backupFailoverUsedForPrompt) &&
+                backup != null &&
+                promptText != null &&
+                (backup.first != state.selectedProviderId || backup.second != state.selectedModelId)
+        if (!canFailover || backup == null || promptText == null) return false
         backupFailoverUsedForPrompt = true
         stickySessionError = null
         AppErrorLog.record("BackupFailover", "Switching to ${backup.first}/${backup.second} (auto=$automatic)")

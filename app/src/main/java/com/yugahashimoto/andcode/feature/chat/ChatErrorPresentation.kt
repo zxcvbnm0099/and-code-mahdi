@@ -143,9 +143,10 @@ internal fun isSafeToAutoResume(message: String?): Boolean {
     val normalized = autoResumeNormalized(message) ?: return false
     val screeningUnavailable = CONTENT_SAFETY_UNAVAILABLE_SIGNALS.any(normalized::contains)
     if (normalized.contains(CONTENT_SAFETY_SIGNAL) && !screeningUnavailable) return false
-    if (classifyChatError(normalized) == ChatErrorKind.USAGE_LIMIT_REACHED) return false
     val httpCode = autoResumeHttpCode(normalized)
-    if (httpCode == RATE_LIMIT_STATUS_CODE) return false
+    if (httpCode == RATE_LIMIT_STATUS_CODE || classifyChatError(normalized) == ChatErrorKind.USAGE_LIMIT_REACHED) {
+        return false
+    }
     return screeningUnavailable ||
         classifyChatError(normalized) == ChatErrorKind.TRANSIENT_CONNECTION ||
         (httpCode != null && httpCode in AUTO_RESUME_STATUS_CODES) ||

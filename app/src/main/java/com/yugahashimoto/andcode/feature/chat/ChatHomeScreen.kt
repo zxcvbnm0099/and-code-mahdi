@@ -839,8 +839,7 @@ fun ChatHomeScreen(
                                             onContinueWithBackup =
                                                 if (isLimitOrQuotaError(errorKind)) onContinueWithBackup else null,
                                             onSwitchAgent =
-                                                if (errorKind == ChatErrorKind.RATE_LIMITED ||
-                                                    errorKind == ChatErrorKind.USAGE_LIMIT_REACHED ||
+                                                if (isLimitOrQuotaError(errorKind) ||
                                                     errorKind == ChatErrorKind.MODEL_REGION_LOCKED ||
                                                     errorKind == ChatErrorKind.AUTH_ERROR
                                                 ) {
