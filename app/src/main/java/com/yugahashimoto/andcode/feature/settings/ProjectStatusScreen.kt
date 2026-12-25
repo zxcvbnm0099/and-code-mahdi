@@ -334,7 +334,11 @@ private fun StatusHeroCard(
         border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.45f)),
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(
                     text = appName,
                     style = MaterialTheme.typography.headlineSmall,

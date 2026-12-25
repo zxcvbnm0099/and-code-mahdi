@@ -31,43 +31,57 @@ object ModeAgentPromptEngine {
             id = "network",
             labelAr = "شبكة / DNS",
             labelEn = "Network / DNS",
-            guidance = "Analyze network, DNS, and HTTP status codes strictly from logs. Differentiate auth, rate limits, and DNS/TLS issues before applying a clean fix.",
+            guidance =
+                "Analyze network, DNS, and HTTP status codes strictly from logs. " +
+                    "Differentiate auth, rate limits, and DNS/TLS issues before applying a clean fix.",
         ),
         DEBUG(
             id = "debug",
             labelAr = "إصلاح أخطاء",
             labelEn = "Debug",
-            guidance = "Find the root cause from code and logs first. Separate confirmed facts from hypotheses, apply the smallest clean fix, and verify it.",
+            guidance =
+                "Find the root cause from code and logs first. Separate confirmed facts " +
+                    "from hypotheses, apply the smallest clean fix, and verify it.",
         ),
         FILES_APK(
             id = "files",
             labelAr = "ملفات / APK",
             labelEn = "Files / APK",
-            guidance = "Inspect actual files, archives, and APK manifests directly before concluding. Keep untrusted attachments inert.",
+            guidance =
+                "Inspect actual files, archives, and APK manifests directly before concluding. " +
+                    "Keep untrusted attachments inert.",
         ),
         UI_UX(
             id = "ui",
             labelAr = "واجهة وتصميم",
             labelEn = "UI / UX",
-            guidance = "Deliver a cohesive, responsive, RTL-aware UI with smooth 60/120fps animations, clear hierarchy, and complete loading/error/empty states.",
+            guidance =
+                "Deliver a cohesive, responsive, RTL-aware UI with smooth 60/120fps animations, " +
+                    "clear hierarchy, and complete loading/error/empty states.",
         ),
         BUILD(
             id = "build",
             labelAr = "بناء وتطوير",
             labelEn = "Build",
-            guidance = "Read the existing project structure first, build on top of working code, keep diffs focused, and run verification before delivery.",
+            guidance =
+                "Read the existing project structure first, build on top of working code, " +
+                    "keep diffs focused, and run verification before delivery.",
         ),
         RESEARCH(
             id = "research",
             labelAr = "بحث وتحقق",
             labelEn = "Research",
-            guidance = "Verify current information from reliable sources, cite dates/paths clearly, and never present guesses as facts.",
+            guidance =
+                "Verify current information from reliable sources, cite dates/paths clearly, " +
+                    "and never present guesses as facts.",
         ),
         GENERAL(
             id = "general",
             labelAr = "عام",
             labelEn = "General",
-            guidance = "Answer directly in the user's language, stay accurate and concise, and execute immediately when the request is clear.",
+            guidance =
+                "Answer directly in the user's language, stay accurate and concise, " +
+                    "and execute immediately when the request is clear.",
         ),
     }
 
