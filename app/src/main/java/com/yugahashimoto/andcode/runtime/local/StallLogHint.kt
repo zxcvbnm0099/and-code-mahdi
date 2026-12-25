@@ -51,30 +51,29 @@ private val STALL_ERROR_KEYWORDS =
  */
 internal fun extractStallLogHint(logFile: File): String? {
     if (!logFile.isFile || logFile.length() == 0L) return null
-    val tailText =
-        try {
-            RandomAccessFile(logFile, "r").use { raf ->
-                val length = raf.length()
-                val start = (length - STALL_LOG_TAIL_BYTES).coerceAtLeast(0L)
-                raf.seek(start)
-                val bytes = ByteArray((length - start).toInt())
-                raf.readFully(bytes)
-                bytes.toString(Charsets.UTF_8)
-            }
-        } catch (_: Exception) {
-            return null
-        }
-    val lines =
-        tailText
-            .lineSequence()
-            .map { ANSI_ESCAPE_REGEX.replace(it, "").trim() }
-            .filter { it.isNotEmpty() }
-            .toList()
-    if (lines.isEmpty()) return null
-    val errorLine =
-        lines.asReversed().firstOrNull { line ->
+    val tailText = readLogTail(logFile) ?: return null
+    return tailText
+        .lineSequence()
+        .map { ANSI_ESCAPE_REGEX.replace(it, "").trim() }
+        .filter { it.isNotEmpty() }
+        .toList()
+        .asReversed()
+        .firstOrNull { line ->
             val lower = line.lowercase()
             STALL_ERROR_KEYWORDS.any { keyword -> keyword in lower }
-        } ?: return null
-    return errorLine.take(STALL_HINT_MAX_CHARS)
+        }?.take(STALL_HINT_MAX_CHARS)
 }
+
+private fun readLogTail(logFile: File): String? =
+    try {
+        RandomAccessFile(logFile, "r").use { raf ->
+            val length = raf.length()
+            val start = (length - STALL_LOG_TAIL_BYTES).coerceAtLeast(0L)
+            raf.seek(start)
+            val bytes = ByteArray((length - start).toInt())
+            raf.readFully(bytes)
+            bytes.toString(Charsets.UTF_8)
+        }
+    } catch (_: Exception) {
+        null
+    }
