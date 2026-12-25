@@ -14,6 +14,14 @@ internal const val CUSTOM_AGENTS_MD_RELATIVE_PATH = "root/.and-code/AGENTS.md"
 internal const val CUSTOM_PROMPT_GUEST_PATH = "/root/.and-code/custom_prompt.txt"
 internal const val CUSTOM_PROMPT_ENV_VAR_MAX_BYTES = 32 * 1024
 
+/**
+ * Maximum user-instructions size inlined into every agent's global context file (e.g. OpenCode's
+ * `and-code-context.md`, which is sent on every LLM turn). Larger prompts stay complete in
+ * [CUSTOM_PROMPT_GUEST_PATH] and [CUSTOM_AGENTS_MD_RELATIVE_PATH] without stalling slow/free
+ * models with tens of thousands of extra tokens per request.
+ */
+internal const val MAX_INLINE_AGENT_CONTEXT_BYTES = 24 * 1024
+
 private const val RUNTIME_CONTEXT_PATH = "root/.config/and-code/agent-context.md"
 
 /**
@@ -112,7 +120,35 @@ internal fun composeAgentContext(
 ): ByteArray {
     val addition = userInstructions.trim()
     if (addition.isEmpty()) return agentContext
-    return agentContext + "\n\n## User instructions\n\n$addition\n".toByteArray(Charsets.UTF_8)
+    val additionBytes = addition.toByteArray(Charsets.UTF_8)
+    val inlineSection =
+        if (additionBytes.size <= MAX_INLINE_AGENT_CONTEXT_BYTES) {
+            addition
+        } else {
+            val preview = truncateUtf8Safely(addition, MAX_INLINE_AGENT_CONTEXT_BYTES)
+            "$preview\n\n> [Note: Custom instructions exceed inline limit (${additionBytes.size} bytes). " +
+                "The complete instructions are stored at `$CUSTOM_PROMPT_GUEST_PATH` — read sections " +
+                "from that file on demand instead of resending everything on every turn.]"
+        }
+    return agentContext + "\n\n## User instructions\n\n$inlineSection\n".toByteArray(Charsets.UTF_8)
+}
+
+private fun truncateUtf8Safely(
+    text: String,
+    maxBytes: Int,
+): String {
+    if (maxBytes <= 0 || text.isEmpty()) return ""
+    var bytes = 0
+    var end = 0
+    while (end < text.length) {
+        val codePoint = text.codePointAt(end)
+        val charCount = Character.charCount(codePoint)
+        val charBytes = text.substring(end, end + charCount).toByteArray(Charsets.UTF_8).size
+        if (bytes + charBytes > maxBytes) break
+        bytes += charBytes
+        end += charCount
+    }
+    return text.substring(0, end).trimEnd()
 }
 
 /**

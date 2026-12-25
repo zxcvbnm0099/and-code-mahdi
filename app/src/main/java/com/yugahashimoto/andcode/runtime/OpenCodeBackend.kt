@@ -342,6 +342,12 @@ interface OpenCodeBackend {
 
     fun events(): Flow<OpenCodeEvent>
 
+    /** Optional human-readable hint explaining why a running turn appears silent or wedged. */
+    fun stallDiagnosticDetail(): String? = null
+
+    /** Restarts an underlying local runtime process after a silent hang, if supported. */
+    suspend fun restartProcess(): Boolean = false
+
     private fun unsupported(capability: String): Nothing =
         throw UnsupportedOperationException("OpenCode backend does not support $capability")
 }

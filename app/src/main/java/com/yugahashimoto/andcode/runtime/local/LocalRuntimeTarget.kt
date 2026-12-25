@@ -432,6 +432,10 @@ class LocalRuntimeTarget(
 
     override fun events(): Flow<OpenCodeEvent> = backend.events()
 
+    override fun stallDiagnosticDetail(): String? = backend.stallDiagnosticDetail()
+
+    override suspend fun restartProcess(): Boolean = backend.restartProcess()
+
     fun destroy() {
         scope.cancel()
     }

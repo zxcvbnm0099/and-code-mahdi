@@ -340,6 +340,8 @@ internal fun localRuntimeEnvironment(
         put("XDG_CACHE_HOME", "/root/.cache")
         put("XDG_DATA_HOME", "/root/.local/share")
         put("XDG_STATE_HOME", "/root/.local/state")
+        put("SSL_CERT_FILE", "/etc/ssl/certs/ca-certificates.crt")
+        put("SSL_CERT_DIR", "/etc/ssl/certs")
         put("OPENCODE_CONFIG_DIR", "/root/.config/opencode")
         put("OPENCODE_CONFIG_CONTENT", AND_CODE_OPENCODE_CONFIG_CONTENT)
         put("OPENCODE_DISABLE_AUTOUPDATE", "true")

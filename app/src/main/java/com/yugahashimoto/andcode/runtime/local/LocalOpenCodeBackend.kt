@@ -351,4 +351,8 @@ class LocalOpenCodeBackend(
     ) = acpRuntime.executeCommand(sessionId, command, arguments)
 
     override fun events(): Flow<OpenCodeEvent> = acpRuntime.events()
+
+    override fun stallDiagnosticDetail(): String? = acpRuntime.stallDiagnosticDetail()
+
+    override suspend fun restartProcess(): Boolean = acpRuntime.restartProcess()
 }

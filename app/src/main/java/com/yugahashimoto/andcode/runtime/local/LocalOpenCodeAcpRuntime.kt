@@ -861,6 +861,10 @@ class LocalOpenCodeAcpRuntime(
         request: PromptRequest,
     ): Unit =
         withContext(Dispatchers.IO) {
+            // Keep guest DNS and hosts fresh before every prompt in case the device switched networks.
+            installedRuntimeProvider()?.rootfs?.let { rootfs ->
+                runCatching { GuestNetworkConfig.syncIfRegistered(rootfs) }
+            }
             val client = ensureClient()
             awaitHistoryReplay(sessionId)
             ensureSessionAttached(sessionId)
@@ -1087,10 +1091,40 @@ class LocalOpenCodeAcpRuntime(
                 if (!settled && active.job.isActive) {
                     active.job.cancel()
                     active.job.join()
+                    // A turn that ignored cancel() is likely stuck on a dead socket or hung subprocess.
+                    stop()
                 }
             }
             sent || active != null || stoppedWaiting
         }
+
+    /** Stops the current `opencode acp` process cleanly and refreshes guest DNS so the next turn recovers. */
+    suspend fun restartProcess(): Boolean =
+        withContext(Dispatchers.IO) {
+            stop()
+            installedRuntimeProvider()?.rootfs?.let { rootfs ->
+                runCatching { GuestNetworkConfig.syncIfRegistered(rootfs) }
+            }
+            true
+        }
+
+    /**
+     * Returns a concise diagnostic line for a silent or stalled OpenCode turn: either the dead
+     * process exit code or the most recent actionable error line from `logs/opencode-local.log`.
+     */
+    fun stallDiagnosticDetail(): String? {
+        val current = activeProcess
+        if (current != null && !current.isUsable()) {
+            val exit = lastExitCode
+            return if (exit != null) {
+                "OpenCode process exited (code $exit)"
+            } else {
+                "OpenCode process is not responding"
+            }
+        }
+        val logFile = File(runtimeDirectory, "logs/opencode-local.log")
+        return extractStallLogHint(logFile)
+    }
 
     suspend fun renameSession(
         sessionId: String,

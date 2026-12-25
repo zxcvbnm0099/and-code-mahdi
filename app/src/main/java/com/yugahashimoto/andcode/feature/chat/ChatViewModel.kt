@@ -4209,6 +4209,38 @@ class ChatViewModel(
     }
 
     /**
+     * Stops a silent turn, restarts the wedged local runtime process (syncing guest DNS/hosts),
+     * and resets the chat UI so the user can resend cleanly.
+     */
+    fun restartStalledRun() {
+        val currentBackend = backend ?: return
+        val sessionId = _uiState.value.sessionId
+        if (sessionId != null) {
+            cancelSteers(sessionId)
+            closeInterruptWindow(sessionId)
+            onSessionAborted(sessionId)
+        }
+        viewModelScope.launch {
+            if (sessionId != null) {
+                runCatching { currentBackend.abortSession(sessionId) }
+            }
+            runCatching { currentBackend.restartProcess() }
+            _uiState.update {
+                it.copy(
+                    isRunning = false,
+                    isThinking = false,
+                    stall = null,
+                    retry = null,
+                    processingStartedAt = null,
+                )
+            }
+            if (sessionId != null) {
+                refreshMessages(sessionId)
+            }
+        }
+    }
+
+    /**
      * Ends the turn in flight before the prompt that replaces it is sent.
      *
      * Sending alone is not enough on a runtime that drops a prompt arriving mid-turn (see
@@ -4344,12 +4376,25 @@ class ChatViewModel(
                 refreshMessages(sessionId)
             }
             else -> {
+                val enriched =
+                    if (
+                        diagnosis.detail.isNullOrBlank() &&
+                        (
+                            diagnosis.reason == StallReason.NO_OUTPUT ||
+                                diagnosis.reason == StallReason.RUNTIME_UNREACHABLE
+                        )
+                    ) {
+                        val hint = runCatching { currentBackend.stallDiagnosticDetail() }.getOrNull()
+                        if (!hint.isNullOrBlank()) diagnosis.copy(detail = hint) else diagnosis
+                    } else {
+                        diagnosis
+                    }
                 val previous = _uiState.value.stall?.reason
-                _uiState.update { it.copy(stall = diagnosis) }
+                _uiState.update { it.copy(stall = enriched) }
                 // A question the app never received blocks the turn for good. Fetching the open
                 // ones puts the card back, so answering it can get the run moving again. Only worth
                 // doing when the verdict is new: re-probing an unchanged one just costs requests.
-                if (diagnosis.reason == StallReason.NO_OUTPUT && previous != StallReason.NO_OUTPUT) {
+                if (enriched.reason == StallReason.NO_OUTPUT && previous != StallReason.NO_OUTPUT) {
                     refreshPendingQuestions(sessionId)
                 }
             }

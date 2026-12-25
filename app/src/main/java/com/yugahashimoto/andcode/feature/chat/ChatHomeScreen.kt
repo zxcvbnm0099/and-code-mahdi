@@ -295,6 +295,8 @@ fun ChatHomeScreen(
     onAbort: () -> Unit,
     /** Probes the quiet run again now, rather than waiting for the next scheduled check. */
     onRecheckStall: () -> Unit = {},
+    /** Stops the silent turn and restarts the underlying local runtime process. */
+    onRestartRuntime: (() -> Unit)? = null,
     quietDurationMs: (String?) -> Long? = { null },
     /** Starts reconnecting again after the automatic attempts gave up. */
     onRetryReconnect: () -> Unit = {},
@@ -762,6 +764,7 @@ fun ChatHomeScreen(
                                             stall = state.stall,
                                             onRecheck = onRecheckStall,
                                             onStop = onAbort,
+                                            onRestartRuntime = onRestartRuntime,
                                         )
                                     }
                                 } else if (state.isRunning && state.retry != null) {
@@ -1911,6 +1914,7 @@ private fun ChatStallCard(
     stall: StallDiagnosis,
     onRecheck: () -> Unit,
     onStop: () -> Unit,
+    onRestartRuntime: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     // Rounded rather than truncated: a run 2 minutes 50 seconds quiet is nearer 3 than 2.
@@ -1978,6 +1982,18 @@ private fun ChatStallCard(
                     OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).testTag("chat-stall-stop")) {
                         Text(stringResource(R.string.chat_stall_stop))
                     }
+                }
+            }
+            if (
+                onRestartRuntime != null &&
+                (stall.reason == StallReason.NO_OUTPUT || stall.reason == StallReason.RUNTIME_UNREACHABLE)
+            ) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onRestartRuntime,
+                    modifier = Modifier.fillMaxWidth().testTag("chat-stall-restart-runtime"),
+                ) {
+                    Text(stringResource(R.string.chat_stall_restart_runtime))
                 }
             }
         }

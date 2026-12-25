@@ -37,6 +37,7 @@ fun StallDiagnosis.supportingDetail(): String? =
             (
                 reason == StallReason.RUNTIME_UNREACHABLE ||
                     reason == StallReason.STREAM_DISCONNECTED ||
-                    reason == StallReason.PROVIDER_RETRYING
+                    reason == StallReason.PROVIDER_RETRYING ||
+                    reason == StallReason.NO_OUTPUT
             )
     }
