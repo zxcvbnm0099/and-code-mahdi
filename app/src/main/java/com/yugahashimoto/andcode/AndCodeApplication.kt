@@ -36,6 +36,7 @@ import com.yugahashimoto.andcode.data.repository.SessionPullRequestDiscovery
 import com.yugahashimoto.andcode.data.repository.UsageRepository
 import com.yugahashimoto.andcode.data.schedule.ScheduleRepository
 import com.yugahashimoto.andcode.data.settings.AppPreferencesRepository
+import com.yugahashimoto.andcode.data.settings.CustomPromptRepository
 import com.yugahashimoto.andcode.di.appModule
 import com.yugahashimoto.andcode.di.viewModelModule
 import com.yugahashimoto.andcode.feature.actions.ProjectActionsFileReader
@@ -147,6 +148,9 @@ class AndCodeApplication : Application() {
         private set
 
     lateinit var preferences: AppPreferencesRepository
+        private set
+
+    lateinit var customPromptRepository: CustomPromptRepository
         private set
 
     /** The saved Claude Code sign-ins, switched on its settings screen (#877). */
@@ -364,6 +368,11 @@ class AndCodeApplication : Application() {
         AnalyticsReporter.install(this, settings.analyticsEnabled)
         CrashReporter.setEnabled(settings.analyticsEnabled)
         preferences = AppPreferencesRepository(settings)
+        customPromptRepository =
+            CustomPromptRepository(
+                context = this,
+                mirrorToLegacySettings = { effective -> preferences.setAgentInstructions(effective) },
+            ).also { it.seedIfUnset(settings.agentInstructions) }
         floatingTodoOverlay.start(applicationScope)
         scheduleRepository = ScheduleRepository(this).also { it.reconcileStaleRuns() }
         deviceStorageAccess = DeviceStorageAccess(this)
@@ -409,7 +418,7 @@ class AndCodeApplication : Application() {
                 runtimeDirectory = runtimeDirectory,
                 abi = abi,
                 accessCoordinator = accessCoordinator,
-                userAgentInstructions = { settings.agentInstructions },
+                userAgentInstructions = customPromptRepository::effectivePrompt,
             )
         localRuntimeInstaller = installer
         // Built-in MCP servers are otherwise only re-registered when OpenCode starts, which never
@@ -435,6 +444,7 @@ class AndCodeApplication : Application() {
             LocalRuntimeProcessLauncher(
                 runtimeDirectory = runtimeDirectory,
                 githubToken = { settings.githubToken },
+                customPrompt = customPromptRepository::effectivePrompt,
                 isMeteredNetwork = { isActiveNetworkMetered(this) },
                 beforeStart = { installed ->
                     runCatching { providerCredentials.syncToRuntime(installed.rootfs) }

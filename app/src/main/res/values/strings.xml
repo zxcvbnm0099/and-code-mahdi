@@ -734,6 +734,44 @@
     <string name="agent_instructions_save">Save</string>
     <string name="agent_instructions_builtin_title">Built-in AndCode context (read-only)</string>
     <string name="agent_instructions_saved">Saved. The new rules apply the next time an agent starts.</string>
+    <string name="custom_prompt_enable_toggle" translatable="false">Enable Custom Prompt</string>
+    <string name="custom_prompt_status_enabled" translatable="false">Active — injected into all PRoot agents</string>
+    <string name="custom_prompt_status_disabled" translatable="false">Disabled — saved locally, not injected</string>
+    <string name="custom_prompt_import_file" translatable="false">Import File</string>
+    <string name="custom_prompt_paste" translatable="false">Paste</string>
+    <string name="custom_prompt_clear" translatable="false">Clear</string>
+    <string name="custom_prompt_save_apply" translatable="false">Save &amp; Apply</string>
+    <string name="custom_prompt_undo" translatable="false">Undo</string>
+    <string name="custom_prompt_cleared" translatable="false">Custom prompt cleared</string>
+    <string name="custom_prompt_imported" translatable="false">Imported %1$s (%2$s)</string>
+    <string name="custom_prompt_clipboard_empty" translatable="false">Clipboard is empty</string>
+    <string name="custom_prompt_binary_rejected" translatable="false">Rejected binary file: %1$s. Choose a readable text file.</string>
+    <string name="custom_prompt_truncated_warning" translatable="false">%1$s exceeded 2 MB and was truncated safely.</string>
+    <string name="custom_prompt_counters" translatable="false">%1$d chars · %2$d lines · Updated: %3$s</string>
+    <string name="custom_prompt_source_manual" translatable="false">Source: Manual input</string>
+    <string name="custom_prompt_source_paste" translatable="false">Source: Clipboard paste</string>
+    <string name="custom_prompt_source_file" translatable="false">Source: File (%1$s %2$s)</string>
+    <string name="custom_prompt_preview_title" translatable="false">Injected payload preview</string>
+    <string name="custom_prompt_preview_empty" translatable="false">No custom prompt will be injected right now.</string>
+    <string name="custom_prompt_paste_dialog_title" translatable="false">Paste from clipboard</string>
+    <string name="custom_prompt_paste_dialog_body" translatable="false">Do you want to replace the current prompt or append the clipboard text?</string>
+    <string name="custom_prompt_replace" translatable="false">Replace</string>
+    <string name="custom_prompt_append" translatable="false">Append</string>
+    <string name="custom_prompt_clear_dialog_title" translatable="false">Clear custom prompt?</string>
+    <string name="custom_prompt_clear_dialog_body" translatable="false">This removes the text from the editor and deletes the saved backup file.</string>
+    <string name="setup_clean_reinstall" translatable="false">Clean reinstall</string>
+    <string name="setup_view_install_log" translatable="false">View install log</string>
+    <string name="setup_skip_for_now" translatable="false">Skip for now</string>
+    <string name="setup_install_log_title" translatable="false">Install log</string>
+    <string name="setup_install_log_empty" translatable="false">No install log output recorded yet.</string>
+    <string name="setup_arch_badge" translatable="false">Architecture: %1$s</string>
+    <string name="setup_open_custom_prompt" translatable="false">Custom Prompt / Instructions</string>
+    <string name="install_error_network" translatable="false">Network connection failed</string>
+    <string name="install_error_extract" translatable="false">Archive extraction failed</string>
+    <string name="install_error_timeout" translatable="false">Download or installation timed out</string>
+    <string name="install_error_unsupported_arch" translatable="false">Architecture is not supported for this binary</string>
+    <string name="install_error_service_refused" translatable="false">Android refused to start the background install service. Tap Retry while keeping the app open.</string>
+    <string name="copy" translatable="false">Copy</string>
     <string name="project_actions_malformed_title">Actions file not readable</string>
     <string name="project_actions_malformed_desc">Check .and-code/actions.json</string>
     <string name="project_actions_trust_title">Trust this project\'s actions?</string>

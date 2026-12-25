@@ -16,6 +16,7 @@ class LocalRuntimeProcessLauncher(
         android.os.Process.killProcess(pid.toInt())
     },
     private val githubToken: () -> String? = { null },
+    private val customPrompt: () -> String = { "" },
     private val beforeStart: (LocalRuntimeInstaller.InstalledRuntime) -> Unit = {},
     /** Read at each start: on a metered network OpenCode skips its model catalog and LSP downloads. */
     private val isMeteredNetwork: () -> Boolean = { false },
@@ -77,6 +78,7 @@ class LocalRuntimeProcessLauncher(
                     prootTmp = prootTmp,
                     githubToken = githubToken(),
                     meteredNetwork = isMeteredNetwork(),
+                    customPrompt = customPrompt(),
                 ),
             )
         }
@@ -322,6 +324,7 @@ internal fun localRuntimeEnvironment(
     prootTmp: File,
     githubToken: String? = null,
     meteredNetwork: Boolean = false,
+    customPrompt: String = "",
 ): Map<String, String> =
     buildMap {
         putAll(suiteEnvironment)
@@ -351,6 +354,14 @@ internal fun localRuntimeEnvironment(
         githubToken?.takeIf(String::isNotBlank)?.let {
             put("OPENCODE_GITHUB_TOKEN", it)
             put("GH_TOKEN", it)
+        }
+        customPrompt.trim().takeIf(String::isNotEmpty)?.let { prompt ->
+            put("AND_CODE_CUSTOM_PROMPT_FILE", CUSTOM_PROMPT_GUEST_PATH)
+            // Keep inline env var bounded to avoid execve E2BIG on large imported files; the full
+            // prompt is always readable at AND_CODE_CUSTOM_PROMPT_FILE.
+            if (prompt.toByteArray(Charsets.UTF_8).size <= CUSTOM_PROMPT_ENV_VAR_MAX_BYTES) {
+                put("AND_CODE_CUSTOM_PROMPT", prompt)
+            }
         }
     }
 

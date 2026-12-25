@@ -15,6 +15,7 @@ import com.yugahashimoto.andcode.data.repository.PullRequestStatusRepository
 import com.yugahashimoto.andcode.data.repository.RuntimeActivityRepository
 import com.yugahashimoto.andcode.data.repository.RuntimeCatalogRepository
 import com.yugahashimoto.andcode.data.settings.AppPreferencesRepository
+import com.yugahashimoto.andcode.data.settings.CustomPromptRepository
 import com.yugahashimoto.andcode.data.settings.DraftRepository
 import com.yugahashimoto.andcode.data.settings.DraftStore
 import com.yugahashimoto.andcode.feature.wakeword.VoskModelStore
@@ -82,20 +83,29 @@ val appModule =
         single<LocalRuntimeMessages> { AndroidLocalRuntimeMessages(androidContext()) }
 
         single {
+            val settings: SecureSettingsRepository = get()
+            CustomPromptRepository(
+                context = androidContext(),
+                mirrorToLegacySettings = { effective -> settings.agentInstructions = effective },
+            ).also { it.seedIfUnset(settings.agentInstructions) }
+        }
+
+        single {
             val runtimeDirectory: File = get()
             val abi = Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
-            val settings: SecureSettingsRepository = get()
+            val customPromptRepository: CustomPromptRepository = get()
             LocalRuntimeInstaller(
                 context = androidContext(),
                 runtimeDirectory = runtimeDirectory,
                 abi = abi,
                 accessCoordinator = get(),
-                userAgentInstructions = { settings.agentInstructions },
+                userAgentInstructions = customPromptRepository::effectivePrompt,
             )
         }
 
         single {
             val settings: SecureSettingsRepository = get()
+            val customPromptRepository: CustomPromptRepository = get()
             val providerCredentials: LocalProviderCredentialStore = get()
             val customProviders: CustomProviderStore = get()
             val runtimeDirectory: File = get()
@@ -109,6 +119,7 @@ val appModule =
             LocalRuntimeProcessLauncher(
                 runtimeDirectory = runtimeDirectory,
                 githubToken = { settings.githubToken },
+                customPrompt = customPromptRepository::effectivePrompt,
                 isMeteredNetwork = { isActiveNetworkMetered(androidContext()) },
                 beforeStart = { installed ->
                     runCatching { providerCredentials.syncToRuntime(installed.rootfs) }

@@ -8,6 +8,12 @@ import java.security.MessageDigest
 
 internal const val AND_CODE_AGENT_CONTEXT_ASSET = "and-code-agent-context.md"
 
+/** Relative paths inside a PRoot guest rootfs where the custom prompt is mirrored for all agents. */
+internal const val CUSTOM_PROMPT_RELATIVE_PATH = "root/.and-code/custom_prompt.txt"
+internal const val CUSTOM_AGENTS_MD_RELATIVE_PATH = "root/.and-code/AGENTS.md"
+internal const val CUSTOM_PROMPT_GUEST_PATH = "/root/.and-code/custom_prompt.txt"
+internal const val CUSTOM_PROMPT_ENV_VAR_MAX_BYTES = 32 * 1024
+
 private const val RUNTIME_CONTEXT_PATH = "root/.config/and-code/agent-context.md"
 
 /**
@@ -44,6 +50,47 @@ internal fun ensureAndCodeAgentContext(
             input.readBytes()
         }
     installAndCodeAgentContext(rootfs, agentContext, userInstructions)
+    syncCustomPromptToGuestRootfs(rootfs, userInstructions)
+}
+
+/**
+ * Mirrors the enabled custom prompt to `$HOME/.and-code/custom_prompt.txt` and
+ * `$HOME/.and-code/AGENTS.md` inside the PRoot guest rootfs, and deletes both files when empty or
+ * disabled so no stale instructions remain.
+ */
+internal fun syncCustomPromptToGuestRootfs(
+    rootfs: File,
+    customPrompt: String,
+) {
+    val rootfsCanonical =
+        try {
+            rootfs.canonicalFile
+        } catch (_: IOException) {
+            rootfs.absoluteFile
+        }
+    val trimmed = customPrompt.trim()
+    val targets = listOf(CUSTOM_PROMPT_RELATIVE_PATH, CUSTOM_AGENTS_MD_RELATIVE_PATH)
+    targets.forEach { relPath ->
+        val target = manageablePathOrNull(rootfsCanonical, File(rootfs, relPath)) ?: return@forEach
+        try {
+            if (trimmed.isEmpty()) {
+                if (target.exists()) target.delete()
+            } else {
+                target.parentFile?.mkdirs()
+                val staging = File.createTempFile("${target.name}.", ".staged", target.parentFile)
+                try {
+                    staging.writeText(trimmed + "\n", Charsets.UTF_8)
+                    if (!staging.renameTo(target)) {
+                        target.writeText(trimmed + "\n", Charsets.UTF_8)
+                    }
+                } finally {
+                    staging.delete()
+                }
+            }
+        } catch (_: IOException) {
+            // Best-effort: never fail runtime launch over a convenience prompt mirror.
+        }
+    }
 }
 
 /**

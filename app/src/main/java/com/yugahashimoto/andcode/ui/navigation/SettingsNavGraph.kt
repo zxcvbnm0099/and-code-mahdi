@@ -468,9 +468,30 @@ fun NavGraphBuilder.settingsNavGraph(
     }
 
     composable(ROUTE_SETTINGS_AGENT_INSTRUCTIONS) {
+        val customPromptRepository =
+            remember(context) {
+                (context.applicationContext as com.yugahashimoto.andcode.AndCodeApplication).customPromptRepository
+            }
+        val customPromptState by customPromptRepository.state.collectAsState()
         AgentInstructionsScreen(
             savedInstructions = preferences().agentInstructions,
             onSave = appPreferences::setAgentInstructions,
+            customPromptState = customPromptState,
+            onSaveCustomPrompt = { content, source, fileName, fileSize, enabled ->
+                customPromptRepository.save(
+                    content = content,
+                    source = source,
+                    fileName = fileName,
+                    fileSizeBytes = fileSize,
+                    isEnabled = enabled,
+                )
+            },
+            onToggleCustomPromptEnabled = { enabled ->
+                customPromptRepository.setEnabled(enabled)
+            },
+            onClearCustomPrompt = {
+                customPromptRepository.clear()
+            },
             onBack = { navController.popBackStack() },
         )
     }
