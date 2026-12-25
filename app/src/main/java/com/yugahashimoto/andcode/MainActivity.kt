@@ -28,14 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
-import com.yugahashimoto.andcode.core.ProjectLinks
 import com.yugahashimoto.andcode.core.locale.AppLanguage
 import com.yugahashimoto.andcode.core.notification.RuntimeNotificationHelper
 import com.yugahashimoto.andcode.feature.assistant.AndCodeVoiceInteractionService
 import com.yugahashimoto.andcode.feature.assistant.AssistantStatus
 import com.yugahashimoto.andcode.feature.chat.InterruptedRunDialog
-import com.yugahashimoto.andcode.feature.support.GitHubStarPromptDialog
-import com.yugahashimoto.andcode.feature.support.openProjectLink
 import com.yugahashimoto.andcode.ui.AndCodeApp
 import com.yugahashimoto.andcode.ui.ChatDeepLink
 import com.yugahashimoto.andcode.ui.components.LocalHapticsEnabled
@@ -44,7 +41,6 @@ import java.util.UUID
 class MainActivity : ComponentActivity() {
     private var chatDeepLink by mutableStateOf<ChatDeepLink?>(null)
     private var deepLinkToken = 0L
-    private var showInitialStarPrompt by mutableStateOf(false)
     private var assistantActive by mutableStateOf(false)
 
     private val app: AndCodeApplication
@@ -63,12 +59,9 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         handleDeepLink(intent)
         assistantActive = AssistantStatus.isActive(this)
-        showInitialStarPrompt = app.githubStarCoordinator.shouldShowInitialPrompt()
-        app.githubStarCoordinator.refresh()
+        // Startup GitHub Star popup intentionally disabled in CODE MAHDI for a clean launch.
 
         setContent {
-            val snapshot by app.githubStarCoordinator.snapshot.collectAsState()
-            val secondPromptRequested by app.githubStarCoordinator.secondPromptRequested.collectAsState()
             val thankYouRequested by app.githubStarCoordinator.thankYouRequested.collectAsState()
             val interruptedRun by app.interruptedRuns.notice.collectAsState()
             val snackbarHostState = remember { SnackbarHostState() }
@@ -78,12 +71,6 @@ class MainActivity : ComponentActivity() {
                 if (thankYouRequested) {
                     snackbarHostState.showSnackbar(thankYouMessage)
                     app.githubStarCoordinator.markThankYouShown()
-                }
-            }
-
-            LaunchedEffect(secondPromptRequested) {
-                if (secondPromptRequested) {
-                    app.githubStarCoordinator.markSecondPromptPresented()
                 }
             }
 
@@ -113,32 +100,6 @@ class MainActivity : ComponentActivity() {
             val interruptedNotice = interruptedRun
             if (interruptedNotice != null) {
                 InterruptedRunDialog(notice = interruptedNotice, onDismiss = app.interruptedRuns::dismiss)
-            } else if (showInitialStarPrompt) {
-                GitHubStarPromptDialog(
-                    starCount = snapshot.stargazersCount,
-                    secondPrompt = false,
-                    onStar = {
-                        app.githubStarCoordinator.markInitialStarOpened()
-                        showInitialStarPrompt = false
-                        openProjectLink(this@MainActivity, ProjectLinks.GITHUB_REPOSITORY)
-                    },
-                    onLater = {
-                        app.githubStarCoordinator.markInitialDeferred()
-                        showInitialStarPrompt = false
-                    },
-                )
-            }
-
-            if (interruptedNotice == null && secondPromptRequested) {
-                GitHubStarPromptDialog(
-                    starCount = snapshot.stargazersCount,
-                    secondPrompt = true,
-                    onStar = {
-                        app.githubStarCoordinator.markSecondStarOpened()
-                        openProjectLink(this@MainActivity, ProjectLinks.GITHUB_REPOSITORY)
-                    },
-                    onLater = app.githubStarCoordinator::dismissSecondPrompt,
-                )
             }
         }
     }

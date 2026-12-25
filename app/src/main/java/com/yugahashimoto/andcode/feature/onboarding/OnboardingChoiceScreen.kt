@@ -9,6 +9,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,7 +44,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.yugahashimoto.andcode.R
 import com.yugahashimoto.andcode.ui.theme.AndCodeTheme
 import com.yugahashimoto.andcode.ui.theme.AppShapes
+import com.yugahashimoto.andcode.ui.theme.AurumAnimatedBackground
 import com.yugahashimoto.andcode.ui.theme.Spacing
 
 private enum class OnboardingOption { ANDROID, REMOTE }
@@ -73,7 +77,9 @@ fun OnboardingChoiceScreen(
     var selected by rememberSaveable { mutableStateOf(OnboardingOption.ANDROID) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            AurumAnimatedBackground(intensity = 0.14f)
+            Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Column(
                 modifier =
                     Modifier
@@ -85,13 +91,14 @@ fun OnboardingChoiceScreen(
                 Spacer(Modifier.height(Spacing.xxl + Spacing.lg))
                 Surface(
                     shape = AppShapes.xl,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                    shadowElevation = 8.dp,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
                 ) {
                     Image(
                         painter = painterResource(R.drawable.andcode_logo),
-                        // The title below names the app, so the logo would only repeat it.
                         contentDescription = null,
-                        modifier = Modifier.padding(Spacing.lg).size(40.dp),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(84.dp).clip(AppShapes.xl),
                     )
                 }
                 Spacer(Modifier.height(Spacing.xl))
@@ -179,6 +186,7 @@ fun OnboardingChoiceScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+            }
             }
         }
     }

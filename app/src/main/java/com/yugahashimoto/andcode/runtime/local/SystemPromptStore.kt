@@ -28,7 +28,7 @@ private data class SystemPromptState(
  * deleted it. 8000 characters is a long system prompt and, even as four-byte UTF-8, a quarter of
  * the limit. The editor stops at the same number, so this is the backstop rather than the control.
  */
-const val MAX_SYSTEM_PROMPT_LENGTH = 8_000
+const val MAX_SYSTEM_PROMPT_LENGTH = 32_000
 
 /**
  * Strips what `exec` will not carry, and clamps the rest to [MAX_SYSTEM_PROMPT_LENGTH].

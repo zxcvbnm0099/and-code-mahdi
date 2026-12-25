@@ -182,7 +182,7 @@ class CustomPromptRepository(
         const val PREFS_NAME = "custom_prompt_prefs"
         const val BACKUP_DIR = "custom_prompt"
         const val BACKUP_FILE_NAME = "app_instructions.txt"
-        const val MAX_CUSTOM_PROMPT_BYTES = 2 * 1024 * 1024 // 2 MB
+        const val MAX_CUSTOM_PROMPT_BYTES = 16 * 1024 * 1024 // 16 MB (file-backed, effectively unlimited)
 
         private const val KEY_CONTENT = "custom_prompt_content"
         private const val KEY_SOURCE = "custom_prompt_source"

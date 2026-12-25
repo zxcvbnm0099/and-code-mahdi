@@ -258,6 +258,18 @@ fun ProjectStatusScreen(
                                 "${snapshot.customPromptChars} chars · ${snapshot.customPromptLines} lines",
                             )
                             StatusMetricRow(
+                                "Prompt limit",
+                                "16 MB file-backed (unlimited)",
+                            )
+                            StatusMetricRow(
+                                "ModeAgent 6.23 Pro",
+                                "30 Core + 34 Build sections",
+                            )
+                            StatusMetricRow(
+                                "DNS Shield",
+                                "4 Alpine + 4 Debian mirrors",
+                            )
+                            StatusMetricRow(
                                 stringResource(R.string.project_status_log_files),
                                 snapshot.logFileCount.toString(),
                             )
