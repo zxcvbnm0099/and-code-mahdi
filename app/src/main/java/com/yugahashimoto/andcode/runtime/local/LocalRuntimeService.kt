@@ -211,7 +211,12 @@ class LocalRuntimeService : Service() {
 
     private fun enterForeground(): Boolean =
         runCatching { startForeground(NOTIFICATION_ID, notification(manager.state.value)) }
-            .onFailure { error -> Log.w(TAG, "Could not enter the foreground", error) }
+            .onFailure { error ->
+                Log.w(TAG, "Could not enter the foreground", error)
+                manager.reportInstallFailure(
+                    error.message ?: getString(R.string.install_error_service_refused),
+                )
+            }
             .isSuccess
 
     override fun onDestroy() {
@@ -393,22 +398,19 @@ class LocalRuntimeServiceController(private val context: Context) {
     fun installAndStart(
         agents: Set<LocalAgent> = setOf(LocalAgent.OPEN_CODE),
         installFullDevelopmentTools: Boolean = false,
-    ) {
+    ): Boolean =
         LocalRuntimeService.send(
             context,
             LocalRuntimeService.ACTION_INSTALL_AND_START,
             agents,
             installFullDevelopmentTools,
         )
-    }
 
-    fun installFullDevelopmentTools() {
+    fun installFullDevelopmentTools(): Boolean =
         LocalRuntimeService.send(context, LocalRuntimeService.ACTION_INSTALL_FULL_DEVELOPMENT_TOOLS)
-    }
 
-    fun reinstall() {
+    fun reinstall(): Boolean =
         LocalRuntimeService.send(context, LocalRuntimeService.ACTION_REINSTALL)
-    }
 
     fun update() {
         LocalRuntimeService.send(context, LocalRuntimeService.ACTION_UPDATE)

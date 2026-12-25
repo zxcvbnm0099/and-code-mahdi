@@ -117,6 +117,75 @@ class LocalRuntimeManager(
 
     fun restartCount(): Int = processLauncher?.restartCount() ?: 0
 
+    /** Re-reads the on-disk installation state (e.g. after returning from background or service exit). */
+    fun refreshStatus(): LocalRuntimeStatus = status()
+
+    /** Surfaces a failure that prevented an install operation from even starting (e.g. FGS refused). */
+    fun reportInstallFailure(reason: String) {
+        val current = mutableState.value
+        if (current is LocalRuntimeStatus.Ready) return
+        updateState(LocalRuntimeStatus.Broken(reason))
+    }
+
+    /** Clears broken OpenCode leftovers before running a clean reinstall. */
+    suspend fun cleanReinstall(
+        agents: Set<LocalAgent> = setOf(LocalAgent.OPEN_CODE),
+        installFullDevelopmentTools: Boolean = false,
+    ): Result<LocalRuntimeStatus.Ready> =
+        operationMutex.withLock {
+            stopForOperation()
+            withContext(Dispatchers.IO) {
+                val rootfs = File(runtimeDirectory, "environment/rootfs")
+                if (rootfs.isDirectory) {
+                    listOf(
+                        "root/.opencode",
+                        "root/.local/share/opencode",
+                        "usr/local/bin/opencode",
+                        "usr/bin/opencode",
+                    ).forEach { rel ->
+                        deleteTreeWithoutFollowingLinks(File(rootfs, rel))
+                    }
+                    File(rootfs, "tmp").listFiles()
+                        ?.filter { it.name.startsWith("opencode") }
+                        ?.forEach { deleteTreeWithoutFollowingLinks(it) }
+                }
+                File(runtimeDirectory, "cache").listFiles()
+                    ?.filter { it.name.startsWith("opencode-") }
+                    ?.forEach { it.delete() }
+                File(runtimeDirectory, METADATA_FILE).delete()
+            }
+            val configuredInstaller =
+                installer
+                    ?: return@withLock Result.failure(IllegalStateException("Local runtime installer is not configured"))
+            runCatching {
+                val installed =
+                    configuredInstaller.install(
+                        agents = agents,
+                        installFullDevelopmentTools = installFullDevelopmentTools,
+                    ) { progress, step, agent ->
+                        updateState(LocalRuntimeStatus.Installing(progress, step, agent))
+                    }
+                prepareInstalled(installed)
+            }.onFailure { error ->
+                updateState(LocalRuntimeStatus.Broken(classifyInstallError(error)))
+            }
+        }
+
+    fun readInstallLogs(): String {
+        val logsDir = File(runtimeDirectory, "logs")
+        val candidates =
+            listOf(
+                File(logsDir, "opencode-install.log"),
+                File(logsDir, "tool-install.log"),
+                File(runtimeDirectory, "environment/rootfs/tmp/and-code-logs/opencode-install.log"),
+            )
+        return candidates
+            .filter(File::isFile)
+            .joinToString("\n\n") { file ->
+                "=== ${file.name} ===\n${file.readText().takeLast(8_000)}"
+            }
+    }
+
     suspend fun installAndStart(
         agents: Set<LocalAgent> = setOf(LocalAgent.OPEN_CODE),
         installFullDevelopmentTools: Boolean = false,
@@ -132,7 +201,7 @@ class LocalRuntimeManager(
                     }
                 prepareInstalled(installed)
             }.onFailure { error ->
-                updateState(LocalRuntimeStatus.Broken(error.message ?: messages.installFailed))
+                updateState(LocalRuntimeStatus.Broken(classifyInstallError(error)))
             }
         }
 
@@ -248,7 +317,7 @@ class LocalRuntimeManager(
                     }
                 prepareInstalled(installed)
             }.onFailure { error ->
-                updateState(LocalRuntimeStatus.Broken(error.message ?: messages.reinstallFailed))
+                updateState(LocalRuntimeStatus.Broken(classifyInstallError(error)))
             }
         }
 
@@ -594,6 +663,24 @@ class LocalRuntimeManager(
     companion object {
         private const val METADATA_FILE = "metadata.json"
         private val SUPPORTED_ABIS = setOf("arm64-v8a", "x86_64")
+
+        /** Maps raw exceptions to clearer, actionable messages while keeping the original detail. */
+        internal fun classifyInstallError(error: Throwable): String {
+            val raw = error.message.orEmpty()
+            val lower = raw.lowercase()
+            val prefix =
+                when {
+                    lower.contains("timeout") || lower.contains("timed out") -> "Timed out: "
+                    lower.contains("unknownhost") || lower.contains("connect") || lower.contains("network") ||
+                        lower.contains("ssl") || lower.contains("http 5") || lower.contains("http 429") -> "Network error: "
+                    lower.contains("tar") || lower.contains("extract") || lower.contains("gzip") ||
+                        lower.contains("archive") -> "Extraction error: "
+                    lower.contains("unsupported") || lower.contains("abi") || lower.contains("architecture") ->
+                        "Unsupported architecture: "
+                    else -> ""
+                }
+            return (prefix + raw.ifBlank { error::class.java.simpleName }).trim()
+        }
     }
 }
 

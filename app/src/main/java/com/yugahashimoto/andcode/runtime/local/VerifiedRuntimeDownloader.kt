@@ -1,6 +1,7 @@
 package com.yugahashimoto.andcode.runtime.local
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -9,6 +10,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 
 class VerifiedRuntimeDownloader(
     private val httpClient: OkHttpClient = OkHttpClient(),
@@ -26,16 +28,39 @@ class VerifiedRuntimeDownloader(
         onBytes: (done: Long, total: Long?) -> Unit = { _, _ -> },
     ) = operationMutex.withLock {
         withContext(Dispatchers.IO) {
-            downloadLocked(
-                url = url,
-                destination = destination,
-                expectedSha256 = expectedSha256,
-                expectedSizeBytes = expectedSizeBytes,
-                headers = headers,
-                onProgress = onProgress,
-                onBytes = onBytes,
-            )
+            var attempt = 1
+            var backoffMillis = INITIAL_RETRY_BACKOFF_MILLIS
+            var lastError: Throwable? = null
+            while (attempt <= MAX_RETRY_ATTEMPTS) {
+                try {
+                    downloadLocked(
+                        url = url,
+                        destination = destination,
+                        expectedSha256 = expectedSha256,
+                        expectedSizeBytes = expectedSizeBytes,
+                        headers = headers,
+                        onProgress = onProgress,
+                        onBytes = onBytes,
+                    )
+                    return@withContext
+                } catch (error: Throwable) {
+                    lastError = error
+                    if (!isRetryableError(error) || attempt == MAX_RETRY_ATTEMPTS) {
+                        throw error
+                    }
+                    delay(backoffMillis)
+                    backoffMillis *= 2L
+                    attempt++
+                }
+            }
+            throw requireNotNull(lastError)
         }
+    }
+
+    private fun isRetryableError(error: Throwable): Boolean {
+        if (error is IOException) return true
+        val message = error.message.orEmpty()
+        return RETRYABLE_HTTP_CODES.any { code -> message.contains("HTTP $code") }
     }
 
     private fun downloadLocked(
@@ -214,5 +239,8 @@ class VerifiedRuntimeDownloader(
     companion object {
         private val SHA256 = Regex("^[a-f0-9]{64}$")
         private val LOOPBACK_HOSTS = setOf("127.0.0.1", "localhost", "::1")
+        private const val MAX_RETRY_ATTEMPTS = 3
+        private const val INITIAL_RETRY_BACKOFF_MILLIS = 2_000L
+        private val RETRYABLE_HTTP_CODES = listOf(429, 500, 502, 503, 504)
     }
 }

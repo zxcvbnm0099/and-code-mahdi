@@ -343,7 +343,23 @@ class WorkspaceViewModel(
     fun setupLocalRuntime(
         agents: Set<LocalAgent> = setOf(LocalAgent.OPEN_CODE),
         installFullDevelopmentTools: Boolean = false,
-    ) = localRuntimeController.installAndStart(agents, installFullDevelopmentTools)
+    ) {
+        val started = localRuntimeController.installAndStart(agents, installFullDevelopmentTools)
+        if (!started) {
+            localRuntimeManager.reportInstallFailure(
+                "Android refused to start the background install service. Tap Retry while keeping the app open.",
+            )
+        }
+    }
+
+    fun cleanReinstallLocalRuntime(
+        agents: Set<LocalAgent> = setOf(LocalAgent.OPEN_CODE),
+        installFullDevelopmentTools: Boolean = false,
+    ) {
+        viewModelScope.launch {
+            localRuntimeManager.cleanReinstall(agents, installFullDevelopmentTools)
+        }
+    }
 
     fun restartLocalRuntime() {
         viewModelScope.launch { localRuntimeManager.restart() }

@@ -159,6 +159,7 @@ import com.yugahashimoto.andcode.ui.navigation.ADB_SETTINGS_ROUTE
 import com.yugahashimoto.andcode.ui.navigation.ClaudeSettingsActions
 import com.yugahashimoto.andcode.ui.navigation.DRAWER_ROOT_ROUTES
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_ANDROID_SETUP
+import com.yugahashimoto.andcode.ui.navigation.ROUTE_SETTINGS_AGENT_INSTRUCTIONS
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_ARCHIVE
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_CHAT
 import com.yugahashimoto.andcode.ui.navigation.ROUTE_GUEST_BROWSER
@@ -1697,6 +1698,10 @@ fun AndCodeApp(
                                 onRefreshCatalog = app.catalogRepository::refreshProvidersOnly,
                                 onRefreshClaudeState = workspaceViewModel::refreshClaudeCode,
                                 onRefreshAntigravityState = app.antigravityController::refresh,
+                                onRefreshRuntimeStatus = { app.localRuntimeManager.refreshStatus() },
+                                onCleanReinstall = workspaceViewModel::cleanReinstallLocalRuntime,
+                                onReadInstallLog = { app.localRuntimeManager.readInstallLogs() },
+                                onOpenCustomPrompt = { navController.navigate(ROUTE_SETTINGS_AGENT_INSTRUCTIONS) },
                                 onConnectGitHub = { settingsViewModel.beginGitHubDeviceFlow() },
                                 onOpenGitHubVerification = { url ->
                                     UrlLauncher.openUrl(context, url)

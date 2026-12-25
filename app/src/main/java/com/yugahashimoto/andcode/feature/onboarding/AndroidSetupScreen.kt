@@ -1,5 +1,9 @@
 package com.yugahashimoto.andcode.feature.onboarding
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -26,6 +31,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,6 +50,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,8 +62,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -159,6 +170,10 @@ fun AndroidSetupScreen(
     /** Re-reads whether the agent is installed after the runtime service provisioned it. */
     onRefreshClaudeState: () -> Unit,
     onRefreshAntigravityState: () -> Unit,
+    onRefreshRuntimeStatus: () -> Unit = {},
+    onCleanReinstall: (Set<LocalAgent>, Boolean) -> Unit = { _, _ -> },
+    onReadInstallLog: () -> String = { "" },
+    onOpenCustomPrompt: (() -> Unit)? = null,
     onConnectGitHub: () -> Unit = {},
     onOpenGitHubVerification: (String) -> Unit = {},
     onDisconnectGitHub: () -> Unit = {},
@@ -166,6 +181,22 @@ fun AndroidSetupScreen(
     onFinish: () -> Unit,
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var showInstallLogDialog by remember { mutableStateOf(false) }
+    var installLogText by remember { mutableStateOf("") }
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    onRefreshRuntimeStatus()
+                    onRefreshClaudeState()
+                    onRefreshAntigravityState()
+                    onRefreshCodexState()
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var selectedAgents by rememberSaveable(
         stateSaver =
             listSaver<Set<LocalAgent>, String>(
@@ -293,13 +324,9 @@ fun AndroidSetupScreen(
             3 ->
                 if (installComplete) {
                     SetupPrimaryAction(stringResource(R.string.setup_next_action), true) { currentStep = 4 }
-                } else if (installFailed) {
+                } else if (!packageInstallRunning) {
                     SetupPrimaryAction(stringResource(R.string.claude_retry_install_button), true) {
                         onStartSetup(
-                            // A failed Codex install is retried with the whole selection too: the
-                            // failure may have discarded the other agents with it, and
-                            // CodexController.install already installs Codex alone when the rest are
-                            // there.
                             if (antigravity.error != null) setOf(LocalAgent.ANTIGRAVITY) else selectedAgents,
                             installFullDevelopmentTools,
                         )
@@ -394,6 +421,20 @@ fun AndroidSetupScreen(
                         claudeSelected = claudeSelected,
                         antigravitySelected = antigravitySelected,
                         codexSelected = codexSelected,
+                        installRunning = packageInstallRunning,
+                        onRetry = {
+                            onStartSetup(
+                                if (antigravity.error != null) setOf(LocalAgent.ANTIGRAVITY) else selectedAgents,
+                                installFullDevelopmentTools,
+                            )
+                        },
+                        onCleanReinstall = { onCleanReinstall(selectedAgents, installFullDevelopmentTools) },
+                        onViewLog = {
+                            installLogText = onReadInstallLog()
+                            showInstallLogDialog = true
+                        },
+                        onSkip = { currentStep = 4 },
+                        onOpenCustomPrompt = onOpenCustomPrompt,
                     )
                 4 ->
                     SignInStep(
@@ -429,6 +470,44 @@ fun AndroidSetupScreen(
                     )
             }
         }
+    }
+
+    if (showInstallLogDialog) {
+        AlertDialog(
+            onDismissRequest = { showInstallLogDialog = false },
+            title = { Text(stringResource(R.string.setup_install_log_title)) },
+            text = {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 120.dp, max = 360.dp)
+                            .verticalScroll(rememberScrollState()),
+                ) {
+                    Text(
+                        text = installLogText.ifBlank { stringResource(R.string.setup_install_log_empty) },
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        clipboard?.setPrimaryClip(ClipData.newPlainText("and-code-install-log", installLogText))
+                    },
+                    enabled = installLogText.isNotBlank(),
+                ) {
+                    Text(stringResource(R.string.copy))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showInstallLogDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
     }
 
     codexSignInDialog?.let { dialog ->
@@ -764,6 +843,12 @@ private fun RuntimeDownloadStep(
     claudeSelected: Boolean,
     antigravitySelected: Boolean,
     codexSelected: Boolean,
+    installRunning: Boolean = false,
+    onRetry: () -> Unit = {},
+    onCleanReinstall: () -> Unit = {},
+    onViewLog: () -> Unit = {},
+    onSkip: () -> Unit = {},
+    onOpenCustomPrompt: (() -> Unit)? = null,
 ) {
     // One install provisions the whole selection and reports through the shared runtime status, so
     // each step is shown under the agent it names. Without this the OpenCode panel displayed
@@ -771,12 +856,25 @@ private fun RuntimeDownloadStep(
     val installing = runtimeStatus as? LocalRuntimeStatus.Installing
     val sharedStep = installing?.takeIf { it.agent == null }
     val stepFor = { agent: LocalAgent -> installing?.takeIf { it.agent == agent } }
+    val deviceAbi = Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
+    val archLabel = formatDeviceArchBadge(deviceAbi)
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         StepHeader(
             title = stringResource(R.string.setup_step_download),
             description = stringResource(R.string.setup_download_agents_description),
         )
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+        ) {
+            Text(
+                text = stringResource(R.string.setup_arch_badge, archLabel),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        }
         if (openCodeSelected) {
             SetupPanel {
                 Text(stringResource(R.string.agent_opencode_name), fontWeight = FontWeight.SemiBold)
@@ -809,8 +907,53 @@ private fun RuntimeDownloadStep(
                 if (step != null) SharedInstallProgress(step) else CodexInstallProgress(codex)
             }
         }
+        SetupPanel {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onRetry,
+                    enabled = !installRunning,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(R.string.claude_retry_install_button), maxLines = 1)
+                }
+                OutlinedButton(
+                    onClick = onCleanReinstall,
+                    enabled = !installRunning,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(R.string.setup_clean_reinstall), maxLines = 1)
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TextButton(onClick = onViewLog, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.setup_view_install_log), maxLines = 1)
+                }
+                TextButton(onClick = onSkip, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.setup_skip_for_now), maxLines = 1)
+                }
+            }
+            onOpenCustomPrompt?.let { openPrompt ->
+                TextButton(onClick = openPrompt, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.setup_open_custom_prompt))
+                }
+            }
+        }
     }
 }
+
+internal fun formatDeviceArchBadge(abi: String): String =
+    when (abi) {
+        "arm64-v8a" -> "64-bit (arm64-v8a)"
+        "armeabi-v7a" -> "32-bit (armv7 / armeabi-v7a)"
+        "x86_64" -> "64-bit (x86_64)"
+        else -> abi.ifBlank { "unknown" }
+    }
 
 @Composable
 private fun CodexInstallProgress(codex: CodexUiState) {
