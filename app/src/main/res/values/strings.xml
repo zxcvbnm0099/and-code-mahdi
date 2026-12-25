@@ -794,6 +794,21 @@
     <string name="project_status_copy_report" translatable="false">Copy report</string>
     <string name="project_status_cleaned" translatable="false">Cleaned %1$s safely</string>
     <string name="project_status_report_copied" translatable="false">Diagnostics report copied</string>
+    <string name="project_status_test_network" translatable="false">Test network</string>
+    <string name="project_status_sync_dns" translatable="false">Sync DNS</string>
+    <string name="project_status_dns_synced" translatable="false">DNS &amp; hosts synced for all runtimes</string>
+    <string name="project_status_probe_failed" translatable="false">Failed</string>
+    <string name="project_status_prompt_limit_label" translatable="false">Prompt limit</string>
+    <string name="project_status_prompt_limit_value" translatable="false">16 MB file-backed (unlimited)</string>
+    <string name="project_status_modeagent_label" translatable="false">ModeAgent 6.23 Pro</string>
+    <string name="project_status_modeagent_value" translatable="false">30 Core + 34 Build sections</string>
+    <string name="project_status_dns_shield_label" translatable="false">DNS Shield</string>
+    <string name="project_status_dns_shield_value" translatable="false">4 Alpine + 4 Debian mirrors</string>
+    <string name="modeagent_preset_architect" translatable="false">Senior Architect</string>
+    <string name="custom_prompt_clean_md" translatable="false">Clean Markdown</string>
+    <string name="custom_prompt_cleaned_md" translatable="false">Markdown symbols cleaned</string>
+    <string name="custom_prompt_export" translatable="false">Export file</string>
+    <string name="custom_prompt_exported" translatable="false">Prompt exported successfully</string>
     <string name="project_actions_malformed_title">Actions file not readable</string>
     <string name="project_actions_malformed_desc">Check .and-code/actions.json</string>
     <string name="project_actions_trust_title">Trust this project\'s actions?</string>
@@ -1497,7 +1512,7 @@
     <string name="chat_preview_minimize">Minimize preview</string>
     <string name="setup_step_development_tools">Development tools</string>
     <string name="setup_development_tools_description">Install only the runtime by default, or include the complete development toolchain.</string>
-    <string name="setup_required_tools_description">Linux, the selected agents, Git, and the support tools used by AndCode. These are always installed.</string>
+    <string name="setup_required_tools_description">Linux, the selected agents, Git, and the support tools used by CODE MAHDI. These are always installed.</string>
     <string name="setup_install_full_development_tools">Install complete development tools</string>
     <string name="setup_install_full_development_tools_description">Adds language runtimes, compilers, build tools, editors, and other utilities. This downloads more data.</string>
     <string name="setup_development_tools_settings_hint">You can skip this and install the complete toolchain later from Settings → Local runtime.</string>

@@ -1,10 +1,12 @@
 package com.yugahashimoto.andcode.feature.onboarding
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -38,8 +40,10 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,128 +69,131 @@ private enum class OnboardingOption { ANDROID, REMOTE }
 /**
  * First run requires one usable execution path before chat can start.
  *
- * What the app does comes first, in three lines, so the choice below reads as "where should it
- * run" rather than as a form. The button stays pinned to the bottom edge, where the thumb already
- * is, and says what it will do for the option picked.
+ * Shows the MC / MAHDI CODE identity over a smooth GPU-accelerated ambient gradient with zero
+ * startup popups, letting the user pick Android local or remote execution immediately.
  */
+@Suppress("LongMethod")
 @Composable
 fun OnboardingChoiceScreen(
     onSelectAndroid: () -> Unit,
     onSelectRemote: () -> Unit,
 ) {
     var selected by rememberSaveable { mutableStateOf(OnboardingOption.ANDROID) }
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.fillMaxSize()) {
             AurumAnimatedBackground(intensity = 0.14f)
-            Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            Column(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Spacing.xxl),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            AnimatedVisibility(
+                visible = visible,
+                enter = fadeIn(tween(360)) + slideInVertically(tween(360)) { it / 18 },
             ) {
-                Spacer(Modifier.height(Spacing.xxl + Spacing.lg))
-                Surface(
-                    shape = AppShapes.xl,
-                    shadowElevation = 8.dp,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.andcode_logo),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(84.dp).clip(AppShapes.xl),
-                    )
-                }
-                Spacer(Modifier.height(Spacing.xl))
-                Text(
-                    // The app's own name, not a literal in eight translations: this greeting still said
-                    // "Welcome to OpenCode" after the app was renamed, in every language.
-                    text = stringResource(R.string.onboarding_welcome_title, stringResource(R.string.app_name)),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(Spacing.sm))
-                Text(
-                    text = stringResource(R.string.onboarding_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-
-                Spacer(Modifier.height(Spacing.xxl))
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.md), modifier = Modifier.fillMaxWidth()) {
-                    FeatureLine(Icons.Outlined.Terminal, stringResource(R.string.onboarding_feature_agents))
-                    FeatureLine(Icons.Outlined.RateReview, stringResource(R.string.onboarding_feature_review))
-                    FeatureLine(Icons.Outlined.NotificationsActive, stringResource(R.string.onboarding_feature_anywhere))
-                }
-
-                Spacer(Modifier.height(Spacing.xxl))
-                Column(
-                    modifier = Modifier.fillMaxWidth().selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
-                ) {
-                    OnboardingCard(
-                        icon = Icons.Default.Android,
-                        title = stringResource(R.string.onboarding_android_title),
-                        description = stringResource(R.string.onboarding_android_desc),
-                        badge = stringResource(R.string.onboarding_recommended_badge),
-                        selected = selected == OnboardingOption.ANDROID,
-                        onClick = { selected = OnboardingOption.ANDROID },
-                    )
-                    OnboardingCard(
-                        icon = Icons.Default.Computer,
-                        title = stringResource(R.string.onboarding_remote_title),
-                        description = stringResource(R.string.onboarding_remote_desc),
-                        badge = null,
-                        selected = selected == OnboardingOption.REMOTE,
-                        onClick = { selected = OnboardingOption.REMOTE },
-                    )
-                }
-                Spacer(Modifier.height(Spacing.xl))
-            }
-
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
-            ) {
-                Button(
-                    onClick = { if (selected == OnboardingOption.ANDROID) onSelectAndroid() else onSelectRemote() },
-                    // At least as tall as before, and taller when a long label wraps.
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                    shape = AppShapes.pill,
-                ) {
-                    // The label changes with the choice; a quick cross-fade says it changed.
-                    AnimatedContent(
-                        targetState = selected,
-                        transitionSpec = { fadeIn(tween(MOTION_MS)) togetherWith fadeOut(tween(MOTION_MS)) },
-                        label = "onboardingButton",
-                    ) { option ->
+                Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                    Column(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = Spacing.xxl),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Spacer(Modifier.height(Spacing.xxl + Spacing.lg))
+                        Surface(
+                            shape = AppShapes.xl,
+                            shadowElevation = 8.dp,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.andcode_logo),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(84.dp).clip(AppShapes.xl),
+                            )
+                        }
+                        Spacer(Modifier.height(Spacing.xl))
                         Text(
-                            text =
-                                stringResource(
-                                    if (option == OnboardingOption.ANDROID) {
-                                        R.string.onboarding_primary_button_android
-                                    } else {
-                                        R.string.onboarding_primary_button_remote
-                                    },
-                                ),
+                            text = stringResource(R.string.onboarding_welcome_title, stringResource(R.string.app_name)),
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(Spacing.sm))
+                        Text(
+                            text = stringResource(R.string.onboarding_subtitle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+
+                        Spacer(Modifier.height(Spacing.xxl))
+                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md), modifier = Modifier.fillMaxWidth()) {
+                            FeatureLine(Icons.Outlined.Terminal, stringResource(R.string.onboarding_feature_agents))
+                            FeatureLine(Icons.Outlined.RateReview, stringResource(R.string.onboarding_feature_review))
+                            FeatureLine(Icons.Outlined.NotificationsActive, stringResource(R.string.onboarding_feature_anywhere))
+                        }
+
+                        Spacer(Modifier.height(Spacing.xxl))
+                        Column(
+                            modifier = Modifier.fillMaxWidth().selectableGroup(),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            OnboardingCard(
+                                icon = Icons.Default.Android,
+                                title = stringResource(R.string.onboarding_android_title),
+                                description = stringResource(R.string.onboarding_android_desc),
+                                badge = stringResource(R.string.onboarding_recommended_badge),
+                                selected = selected == OnboardingOption.ANDROID,
+                                onClick = { selected = OnboardingOption.ANDROID },
+                            )
+                            OnboardingCard(
+                                icon = Icons.Default.Computer,
+                                title = stringResource(R.string.onboarding_remote_title),
+                                description = stringResource(R.string.onboarding_remote_desc),
+                                badge = null,
+                                selected = selected == OnboardingOption.REMOTE,
+                                onClick = { selected = OnboardingOption.REMOTE },
+                            )
+                        }
+                        Spacer(Modifier.height(Spacing.xl))
+                    }
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                    ) {
+                        Button(
+                            onClick = { if (selected == OnboardingOption.ANDROID) onSelectAndroid() else onSelectRemote() },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                            shape = AppShapes.pill,
+                        ) {
+                            AnimatedContent(
+                                targetState = selected,
+                                transitionSpec = { fadeIn(tween(MOTION_MS)) togetherWith fadeOut(tween(MOTION_MS)) },
+                                label = "onboardingButton",
+                            ) { option ->
+                                Text(
+                                    text =
+                                        stringResource(
+                                            if (option == OnboardingOption.ANDROID) {
+                                                R.string.onboarding_primary_button_android
+                                            } else {
+                                                R.string.onboarding_primary_button_remote
+                                            },
+                                        ),
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.onboarding_switch_note),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
-                Text(
-                    text = stringResource(R.string.onboarding_switch_note),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
             }
         }
     }
@@ -274,7 +281,6 @@ private fun OnboardingCard(
                     }
                 }
             }
-            // The card is the radio button; this one only shows its state.
             RadioButton(selected = selected, onClick = null)
         }
     }

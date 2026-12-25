@@ -32,12 +32,15 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -70,6 +73,7 @@ import com.yugahashimoto.andcode.R
 import com.yugahashimoto.andcode.feature.onboarding.formatDeviceArchBadge
 import com.yugahashimoto.andcode.runtime.LocalAgent
 import com.yugahashimoto.andcode.runtime.local.GuestNetworkConfig
+import com.yugahashimoto.andcode.runtime.local.NetworkHealthProbe
 import com.yugahashimoto.andcode.runtime.local.RuntimeAbiResolver
 import com.yugahashimoto.andcode.ui.theme.AurumAnimatedBackground
 import com.yugahashimoto.andcode.ui.theme.LocalThemeColors
@@ -119,9 +123,12 @@ fun ProjectStatusScreen(
     var refreshKey by remember { mutableIntStateOf(0) }
     var snapshot by remember { mutableStateOf(ProjectStatusSnapshot(packageName = context.packageName)) }
     var visible by remember { mutableStateOf(false) }
+    var probeResults by remember { mutableStateOf<List<NetworkHealthProbe.Result>>(emptyList()) }
+    var probingNetwork by remember { mutableStateOf(false) }
 
     val cleanedMessage = stringResource(R.string.project_status_cleaned)
     val copiedMessage = stringResource(R.string.project_status_report_copied)
+    val dnsSyncedMessage = stringResource(R.string.project_status_dns_synced)
 
     LaunchedEffect(refreshKey) {
         snapshot = withContext(Dispatchers.IO) { collectProjectSnapshot(context, app) }
@@ -178,6 +185,52 @@ fun ProjectStatusScreen(
                                 snapshot.dnsServers.take(3).joinToString(", ").ifBlank { "—" },
                                 mono = true,
                             )
+                            Spacer(Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                OutlinedButton(
+                                    onClick = {
+                                        if (probingNetwork) return@OutlinedButton
+                                        probingNetwork = true
+                                        scope.launch {
+                                            probeResults = NetworkHealthProbe.probeAll()
+                                            probingNetwork = false
+                                        }
+                                    },
+                                    enabled = !probingNetwork,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    if (probingNetwork) {
+                                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        Icon(Icons.Default.Speed, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    }
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(stringResource(R.string.project_status_test_network), maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        scope.launch {
+                                            withContext(Dispatchers.IO) { syncAllGuestDns(context) }
+                                            refreshKey++
+                                            snackbarHostState.showSnackbar(dnsSyncedMessage)
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(Icons.Default.Dns, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(stringResource(R.string.project_status_sync_dns), maxLines = 1)
+                                }
+                            }
+                            if (probeResults.isNotEmpty()) {
+                                Spacer(Modifier.height(4.dp))
+                                probeResults.forEach { result ->
+                                    NetworkProbeRow(result)
+                                }
+                            }
                         }
                     }
                     item {
@@ -258,16 +311,16 @@ fun ProjectStatusScreen(
                                 "${snapshot.customPromptChars} chars · ${snapshot.customPromptLines} lines",
                             )
                             StatusMetricRow(
-                                "Prompt limit",
-                                "16 MB file-backed (unlimited)",
+                                stringResource(R.string.project_status_prompt_limit_label),
+                                stringResource(R.string.project_status_prompt_limit_value),
                             )
                             StatusMetricRow(
-                                "ModeAgent 6.23 Pro",
-                                "30 Core + 34 Build sections",
+                                stringResource(R.string.project_status_modeagent_label),
+                                stringResource(R.string.project_status_modeagent_value),
                             )
                             StatusMetricRow(
-                                "DNS Shield",
-                                "4 Alpine + 4 Debian mirrors",
+                                stringResource(R.string.project_status_dns_shield_label),
+                                stringResource(R.string.project_status_dns_shield_value),
                             )
                             StatusMetricRow(
                                 stringResource(R.string.project_status_log_files),
@@ -428,6 +481,54 @@ private fun StatusMetricRow(
             color = colors.foreground,
         )
     }
+}
+
+@Composable
+private fun NetworkProbeRow(result: NetworkHealthProbe.Result) {
+    val colors = LocalThemeColors.current
+    val badgeColor =
+        when (result.tier) {
+            NetworkHealthProbe.HealthTier.FAST -> colors.success
+            NetworkHealthProbe.HealthTier.MODERATE -> colors.warning
+            NetworkHealthProbe.HealthTier.SLOW -> colors.warning
+            NetworkHealthProbe.HealthTier.FAILED -> colors.destructive
+        }
+    val valueText =
+        if (result.ok && result.latencyMillis != null) {
+            "${result.latencyMillis} ms"
+        } else {
+            stringResource(R.string.project_status_probe_failed)
+        }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = result.endpoint.label,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.foregroundMuted,
+        )
+        Surface(
+            shape = RoundedCornerShape(999.dp),
+            color = badgeColor.copy(alpha = 0.16f),
+        ) {
+            Text(
+                text = valueText,
+                style = MaterialTheme.typography.labelSmall,
+                fontFamily = FontFamily.Monospace,
+                color = badgeColor,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+    }
+}
+
+private fun syncAllGuestDns(context: Context) {
+    val envDir = File(context.filesDir, "runtime/environment")
+    listOf(File(envDir, "rootfs"), File(envDir, "antigravity-rootfs"))
+        .filter(File::isDirectory)
+        .forEach { rootfs -> GuestNetworkConfig.syncGuestDnsAndHosts(context, rootfs, force = true) }
 }
 
 private fun collectProjectSnapshot(

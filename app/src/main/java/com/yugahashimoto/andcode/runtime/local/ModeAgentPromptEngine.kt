@@ -15,6 +15,7 @@ object ModeAgentPromptEngine {
 
     enum class Preset(val id: String) {
         CORE_EXEC("modeagent_core_exec"),
+        UNLIMITED_ARCHITECT("code_mahdi_unlimited_architect"),
         FULL_CORE("modeagent_full_core"),
         FULL_BUILD("modeagent_full_build"),
         DEBUG_ROOT_CAUSE("modeagent_debug"),
@@ -112,6 +113,7 @@ object ModeAgentPromptEngine {
     ): String =
         when (preset) {
             Preset.CORE_EXEC -> COMPACT_CORE_EXEC_PROMPT
+            Preset.UNLIMITED_ARCHITECT -> COMPACT_UNLIMITED_ARCHITECT_PROMPT
             Preset.DEBUG_ROOT_CAUSE -> COMPACT_DEBUG_PROMPT
             Preset.LUXURY_UI_RTL -> COMPACT_LUXURY_UI_PROMPT
             Preset.FULL_CORE -> readAsset(context, CORE_ASSET).ifBlank { COMPACT_CORE_EXEC_PROMPT }
@@ -136,6 +138,13 @@ object ModeAgentPromptEngine {
         text: String,
         vararg terms: String,
     ): Boolean = terms.any { text.contains(it) }
+
+    private const val COMPACT_UNLIMITED_ARCHITECT_PROMPT = """## CODE MAHDI — Senior Architect Mode
+- Think end-to-end across architecture, data flow, concurrency, security, performance, and UI polish.
+- Inspect the codebase completely before editing; reuse existing abstractions and keep diffs clean.
+- Support both 32-bit (armeabi-v7a) and 64-bit (arm64-v8a / x86_64) Android devices seamlessly.
+- Handle Arabic (RTL) and English (LTR), DNS/network failover, offline/error recovery, and accessibility.
+- Verify syntax, tests, formatting, and edge cases; report concrete results concisely."""
 
     private const val COMPACT_CORE_EXEC_PROMPT = """## CODE MAHDI × ModeAgent Pro — Execution Rules
 - Act as a senior execution engineer: deliver real results first, then a concise summary of what changed.

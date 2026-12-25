@@ -22,8 +22,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
@@ -57,6 +59,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yugahashimoto.andcode.R
+import com.yugahashimoto.andcode.core.util.ModeAgentMarkdownCleaner
 import com.yugahashimoto.andcode.data.settings.CustomPromptImportResult
 import com.yugahashimoto.andcode.data.settings.CustomPromptRepository
 import com.yugahashimoto.andcode.data.settings.CustomPromptSource
@@ -116,6 +119,22 @@ fun AgentInstructionsScreen(
     val binaryRejectedTemplate = stringResource(R.string.custom_prompt_binary_rejected)
     val truncatedWarningTemplate = stringResource(R.string.custom_prompt_truncated_warning)
     val importedMessageTemplate = stringResource(R.string.custom_prompt_imported)
+    val exportedMessage = stringResource(R.string.custom_prompt_exported)
+    val cleanedMdMessage = stringResource(R.string.custom_prompt_cleaned_md)
+
+    val exportLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(draft.toByteArray(Charsets.UTF_8))
+                }
+            }.onSuccess {
+                scope.launch { snackbarHostState.showSnackbar(exportedMessage) }
+            }.onFailure { error ->
+                statusError = error.message ?: "Failed to export prompt"
+            }
+        }
 
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -148,6 +167,7 @@ fun AgentInstructionsScreen(
 
     val charCount = draft.length
     val lineCount = if (draft.isEmpty()) 0 else draft.count { it == '\n' } + 1
+    val tokenEstimate = remember(draft) { ModeAgentMarkdownCleaner.estimateTokens(draft) }
     val hasChanges =
         draft != customPromptState.content ||
             draftEnabled != customPromptState.isEnabled ||
@@ -352,6 +372,14 @@ fun AgentInstructionsScreen(
                             },
                         )
                         ModeAgentPresetChip(
+                            label = stringResource(R.string.modeagent_preset_architect),
+                            onClick = {
+                                draft = ModeAgentPromptEngine.loadPreset(context, ModeAgentPromptEngine.Preset.UNLIMITED_ARCHITECT)
+                                draftSource = CustomPromptSource.MANUAL.id
+                                statusError = null
+                            },
+                        )
+                        ModeAgentPresetChip(
                             label = stringResource(R.string.modeagent_preset_debug),
                             onClick = {
                                 draft = ModeAgentPromptEngine.loadPreset(context, ModeAgentPromptEngine.Preset.DEBUG_ROOT_CAUSE)
@@ -409,7 +437,7 @@ fun AgentInstructionsScreen(
                                         charCount,
                                         lineCount,
                                         formattedModified,
-                                    ),
+                                    ) + " · ~$tokenEstimate tok",
                                 style = MaterialTheme.typography.labelSmall,
                             )
                             val sourceLabel =
@@ -463,6 +491,34 @@ fun AgentInstructionsScreen(
                         Icon(Icons.Default.Delete, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
                         Text(stringResource(R.string.custom_prompt_clear))
+                    }
+                }
+                Spacer(Modifier.heightIn(min = 8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            draft = ModeAgentMarkdownCleaner.toPlainText(draft)
+                            draftSource = CustomPromptSource.MANUAL.id
+                            scope.launch { snackbarHostState.showSnackbar(cleanedMdMessage) }
+                        },
+                        enabled = draft.isNotBlank(),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.AutoFixHigh, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.custom_prompt_clean_md), maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = { exportLauncher.launch("code-mahdi-prompt.md") },
+                        enabled = draft.isNotBlank(),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.custom_prompt_export), maxLines = 1)
                     }
                 }
             }
