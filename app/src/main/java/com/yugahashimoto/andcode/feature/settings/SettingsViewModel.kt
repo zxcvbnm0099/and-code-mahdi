@@ -763,6 +763,18 @@ class SettingsViewModel(
         customProviderDialogState.value = CustomProviderDialogState()
     }
 
+    /** Opens the custom provider dialog pre-filled for an OpenAI-compatible FreeLLM endpoint. */
+    fun openAddFreeLlmProvider() {
+        if (providerTarget()?.capabilities?.customProviders == false) return
+        customProviderDialogState.value =
+            CustomProviderDialogState(
+                id = "freellm",
+                name = "FreeLLM",
+                baseUrl = "https://openrouter.ai/api/v1",
+                models = "deepseek/deepseek-chat-v3-0324:free, meta-llama/llama-3.3-70b-instruct:free",
+            )
+    }
+
     /**
      * Opens the same dialog prefilled with a registered provider, so its model list can be changed
      * (or re-fetched) without removing and re-adding it. The id stays fixed: it keys the stored

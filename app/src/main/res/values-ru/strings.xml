@@ -1761,4 +1761,7 @@
     <string name="project_status_error_log_title">Журнал ошибок (Diag)</string>
     <string name="project_status_error_log_empty">Ошибки не зафиксированы.</string>
     <string name="project_status_clear_errors">Очистить журнал</string>
+
+    <string name="provider_get_api_key">Получить API-ключ</string>
+    <string name="provider_add_freellm">Добавить FreeLLM (API-ключ)</string>
 </resources>

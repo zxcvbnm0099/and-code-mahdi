@@ -1653,4 +1653,7 @@
     <string name="project_status_error_log_title">ত্রুটি লগ (Diag)</string>
     <string name="project_status_error_log_empty">কোনো ত্রুটি রেকর্ড করা হয়নি।</string>
     <string name="project_status_clear_errors">লগ মুছুন</string>
+
+    <string name="provider_get_api_key">API কী নিন</string>
+    <string name="provider_add_freellm">FreeLLM যোগ করুন (API কী)</string>
 </resources>

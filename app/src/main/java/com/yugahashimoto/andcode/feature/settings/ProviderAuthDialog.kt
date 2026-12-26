@@ -144,6 +144,15 @@ fun ProviderAuthDialog(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                            ProviderKeyUrls.forProvider(state.providerId)?.let { keyUrl ->
+                                OutlinedButton(
+                                    onClick = { onLaunchBrowser(keyUrl) },
+                                    enabled = !state.isSubmitting,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(R.string.provider_get_api_key))
+                                }
+                            }
                         }
                     }
                 }

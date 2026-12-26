@@ -1746,4 +1746,7 @@
     <string name="project_status_error_log_title">گزارش خطاها (Diag)</string>
     <string name="project_status_error_log_empty">هیچ خطایی ثبت نشده است.</string>
     <string name="project_status_clear_errors">پاک کردن گزارش</string>
+
+    <string name="provider_get_api_key">دریافت کلید API</string>
+    <string name="provider_add_freellm">افزودن FreeLLM (کلید API)</string>
 </resources>

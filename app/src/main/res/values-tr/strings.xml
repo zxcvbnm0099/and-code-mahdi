@@ -1746,4 +1746,7 @@
     <string name="project_status_error_log_title">Hata günlüğü (Diag)</string>
     <string name="project_status_error_log_empty">Kayıtlı hata yok.</string>
     <string name="project_status_clear_errors">Günlüğü temizle</string>
+
+    <string name="provider_get_api_key">API anahtarı al</string>
+    <string name="provider_add_freellm">FreeLLM ekle (API anahtarı)</string>
 </resources>

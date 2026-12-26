@@ -1874,4 +1874,7 @@
     <string name="project_status_error_log_title">سجل الأخطاء (Diag)</string>
     <string name="project_status_error_log_empty">لا توجد أخطاء مسجلة.</string>
     <string name="project_status_clear_errors">مسح السجل</string>
+
+    <string name="provider_get_api_key">استخراج مفتاح API</string>
+    <string name="provider_add_freellm">إضافة FreeLLM (بمفتاح API)</string>
 </resources>

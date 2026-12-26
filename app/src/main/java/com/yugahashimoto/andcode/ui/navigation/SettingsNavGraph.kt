@@ -592,6 +592,7 @@ fun NavGraphBuilder.settingsNavGraph(
             },
             onDismissProviderAuth = settingsViewModel::dismissProviderAuth,
             onOpenAddCustomProvider = settingsViewModel::openAddCustomProvider,
+            onOpenAddFreeLlmProvider = settingsViewModel::openAddFreeLlmProvider,
             onCustomProviderIdChange = settingsViewModel::updateCustomProviderId,
             onCustomProviderNameChange = settingsViewModel::updateCustomProviderName,
             onCustomProviderBaseUrlChange = settingsViewModel::updateCustomProviderBaseUrl,

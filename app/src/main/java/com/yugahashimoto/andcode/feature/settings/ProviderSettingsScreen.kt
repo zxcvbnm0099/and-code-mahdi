@@ -61,6 +61,7 @@ fun ProviderSettingsScreen(
     onLaunchOAuthBrowser: (String) -> Unit,
     onDismissProviderAuth: () -> Unit,
     onOpenAddCustomProvider: () -> Unit,
+    onOpenAddFreeLlmProvider: () -> Unit = {},
     onCustomProviderIdChange: (String) -> Unit,
     onCustomProviderNameChange: (String) -> Unit,
     onCustomProviderBaseUrlChange: (String) -> Unit,
@@ -111,6 +112,12 @@ fun ProviderSettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.provider_add_custom))
+                }
+                OutlinedButton(
+                    onClick = onOpenAddFreeLlmProvider,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.provider_add_freellm))
                 }
             }
 

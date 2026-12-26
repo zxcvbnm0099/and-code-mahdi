@@ -1740,4 +1740,7 @@
     <string name="project_status_error_log_title">Log de erros (Diag)</string>
     <string name="project_status_error_log_empty">Nenhum erro registrado.</string>
     <string name="project_status_clear_errors">Limpar log</string>
+
+    <string name="provider_get_api_key">Obter chave API</string>
+    <string name="provider_add_freellm">Adicionar FreeLLM (chave API)</string>
 </resources>

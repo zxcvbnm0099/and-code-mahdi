@@ -1704,4 +1704,7 @@
     <string name="project_status_error_log_title">错误日志 (Diag)</string>
     <string name="project_status_error_log_empty">暂无错误记录。</string>
     <string name="project_status_clear_errors">清除日志</string>
+
+    <string name="provider_get_api_key">获取 API 密钥</string>
+    <string name="provider_add_freellm">添加 FreeLLM（API 密钥）</string>
 </resources>

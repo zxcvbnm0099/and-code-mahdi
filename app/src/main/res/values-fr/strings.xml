@@ -1740,4 +1740,7 @@
     <string name="project_status_error_log_title">Journal d’erreurs (Diag)</string>
     <string name="project_status_error_log_empty">Aucune erreur enregistrée.</string>
     <string name="project_status_clear_errors">Vider le journal</string>
+
+    <string name="provider_get_api_key">Obtenir une clé API</string>
+    <string name="provider_add_freellm">Ajouter FreeLLM (clé API)</string>
 </resources>
