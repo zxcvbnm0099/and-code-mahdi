@@ -140,7 +140,11 @@ object ModelRankingEngine {
         isFast: Boolean,
     ): Int {
         var score = baseFamilyScore(norm)
-        if (contextTokens >= 500_000L) score += 4 else if (contextTokens >= 128_000L) score += 2
+        if (contextTokens >= 500_000L) {
+            score += 4
+        } else if (contextTokens >= 128_000L) {
+            score += 2
+        }
         if (hasReasoningVariants) score += 3
         if (hasAny(norm, "thinking", "reasoner", "reasoning", "pro", "max", "ultra", "opus")) score += 2
         if (isFast && !hasAny(norm, "flash-thinking", "2.5-flash", "o3-mini", "o4-mini")) score -= 6
