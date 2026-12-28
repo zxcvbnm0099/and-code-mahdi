@@ -389,63 +389,10 @@ private fun DiagnosticsSummaryCard(
             DiagLine(stringResource(R.string.project_status_storage_title), diag.storageSummary)
             DiagLine("Rootfs", diag.rootfsSize)
             if (diag.installedTools.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    diag.installedTools.forEach { (name, ok) ->
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color =
-                                if (ok) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceVariant
-                                },
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Icon(
-                                    imageVector = if (ok) Icons.Default.CheckCircle else Icons.Default.ErrorOutline,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(12.dp),
-                                    tint =
-                                        if (ok) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                )
-                                Text(name, style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                    }
-                }
+                ToolStatusChipRow(diag.installedTools)
             }
             OutlinedButton(
-                onClick = {
-                    val report =
-                        buildString {
-                            appendLine("CODE MAHDI Server Diagnostics")
-                            appendLine("Runtime ready: ${diag.runtimeReady}")
-                            appendLine("ABI: ${diag.abiLabel}")
-                            appendLine("OS: ${diag.androidVersion}")
-                            appendLine("RAM: ${diag.ramSummary}")
-                            appendLine("Storage: ${diag.storageSummary}")
-                            appendLine("Rootfs: ${diag.rootfsPath} (${diag.rootfsSize})")
-                            appendLine(
-                                "Tools: " + diag.installedTools.joinToString(", ") { "${it.first}=${it.second}" },
-                            )
-                            if (diag.errorLogRecent.isNotBlank()) {
-                                appendLine("--- Recent errors ---")
-                                appendLine(diag.errorLogRecent)
-                            }
-                        }
-                    onCopy(report)
-                },
+                onClick = { onCopy(buildDiagnosticsReport(diag)) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -455,6 +402,56 @@ private fun DiagnosticsSummaryCard(
         }
     }
 }
+
+@Composable
+private fun ToolStatusChipRow(tools: List<Pair<String, Boolean>>) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        tools.forEach { (name, ok) ->
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color =
+                    if (ok) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = if (ok) Icons.Default.CheckCircle else Icons.Default.ErrorOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(12.dp),
+                        tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(name, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+    }
+}
+
+private fun buildDiagnosticsReport(diag: ServerDiagnostics): String =
+    buildString {
+        appendLine("CODE MAHDI Server Diagnostics")
+        appendLine("Runtime ready: ${diag.runtimeReady}")
+        appendLine("ABI: ${diag.abiLabel}")
+        appendLine("OS: ${diag.androidVersion}")
+        appendLine("RAM: ${diag.ramSummary}")
+        appendLine("Storage: ${diag.storageSummary}")
+        appendLine("Rootfs: ${diag.rootfsPath} (${diag.rootfsSize})")
+        appendLine("Tools: " + diag.installedTools.joinToString(", ") { "${it.first}=${it.second}" })
+        if (diag.errorLogRecent.isNotBlank()) {
+            appendLine("--- Recent errors ---")
+            appendLine(diag.errorLogRecent)
+        }
+    }
 
 @Composable
 private fun DiagLine(

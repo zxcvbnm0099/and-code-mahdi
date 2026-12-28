@@ -72,7 +72,7 @@ class CustomProviderModelFetcher(
                     if (url == urls.last()) throw e
                 }
             }
-            throw (lastError ?: IllegalStateException("Failed to fetch models from $primaryUrl"))
+            lastError?.let { throw it } ?: error("Failed to fetch models from $primaryUrl")
         }
 
     companion object {

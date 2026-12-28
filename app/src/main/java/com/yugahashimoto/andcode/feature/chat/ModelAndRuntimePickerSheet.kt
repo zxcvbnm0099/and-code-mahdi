@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import com.yugahashimoto.andcode.R
 import com.yugahashimoto.andcode.core.api.OpenCodeModel
 import com.yugahashimoto.andcode.core.api.OpenCodeProvider
+import com.yugahashimoto.andcode.core.models.ModelRanking
 import com.yugahashimoto.andcode.core.models.ModelRankingEngine
 import com.yugahashimoto.andcode.core.models.ModelSortOrder
 import com.yugahashimoto.andcode.core.models.ModelSpecialty
@@ -551,7 +552,6 @@ private fun SelectedCheck(selected: Boolean) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ModelRow(
     model: OpenCodeModel,
@@ -562,72 +562,11 @@ private fun ModelRow(
 ) {
     val isArabic = LocalConfiguration.current.locales.get(0)?.language == "ar"
     val ranking = ModelRankingEngine.rank(model)
-    val tierColor =
-        when (ranking.tier) {
-            ModelTier.S_PLUS -> Color(0xFFFFB300)
-            ModelTier.S -> MaterialTheme.colorScheme.primary
-            ModelTier.A -> Color(0xFF4CAF50)
-            ModelTier.B -> Color(0xFF29B6F6)
-            ModelTier.C -> MaterialTheme.colorScheme.onSurfaceVariant
-        }
+    val tierColor = modelTierColor(ranking.tier)
     PickerRowSurface(selected = selected, onClick = onClick) {
         SelectedCheck(selected)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            ) {
-                Surface(
-                    shape = AppShapes.sm,
-                    color = tierColor.copy(alpha = 0.16f),
-                ) {
-                    Text(
-                        ranking.tier.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = tierColor,
-                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                    )
-                }
-                Text(
-                    model.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (ranking.isFree) {
-                    Surface(
-                        shape = AppShapes.sm,
-                        color = Color(0xFF2E7D32).copy(alpha = 0.18f),
-                    ) {
-                        Text(
-                            if (isArabic) "مجاني" else "FREE",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF66BB6A),
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                        )
-                    }
-                }
-                if (model.variants.isNotEmpty()) {
-                    Icon(
-                        imageVector = Icons.Default.Psychology,
-                        contentDescription = stringResource(R.string.cd_thinking),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-                if (model.codexFastServiceTier != null) {
-                    Icon(
-                        imageVector = Icons.Default.Bolt,
-                        contentDescription = stringResource(R.string.cd_fast_mode),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-            }
+            ModelRowHeader(model = model, selected = selected, ranking = ranking, tierColor = tierColor, isArabic = isArabic)
             Text(
                 model.id,
                 style = MaterialTheme.typography.labelSmall,
@@ -636,24 +575,7 @@ private fun ModelRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                ranking.specialties.forEach { spec ->
-                    Surface(
-                        shape = AppShapes.sm,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                    ) {
-                        Text(
-                            spec.label(isArabic),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                        )
-                    }
-                }
-            }
+            ModelSpecialtyBadges(specialties = ranking.specialties, isArabic = isArabic)
             LinearProgressIndicator(
                 progress = { (ranking.score / 100f).coerceIn(0.1f, 1f) },
                 modifier = Modifier.fillMaxWidth().height(2.dp),
@@ -669,6 +591,98 @@ private fun ModelRow(
                 tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
+        }
+    }
+}
+
+@Composable
+private fun modelTierColor(tier: ModelTier): Color =
+    when (tier) {
+        ModelTier.S_PLUS -> Color(0xFFFFB300)
+        ModelTier.S -> MaterialTheme.colorScheme.primary
+        ModelTier.A -> Color(0xFF4CAF50)
+        ModelTier.B -> Color(0xFF29B6F6)
+        ModelTier.C -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+@Composable
+private fun ModelRowHeader(
+    model: OpenCodeModel,
+    selected: Boolean,
+    ranking: ModelRanking,
+    tierColor: Color,
+    isArabic: Boolean,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        Surface(shape = AppShapes.sm, color = tierColor.copy(alpha = 0.16f)) {
+            Text(
+                ranking.tier.label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = tierColor,
+                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+            )
+        }
+        Text(
+            model.name,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (ranking.isFree) {
+            Surface(shape = AppShapes.sm, color = Color(0xFF2E7D32).copy(alpha = 0.18f)) {
+                Text(
+                    if (isArabic) "مجاني" else "FREE",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF66BB6A),
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                )
+            }
+        }
+        if (model.variants.isNotEmpty()) {
+            Icon(
+                imageVector = Icons.Default.Psychology,
+                contentDescription = stringResource(R.string.cd_thinking),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+        if (model.codexFastServiceTier != null) {
+            Icon(
+                imageVector = Icons.Default.Bolt,
+                contentDescription = stringResource(R.string.cd_fast_mode),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ModelSpecialtyBadges(
+    specialties: List<ModelSpecialty>,
+    isArabic: Boolean,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        specialties.forEach { spec ->
+            Surface(shape = AppShapes.sm, color = MaterialTheme.colorScheme.surfaceVariant) {
+                Text(
+                    spec.label(isArabic),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                )
+            }
         }
     }
 }
