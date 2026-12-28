@@ -1727,4 +1727,19 @@
 
     <string name="provider_get_api_key">API キーを取得</string>
     <string name="provider_add_freellm">FreeLLM を追加 (API キー)</string>
+
+    <string name="secret_show">キーを表示</string>
+    <string name="secret_hide">キーを隠す</string>
+    <string name="server_info_timeout_hint">サーバー設定がタイムアウトしたため、ローカル診断を表示しています。</string>
+    <string name="server_info_diagnostics_title">環境診断</string>
+    <string name="project_status_abi_label">アーキテクチャ</string>
+    <string name="github_pat_recommended_note">このビルドでは OAuth デバイスフローが未設定です。下の個人アクセストークン (PAT) でログインしてください。</string>
+    <string name="github_get_token">GitHub トークンを取得</string>
+    <string name="providers_tab_all">すべて (%1$d)</string>
+    <string name="providers_tab_available">利用可能 (%1$d)</string>
+    <string name="providers_tab_connected">接続済み (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">任意。ベース URL からモデル一覧を取得するために使用します（後から変更可能）。</string>
+    <string name="provider_custom_optional_identity">識別子（任意 — URL から自動入力）</string>
+    <string name="provider_custom_connect_action">接続してテスト</string>
+    <string name="select_all">すべて選択</string>
 </resources>

@@ -1,5 +1,9 @@
 package com.yugahashimoto.andcode.feature.settings
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,20 +15,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -38,12 +49,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,7 +70,9 @@ import com.yugahashimoto.andcode.ui.ViewModelFactory
 import com.yugahashimoto.andcode.ui.components.StatusChip
 import com.yugahashimoto.andcode.ui.theme.CodeFontFamily
 import com.yugahashimoto.andcode.ui.theme.Spacing
+import kotlinx.coroutines.launch
 
+@Suppress("LongMethod")
 @Composable
 fun ServerInfoScreen(
     registry: RuntimeRegistry,
@@ -67,14 +84,20 @@ fun ServerInfoScreen(
             key = "server-info",
             factory =
                 ViewModelFactory {
-                    ServerInfoViewModel(registry, invalidImportTemplate = context.getString(R.string.server_info_import_invalid))
+                    ServerInfoViewModel(
+                        registry = registry,
+                        invalidImportTemplate = context.getString(R.string.server_info_import_invalid),
+                        diagnosticsProvider = { collectServerDiagnostics(context) },
+                    )
                 },
         )
     val state by viewModel.state.collectAsState()
     ConfigImportDialogs(state, viewModel)
     var selectedTab by remember { mutableIntStateOf(0) }
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val configSavedMessage = stringResource(R.string.server_info_config_saved)
+    val copiedMessage = stringResource(R.string.project_status_report_copied)
 
     LaunchedEffect(state.saveSuccess) {
         if (state.saveSuccess) {
@@ -98,26 +121,26 @@ fun ServerInfoScreen(
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    text = { Text(stringResource(R.string.server_info_tab_config)) },
+                    text = { Text(stringResource(R.string.server_info_tab_config), maxLines = 1) },
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    text = { Text(stringResource(R.string.server_info_tab_providers)) },
+                    text = { Text(stringResource(R.string.server_info_tab_providers), maxLines = 1) },
                 )
                 Tab(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
-                    text = { Text(stringResource(R.string.server_info_tab_commands)) },
+                    text = { Text(stringResource(R.string.server_info_tab_commands), maxLines = 1) },
                 )
                 Tab(
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
-                    text = { Text(stringResource(R.string.server_info_tab_skills)) },
+                    text = { Text(stringResource(R.string.server_info_tab_skills), maxLines = 1) },
                 )
             }
 
-            if (state.isLoading) {
+            if (state.isLoading && state.configJson == null && state.diagnostics == null) {
                 Column(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Center,
@@ -127,9 +150,26 @@ fun ServerInfoScreen(
                 }
             } else {
                 when (selectedTab) {
-                    0 -> ConfigTab(state, viewModel)
+                    0 ->
+                        ConfigTab(
+                            state = state,
+                            viewModel = viewModel,
+                            onCopy = { text ->
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                cm?.setPrimaryClip(ClipData.newPlainText("server-diag", text))
+                                scope.launch { snackbarHostState.showSnackbar(copiedMessage) }
+                            },
+                        )
                     1 -> ProvidersTab(state)
-                    2 -> CommandsTab(state)
+                    2 ->
+                        CommandsTab(
+                            state = state,
+                            onCopyCommand = { cmd ->
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                cm?.setPrimaryClip(ClipData.newPlainText("command", cmd))
+                                scope.launch { snackbarHostState.showSnackbar(copiedMessage) }
+                            },
+                        )
                     3 -> SkillsTab(state)
                 }
             }
@@ -150,7 +190,6 @@ fun ServerInfoScreen(
     }
 }
 
-/** Pasting a config to import (#824), then confirming what it changes. */
 @Composable
 private fun ConfigImportDialogs(
     state: ServerInfoUiState,
@@ -213,10 +252,12 @@ private fun importSummary(plan: ConfigImportPlan): String =
         if (plan.skipped.isNotEmpty()) add(stringResource(R.string.server_info_import_skipped, plan.skipped.joinToString(", ")))
     }.joinToString("\n\n")
 
+@Suppress("LongMethod")
 @Composable
 private fun ConfigTab(
     state: ServerInfoUiState,
     viewModel: ServerInfoViewModel,
+    onCopy: (String) -> Unit,
 ) {
     val isEditing = state.configEditDraft != null
     LazyColumn(
@@ -224,6 +265,36 @@ private fun ConfigTab(
         contentPadding = PaddingValues(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
+        if (state.configTimedOut) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.server_info_timeout_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = viewModel::refresh) {
+                            Text(stringResource(R.string.refresh))
+                        }
+                    }
+                }
+            }
+        }
+        state.diagnostics?.let { diag ->
+            item {
+                DiagnosticsSummaryCard(diag = diag, onCopy = onCopy)
+            }
+        }
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -283,7 +354,137 @@ private fun ConfigTab(
 }
 
 @Composable
+private fun DiagnosticsSummaryCard(
+    diag: ServerDiagnostics,
+    onCopy: (String) -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        tonalElevation = 1.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.server_info_diagnostics_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                StatusChip(
+                    text =
+                        stringResource(
+                            if (diag.runtimeReady) R.string.setup_runtime_ready else R.string.runtime_status_not_installed,
+                        ),
+                    active = diag.runtimeReady,
+                )
+            }
+            DiagLine(stringResource(R.string.project_status_abi_label), diag.abiLabel)
+            DiagLine("OS", diag.androidVersion)
+            DiagLine("RAM", diag.ramSummary)
+            DiagLine(stringResource(R.string.project_status_storage_title), diag.storageSummary)
+            DiagLine("Rootfs", diag.rootfsSize)
+            if (diag.installedTools.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    diag.installedTools.forEach { (name, ok) ->
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color =
+                                if (ok) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (ok) Icons.Default.CheckCircle else Icons.Default.ErrorOutline,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(12.dp),
+                                    tint =
+                                        if (ok) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                )
+                                Text(name, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+            }
+            OutlinedButton(
+                onClick = {
+                    val report =
+                        buildString {
+                            appendLine("CODE MAHDI Server Diagnostics")
+                            appendLine("Runtime ready: ${diag.runtimeReady}")
+                            appendLine("ABI: ${diag.abiLabel}")
+                            appendLine("OS: ${diag.androidVersion}")
+                            appendLine("RAM: ${diag.ramSummary}")
+                            appendLine("Storage: ${diag.storageSummary}")
+                            appendLine("Rootfs: ${diag.rootfsPath} (${diag.rootfsSize})")
+                            appendLine(
+                                "Tools: " + diag.installedTools.joinToString(", ") { "${it.first}=${it.second}" },
+                            )
+                            if (diag.errorLogRecent.isNotBlank()) {
+                                appendLine("--- Recent errors ---")
+                                appendLine(diag.errorLogRecent)
+                            }
+                        }
+                    onCopy(report)
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.project_status_copy_report))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiagLine(
+    label: String,
+    value: String,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            value,
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
 private fun ProvidersTab(state: ServerInfoUiState) {
+    if (state.providersLoading && state.configProviders.isEmpty()) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
     if (state.configProviders.isEmpty()) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -302,6 +503,19 @@ private fun ProvidersTab(state: ServerInfoUiState) {
         contentPadding = PaddingValues(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
+        item {
+            val connectedCount = state.configProviders.count { it.connected }
+            Text(
+                text =
+                    stringResource(
+                        R.string.providers_tab_connected,
+                        connectedCount,
+                    ) + " · " +
+                        stringResource(R.string.providers_tab_all, state.configProviders.size),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         items(state.configProviders, key = { it.id }) { provider ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -326,9 +540,7 @@ private fun ProvidersTab(state: ServerInfoUiState) {
                     StatusChip(
                         text =
                             if (provider.connected) {
-                                stringResource(
-                                    R.string.connected_label,
-                                )
+                                stringResource(R.string.connected_label)
                             } else {
                                 stringResource(R.string.disconnected_label)
                             },
@@ -341,36 +553,70 @@ private fun ProvidersTab(state: ServerInfoUiState) {
 }
 
 @Composable
-private fun CommandsTab(state: ServerInfoUiState) {
-    if (state.commands.isEmpty()) {
+private fun CommandsTab(
+    state: ServerInfoUiState,
+    onCopyCommand: (String) -> Unit,
+) {
+    if (state.commandsLoading && state.commands.isEmpty()) {
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                stringResource(R.string.server_info_no_commands),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            CircularProgressIndicator()
         }
         return
     }
+    var query by rememberSaveable { mutableStateOf("") }
+    val filtered =
+        state.commands.filter {
+            query.isBlank() ||
+                it.name.contains(query, ignoreCase = true) ||
+                it.description.orEmpty().contains(query, ignoreCase = true)
+        }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        items(state.commands, key = { it.name }) { command ->
-            Surface(
+        item {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                tonalElevation = 1.dp,
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text("/${command.name}", fontWeight = FontWeight.Medium)
-                    command.description?.let {
-                        Spacer(Modifier.height(Spacing.hairline))
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.picker_search)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            )
+        }
+        if (filtered.isEmpty()) {
+            item {
+                Text(
+                    stringResource(R.string.server_info_no_commands),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            items(filtered, key = { it.name }) { command ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    tonalElevation = 1.dp,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("/${command.name}", fontWeight = FontWeight.Medium)
+                            command.description?.let {
+                                Spacer(Modifier.height(Spacing.hairline))
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        IconButton(onClick = { onCopyCommand("/${command.name}") }) {
+                            Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
                     }
                 }
             }
@@ -380,51 +626,74 @@ private fun CommandsTab(state: ServerInfoUiState) {
 
 @Composable
 private fun SkillsTab(state: ServerInfoUiState) {
-    if (state.skills.isEmpty()) {
+    if (state.skillsLoading && state.skills.isEmpty()) {
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                stringResource(R.string.server_info_no_skills),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            CircularProgressIndicator()
         }
         return
     }
+    var query by rememberSaveable { mutableStateOf("") }
+    val filtered =
+        state.skills.filter {
+            query.isBlank() ||
+                it.name.contains(query, ignoreCase = true) ||
+                it.description.orEmpty().contains(query, ignoreCase = true)
+        }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        items(state.skills, key = { it.name }) { skill ->
-            Surface(
+        item {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                tonalElevation = 1.dp,
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(skill.name, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    skill.description?.let {
-                        Spacer(Modifier.height(Spacing.hairline))
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    skill.location?.let {
-                        Spacer(Modifier.height(Spacing.hairline))
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.picker_search)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            )
+        }
+        if (filtered.isEmpty()) {
+            item {
+                Text(
+                    stringResource(R.string.server_info_no_skills),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            items(filtered, key = { it.name }) { skill ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    tonalElevation = 1.dp,
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Text(skill.name, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        skill.description?.let {
+                            Spacer(Modifier.height(Spacing.hairline))
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        skill.location?.let {
+                            Spacer(Modifier.height(Spacing.hairline))
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }

@@ -1707,4 +1707,19 @@
 
     <string name="provider_get_api_key">获取 API 密钥</string>
     <string name="provider_add_freellm">添加 FreeLLM（API 密钥）</string>
+
+    <string name="secret_show">显示密钥</string>
+    <string name="secret_hide">隐藏密钥</string>
+    <string name="server_info_timeout_hint">服务器配置读取超时，当前显示本地诊断信息。</string>
+    <string name="server_info_diagnostics_title">环境诊断</string>
+    <string name="project_status_abi_label">架构</string>
+    <string name="github_pat_recommended_note">此版本未配置 OAuth 设备流，请在下方使用个人访问令牌 (PAT) 登录。</string>
+    <string name="github_get_token">获取 GitHub 令牌</string>
+    <string name="providers_tab_all">全部 (%1$d)</string>
+    <string name="providers_tab_available">可用 (%1$d)</string>
+    <string name="providers_tab_connected">已连接 (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">可选。用于从基础 URL 获取可用模型，之后可随时修改。</string>
+    <string name="provider_custom_optional_identity">标识（可选 — 根据 URL 自动填充）</string>
+    <string name="provider_custom_connect_action">连接并测试</string>
+    <string name="select_all">全选</string>
 </resources>

@@ -1656,4 +1656,19 @@
 
     <string name="provider_get_api_key">API কী নিন</string>
     <string name="provider_add_freellm">FreeLLM যোগ করুন (API কী)</string>
+
+    <string name="secret_show">কী দেখান</string>
+    <string name="secret_hide">কী লুকান</string>
+    <string name="server_info_timeout_hint">সার্ভার কনফিগারেশনের সময়সীমা শেষ; স্থানীয় ডায়াগনস্টিকস দেখানো হচ্ছে।</string>
+    <string name="server_info_diagnostics_title">পরিবেশ ডায়াগনস্টিকস</string>
+    <string name="project_status_abi_label">আর্কিটেকচার</string>
+    <string name="github_pat_recommended_note">এই বিল্ডে OAuth ডিভাইস ফ্লো কনফিগার করা নেই। সাইন ইন করতে নিচে পার্সোনাল অ্যাক্সেস টোকেন (PAT) ব্যবহার করুন।</string>
+    <string name="github_get_token">GitHub টোকেন নিন</string>
+    <string name="providers_tab_all">সব (%1$d)</string>
+    <string name="providers_tab_available">উপলব্ধ (%1$d)</string>
+    <string name="providers_tab_connected">সংযুক্ত (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">ঐচ্ছিক। বেস URL থেকে মডেল আনতে ব্যবহৃত হয়; পরে পরিবর্তন করা যাবে।</string>
+    <string name="provider_custom_optional_identity">পরিচয় (ঐচ্ছিক — URL থেকে স্বয়ংক্রিয়ভাবে পূরণ হয়)</string>
+    <string name="provider_custom_connect_action">সংযোগ ও পরীক্ষা</string>
+    <string name="select_all">সব নির্বাচন করুন</string>
 </resources>

@@ -1743,4 +1743,19 @@
 
     <string name="provider_get_api_key">Obtener clave API</string>
     <string name="provider_add_freellm">Añadir FreeLLM (clave API)</string>
+
+    <string name="secret_show">Mostrar clave</string>
+    <string name="secret_hide">Ocultar clave</string>
+    <string name="server_info_timeout_hint">La configuración del servidor agotó el tiempo; se muestran diagnósticos locales.</string>
+    <string name="server_info_diagnostics_title">Diagnóstico del entorno</string>
+    <string name="project_status_abi_label">Arquitectura</string>
+    <string name="github_pat_recommended_note">OAuth Device Flow no está configurado en esta compilación. Usa un token personal (PAT) abajo.</string>
+    <string name="github_get_token">Obtener token de GitHub</string>
+    <string name="providers_tab_all">Todos (%1$d)</string>
+    <string name="providers_tab_available">Disponibles (%1$d)</string>
+    <string name="providers_tab_connected">Conectados (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">Opcional. Se usa para obtener modelos desde la URL base; puedes cambiarla después.</string>
+    <string name="provider_custom_optional_identity">Identidad (opcional — autocompletada desde la URL)</string>
+    <string name="provider_custom_connect_action">Conectar y probar</string>
+    <string name="select_all">Seleccionar todo</string>
 </resources>

@@ -1,20 +1,49 @@
 package com.yugahashimoto.andcode.feature.settings
 
+import android.app.ActivityManager
+import android.content.Context
+import android.os.Build
+import android.os.StatFs
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yugahashimoto.andcode.core.api.ConfiguredProvider
 import com.yugahashimoto.andcode.core.api.OpenCodeCommand
 import com.yugahashimoto.andcode.core.api.OpenCodeSkill
+import com.yugahashimoto.andcode.core.diagnostics.AppErrorLog
+import com.yugahashimoto.andcode.feature.onboarding.formatDeviceArchBadge
 import com.yugahashimoto.andcode.runtime.RuntimeRegistry
 import com.yugahashimoto.andcode.runtime.local.AgentMcpConfig
+import com.yugahashimoto.andcode.runtime.local.RuntimeAbiResolver
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import java.io.File
+import java.util.Locale
+
+private const val SERVER_INFO_TIMEOUT_MS = 10_000L
+
+data class ServerDiagnostics(
+    val runtimeReady: Boolean = false,
+    val abiLabel: String = "",
+    val androidVersion: String = "",
+    val ramSummary: String = "—",
+    val storageSummary: String = "—",
+    val rootfsPath: String = "—",
+    val rootfsSize: String = "—",
+    val installedTools: List<Pair<String, Boolean>> = emptyList(),
+    val errorLogRecent: String = "",
+)
 
 data class ServerInfoUiState(
     val configJson: String? = null,
@@ -22,6 +51,11 @@ data class ServerInfoUiState(
     val commands: List<OpenCodeCommand> = emptyList(),
     val skills: List<OpenCodeSkill> = emptyList(),
     val isLoading: Boolean = false,
+    val providersLoading: Boolean = false,
+    val commandsLoading: Boolean = false,
+    val skillsLoading: Boolean = false,
+    val configTimedOut: Boolean = false,
+    val diagnostics: ServerDiagnostics? = null,
     val error: String? = null,
     val configEditDraft: String? = null,
     val isSaving: Boolean = false,
@@ -37,6 +71,8 @@ data class ServerInfoUiState(
 class ServerInfoViewModel(
     private val registry: RuntimeRegistry,
     private val invalidImportTemplate: String = "This isn't a valid config: %1\$s",
+    private val diagnosticsProvider: (suspend () -> ServerDiagnostics)? = null,
+    private val sectionTimeoutMillis: Long = SERVER_INFO_TIMEOUT_MS,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ServerInfoUiState())
     val state: StateFlow<ServerInfoUiState> = _state.asStateFlow()
@@ -51,32 +87,94 @@ class ServerInfoViewModel(
     }
 
     fun refresh() {
-        val backend = registry.selected.value ?: return
-        val editable = runCatching { registry.selected.value?.capabilities?.configEditing }.getOrNull() ?: false
+        val backend = registry.selected.value
+        val editable = runCatching { backend?.capabilities?.configEditing }.getOrNull() ?: false
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null, configEditable = editable) }
-            runCatching {
-                val config = backend.config()
-                val providers = runCatching { backend.configProviders() }.getOrDefault(emptyList())
-                val commands = runCatching { backend.commands() }.getOrDefault(emptyList())
-                val skills = runCatching { backend.skills() }.getOrDefault(emptyList())
-                config to Triple(providers, commands, skills)
-            }.onSuccess { (config, data) ->
-                val (providers, commands, skills) = data
+            _state.update {
+                it.copy(
+                    isLoading = true,
+                    providersLoading = backend != null,
+                    commandsLoading = backend != null,
+                    skillsLoading = backend != null,
+                    configTimedOut = false,
+                    error = null,
+                    configEditable = editable,
+                )
+            }
+            val diag =
+                runCatching { diagnosticsProvider?.invoke() }
+                    .getOrNull()
+            if (backend == null) {
                 _state.update {
                     it.copy(
-                        configJson = config.toString(),
-                        configProviders = providers,
-                        commands = commands,
-                        skills = skills,
+                        configJson = "{}",
+                        diagnostics = diag,
                         isLoading = false,
+                        providersLoading = false,
+                        commandsLoading = false,
+                        skillsLoading = false,
                     )
                 }
-            }.onFailure { e ->
-                _state.update { it.copy(error = e.message, isLoading = false) }
+                return@launch
+            }
+            // Config reads the local JSON file quickly; exit the spinner immediately once it settles
+            // (or times out) so slow provider/command/skill probes can never freeze the screen.
+            val configResult =
+                withTimeoutOrNull(sectionTimeoutMillis) {
+                    try {
+                        Result.success(backend.config())
+                    } catch (cancel: CancellationException) {
+                        throw cancel
+                    } catch (e: Throwable) {
+                        Result.failure(e)
+                    }
+                }
+            _state.update {
+                it.copy(
+                    configJson = configResult?.getOrNull()?.toString() ?: it.configJson ?: "{}",
+                    configTimedOut = configResult == null,
+                    diagnostics = diag ?: it.diagnostics,
+                    isLoading = false,
+                    error = configResult?.exceptionOrNull()?.message,
+                )
+            }
+            coroutineScope {
+                val providersJob =
+                    async {
+                        withTimeoutOrNull(sectionTimeoutMillis) {
+                            safeFetchList { backend.configProviders() }
+                        }.orEmpty()
+                    }
+                val commandsJob =
+                    async {
+                        withTimeoutOrNull(sectionTimeoutMillis) {
+                            safeFetchList { backend.commands() }
+                        }.orEmpty()
+                    }
+                val skillsJob =
+                    async {
+                        withTimeoutOrNull(sectionTimeoutMillis) {
+                            safeFetchList { backend.skills() }
+                        }.orEmpty()
+                    }
+                val providers = providersJob.await()
+                _state.update { it.copy(configProviders = providers, providersLoading = false) }
+                val commands = commandsJob.await()
+                _state.update { it.copy(commands = commands, commandsLoading = false) }
+                val skills = skillsJob.await()
+                _state.update { it.copy(skills = skills, skillsLoading = false) }
             }
         }
     }
+
+    private suspend fun <T> safeFetchList(block: suspend () -> List<T>): List<T> =
+        try {
+            block()
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: Throwable) {
+            emptyList()
+        }
 
     fun startEditConfig() {
         if (!_state.value.configEditable) return
@@ -109,6 +207,7 @@ class ServerInfoViewModel(
                     )
                 }
             }.onFailure { e ->
+                if (e is CancellationException) throw e
                 _state.update { it.copy(error = e.message, isSaving = false) }
             }
         }
@@ -124,13 +223,10 @@ class ServerInfoViewModel(
     }
 
     fun cancelImport() {
-        // An import being saved closes the dialog itself; cancelling now would let a new draft be
-        // cleared by that save.
         if (_state.value.isSaving) return
         _state.update { it.copy(importDraft = null, importPlan = null) }
     }
 
-    /** Reads the pasted config and works out what it would change, without saving anything. */
     fun reviewImport() {
         val draft = _state.value.importDraft ?: return
         val current =
@@ -144,7 +240,6 @@ class ServerInfoViewModel(
             }
     }
 
-    /** Merges the reviewed import into the runtime's config. */
     fun confirmImport() {
         val backend = registry.selected.value ?: return
         val plan = _state.value.importPlan ?: return
@@ -163,6 +258,7 @@ class ServerInfoViewModel(
                         )
                     }
                 }.onFailure { e ->
+                    if (e is CancellationException) throw e
                     _state.update { it.copy(error = e.message, isSaving = false) }
                 }
         }
@@ -176,3 +272,64 @@ class ServerInfoViewModel(
         _state.update { it.copy(error = null) }
     }
 }
+
+internal suspend fun collectServerDiagnostics(context: Context): ServerDiagnostics =
+    withContext(Dispatchers.IO) {
+        val rootfs = File(context.filesDir, "runtime/environment/rootfs")
+        val runtimeReady =
+            rootfs.isDirectory &&
+                listOf("usr/local/bin/opencode", "usr/bin/opencode").any { File(rootfs, it).isFile }
+        val stat = runCatching { StatFs(context.filesDir.absolutePath) }.getOrNull()
+        val freeBytes = stat?.availableBytes ?: 0L
+        val totalBytes = stat?.totalBytes ?: 0L
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val memInfo = ActivityManager.MemoryInfo()
+        runCatching { am?.getMemoryInfo(memInfo) }
+        val toolPaths =
+            listOf(
+                "OpenCode" to listOf("usr/local/bin/opencode", "usr/bin/opencode"),
+                "Node.js" to listOf("usr/bin/node", "usr/local/bin/node"),
+                "Git" to listOf("usr/bin/git", "usr/local/bin/git"),
+                "Python" to listOf("usr/bin/python3", "usr/bin/python"),
+                "Bash" to listOf("bin/bash", "usr/bin/bash"),
+                "Curl" to listOf("usr/bin/curl", "usr/local/bin/curl"),
+            )
+        val tools =
+            toolPaths.map { (name, relPaths) ->
+                name to relPaths.any { File(rootfs, it).exists() }
+            }
+        ServerDiagnostics(
+            runtimeReady = runtimeReady,
+            abiLabel = formatDeviceArchBadge(RuntimeAbiResolver.resolvePreferredAbi()),
+            androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            ramSummary =
+                if (memInfo.totalMem > 0L) {
+                    "${formatBytesCompact(memInfo.availMem)} / ${formatBytesCompact(memInfo.totalMem)}"
+                } else {
+                    "—"
+                },
+            storageSummary = "${formatBytesCompact(freeBytes)} / ${formatBytesCompact(totalBytes)}",
+            rootfsPath = rootfs.absolutePath,
+            rootfsSize = if (rootfs.isDirectory) formatBytesCompact(dirSizeBounded(rootfs, 3)) else "—",
+            installedTools = tools,
+            errorLogRecent = AppErrorLog.readRecent(maxLines = 8),
+        )
+    }
+
+private fun dirSizeBounded(
+    file: File,
+    depth: Int,
+): Long {
+    if (!file.exists()) return 0L
+    if (file.isFile) return file.length()
+    if (depth <= 0) return 0L
+    return file.listFiles()?.sumOf { dirSizeBounded(it, depth - 1) } ?: 0L
+}
+
+private fun formatBytesCompact(bytes: Long): String =
+    when {
+        bytes < 1024L -> "$bytes B"
+        bytes < 1024L * 1024L -> "${String.format(Locale.US, "%.1f", bytes / 1024.0)} KB"
+        bytes < 1024L * 1024L * 1024L -> "${String.format(Locale.US, "%.1f", bytes / (1024.0 * 1024.0))} MB"
+        else -> "${String.format(Locale.US, "%.2f", bytes / (1024.0 * 1024.0 * 1024.0))} GB"
+    }

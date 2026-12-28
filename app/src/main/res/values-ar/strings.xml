@@ -1877,4 +1877,19 @@
 
     <string name="provider_get_api_key">استخراج مفتاح API</string>
     <string name="provider_add_freellm">إضافة FreeLLM (بمفتاح API)</string>
+
+    <string name="secret_show">إظهار المفتاح</string>
+    <string name="secret_hide">إخفاء المفتاح</string>
+    <string name="server_info_timeout_hint">انتهت مهلة قراءة تكوين الخادم؛ يتم عرض التشخيص المحلي الآن.</string>
+    <string name="server_info_diagnostics_title">تشخيص البيئة</string>
+    <string name="project_status_abi_label">المعمارية</string>
+    <string name="github_pat_recommended_note">تسجيل الدخول عبر OAuth Device Flow غير مضبوط في هذه النسخة. يمكنك تسجيل الدخول برمز وصول شخصي (PAT) أدناه.</string>
+    <string name="github_get_token">استخراج GitHub Token</string>
+    <string name="providers_tab_all">الكل (%1$d)</string>
+    <string name="providers_tab_available">المتاح (%1$d)</string>
+    <string name="providers_tab_connected">المرتبط (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">اختياري. يُستخدم لجلب النماذج المتاحة من عنوان URL الأساسي، ويمكنك تعديله لاحقاً.</string>
+    <string name="provider_custom_optional_identity">الهوية (اختياري — تُملأ تلقائياً من الرابط)</string>
+    <string name="provider_custom_connect_action">اتصال واختبار</string>
+    <string name="select_all">تحديد الكل</string>
 </resources>

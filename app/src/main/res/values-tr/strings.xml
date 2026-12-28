@@ -1749,4 +1749,19 @@
 
     <string name="provider_get_api_key">API anahtarı al</string>
     <string name="provider_add_freellm">FreeLLM ekle (API anahtarı)</string>
+
+    <string name="secret_show">Anahtarı göster</string>
+    <string name="secret_hide">Anahtarı gizle</string>
+    <string name="server_info_timeout_hint">Sunucu yapılandırması zaman aşımına uğradı; yerel tanılama gösteriliyor.</string>
+    <string name="server_info_diagnostics_title">Ortam tanılaması</string>
+    <string name="project_status_abi_label">Mimari</string>
+    <string name="github_pat_recommended_note">Bu derlemede OAuth cihaz akışı yapılandırılmamış. Aşağıda Kişisel Erişim Belirteci (PAT) kullanın.</string>
+    <string name="github_get_token">GitHub Belirteci Al</string>
+    <string name="providers_tab_all">Tümü (%1$d)</string>
+    <string name="providers_tab_available">Kullanılabilir (%1$d)</string>
+    <string name="providers_tab_connected">Bağlı (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">İsteğe bağlı. Temel URL\'den modelleri almak için kullanılır; sonradan değiştirilebilir.</string>
+    <string name="provider_custom_optional_identity">Kimlik (isteğe bağlı — URL\'den doldurulur)</string>
+    <string name="provider_custom_connect_action">Bağlan ve Test Et</string>
+    <string name="select_all">Tümünü seç</string>
 </resources>

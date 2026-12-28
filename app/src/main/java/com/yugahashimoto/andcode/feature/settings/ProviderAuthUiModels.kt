@@ -36,12 +36,14 @@ enum class ProviderAuthNotice {
     DISCONNECTED,
 }
 
-/** Draft state for the "add custom provider" dialog: an OpenAI-compatible endpoint the user is registering by hand. */
+/** Draft state for the "add custom provider" dialog: Base URL -> API Key -> Fetch Models -> Select -> Connect. */
 data class CustomProviderDialogState(
     val id: String = "",
     val name: String = "",
     val baseUrl: String = "",
     val models: String = "",
+    /** All model IDs returned by `<baseURL>/models`, kept for interactive multi-select picking. */
+    val fetchedModels: List<String> = emptyList(),
     /** Only used to call `<baseURL>/models`; it is handed to the API-key step afterwards, never stored here. */
     val apiKey: String = "",
     /** True when the dialog edits an already registered provider, whose id must not change. */
@@ -59,3 +61,17 @@ data class CustomProviderDialogState(
 
 /** Splits the comma- or newline-separated model field into distinct, trimmed ids. */
 internal fun parseModelIdList(raw: String): List<String> = raw.split(',', '\n').map(String::trim).filter(String::isNotEmpty).distinct()
+
+/** Derives a safe lowercase provider ID from a Base URL hostname when the user leaves ID blank. */
+internal fun deriveProviderIdFromUrl(baseUrl: String): String {
+    val cleaned =
+        baseUrl.trim()
+            .removePrefix("https://")
+            .removePrefix("http://")
+            .substringBefore('/')
+            .substringBefore(':')
+            .removePrefix("api.")
+            .removePrefix("www.")
+            .lowercase()
+    return cleaned.replace(Regex("[^a-z0-9-]+"), "-").trim('-').ifEmpty { "custom-provider" }
+}

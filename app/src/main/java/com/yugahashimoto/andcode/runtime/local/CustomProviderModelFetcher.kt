@@ -37,25 +37,42 @@ class CustomProviderModelFetcher(
         apiKey: String?,
     ): List<String> =
         withContext(Dispatchers.IO) {
-            val url = modelsUrl(baseUrl)
             val normalizedKey =
                 apiKey?.trim()?.takeIf(String::isNotEmpty)?.also { key ->
                     require(key.all { it in '\u0021'..'\u007e' }) { "API key contains unsupported characters" }
                 }
-            val request =
-                Request.Builder()
-                    .url(url)
-                    .cacheControl(NO_STORE_NO_CACHE)
-                    .header("Accept", "application/json")
-                    .apply {
-                        normalizedKey?.let { header("Authorization", "Bearer $it") }
+            val primaryUrl = modelsUrl(baseUrl)
+            val fallbackUrl = v1ModelsFallbackUrl(baseUrl)
+            val urls = listOfNotNull(primaryUrl, fallbackUrl).distinct()
+            var lastError: Throwable? = null
+            for (url in urls) {
+                val request =
+                    Request.Builder()
+                        .url(url)
+                        .cacheControl(NO_STORE_NO_CACHE)
+                        .header("Accept", "application/json")
+                        .apply {
+                            normalizedKey?.let { header("Authorization", "Bearer $it") }
+                        }
+                        .get()
+                        .build()
+                try {
+                    client.newCall(request).await().use { response ->
+                        if (response.code == 404 && url != urls.last()) {
+                            lastError = IllegalStateException("HTTP 404 from $url")
+                        } else {
+                            check(response.isSuccessful) { "HTTP ${response.code} from $url" }
+                            return@withContext chatModelIds(parseModelIds(readBoundedUtf8(response, maxResponseBytes), json))
+                        }
                     }
-                    .get()
-                    .build()
-            client.newCall(request).await().use { response ->
-                check(response.isSuccessful) { "HTTP ${response.code} from $url" }
-                chatModelIds(parseModelIds(readBoundedUtf8(response, maxResponseBytes), json))
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    lastError = e
+                    if (url == urls.last()) throw e
+                }
             }
+            throw (lastError ?: IllegalStateException("Failed to fetch models from $primaryUrl"))
         }
 
     companion object {
@@ -67,6 +84,14 @@ class CustomProviderModelFetcher(
             val trimmed = baseUrl.trim().trimEnd('/')
             requireNotNull(trimmed.toHttpUrlOrNull()) { "Invalid base URL: $baseUrl" }
             return "$trimmed/models"
+        }
+
+        /** Adds `/v1/models` fallback when [baseUrl] does not already end with a version segment. */
+        internal fun v1ModelsFallbackUrl(baseUrl: String): String? {
+            val trimmed = baseUrl.trim().trimEnd('/')
+            if (trimmed.isEmpty() || trimmed.toHttpUrlOrNull() == null) return null
+            if (Regex("""/v\d+$""", RegexOption.IGNORE_CASE).containsMatchIn(trimmed)) return null
+            return "$trimmed/v1/models"
         }
 
         internal fun readBoundedUtf8(

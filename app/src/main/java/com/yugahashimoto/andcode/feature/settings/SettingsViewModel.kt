@@ -7,6 +7,7 @@ import com.yugahashimoto.andcode.core.api.OpenCodeProvider
 import com.yugahashimoto.andcode.core.api.ProviderAuthMethod
 import com.yugahashimoto.andcode.core.api.ProviderCatalog
 import com.yugahashimoto.andcode.core.api.selectablePrimaryAgents
+import com.yugahashimoto.andcode.core.models.ModelRankingEngine
 import com.yugahashimoto.andcode.core.security.SecretRedaction
 import com.yugahashimoto.andcode.data.connection.SecureSettingsRepository
 import com.yugahashimoto.andcode.data.repository.RuntimeCatalogRepository
@@ -841,14 +842,20 @@ class SettingsViewModel(
                 runCatching { modelFetcher.fetch(baseUrl, apiKey) }
                     .onSuccess { models ->
                         customProviderJob = null
+                        val rankedModels = ModelRankingEngine.sortModelIds(models)
                         customProviderDialogState.update {
-                            if (models.isEmpty()) {
-                                it?.copy(isFetchingModels = false, fetchError = customProviderFetchEmptyMessage)
+                            if (rankedModels.isEmpty()) {
+                                it?.copy(
+                                    isFetchingModels = false,
+                                    fetchedModels = emptyList(),
+                                    fetchError = customProviderFetchEmptyMessage,
+                                )
                             } else {
                                 it?.copy(
                                     isFetchingModels = false,
-                                    models = models.joinToString(", "),
-                                    fetchedModelCount = models.size,
+                                    fetchedModels = rankedModels,
+                                    models = rankedModels.joinToString(", "),
+                                    fetchedModelCount = rankedModels.size,
                                 )
                             }
                         }
@@ -883,11 +890,14 @@ class SettingsViewModel(
         val dialog = customProviderDialogState.value ?: return
         if (dialog.isBusy || customProviderJob?.isActive == true) return
         val target = providerTarget()?.takeIf { it.capabilities.customProviders } ?: return
+        val baseUrl = dialog.baseUrl.trim().trimEnd('/')
+        val resolvedId = dialog.id.trim().ifEmpty { deriveProviderIdFromUrl(baseUrl) }
+        val resolvedName = dialog.name.trim().ifEmpty { resolvedId }
         val definition =
             CustomProviderDefinition(
-                id = dialog.id.trim(),
-                name = dialog.name.trim().ifEmpty { dialog.id.trim() },
-                baseUrl = dialog.baseUrl.trim(),
+                id = resolvedId,
+                name = resolvedName,
+                baseUrl = baseUrl,
                 models = parseModelIdList(dialog.models),
             )
         val typedApiKey = dialog.apiKey.trim()

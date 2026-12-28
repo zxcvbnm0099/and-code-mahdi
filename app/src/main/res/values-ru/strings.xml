@@ -1764,4 +1764,19 @@
 
     <string name="provider_get_api_key">Получить API-ключ</string>
     <string name="provider_add_freellm">Добавить FreeLLM (API-ключ)</string>
+
+    <string name="secret_show">Показать ключ</string>
+    <string name="secret_hide">Скрыть ключ</string>
+    <string name="server_info_timeout_hint">Время ожидания конфигурации сервера истекло; показана локальная диагностика.</string>
+    <string name="server_info_diagnostics_title">Диагностика среды</string>
+    <string name="project_status_abi_label">Архитектура</string>
+    <string name="github_pat_recommended_note">OAuth Device Flow не настроен в этой сборке. Используйте личный токен доступа (PAT) ниже.</string>
+    <string name="github_get_token">Получить токен GitHub</string>
+    <string name="providers_tab_all">Все (%1$d)</string>
+    <string name="providers_tab_available">Доступные (%1$d)</string>
+    <string name="providers_tab_connected">Подключённые (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">Необязательно. Используется для загрузки моделей с базового URL; можно изменить позже.</string>
+    <string name="provider_custom_optional_identity">Идентификатор (необязательно — из URL)</string>
+    <string name="provider_custom_connect_action">Подключить и проверить</string>
+    <string name="select_all">Выбрать все</string>
 </resources>

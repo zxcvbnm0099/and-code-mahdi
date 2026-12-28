@@ -2,6 +2,7 @@ package com.yugahashimoto.andcode.feature.settings
 
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,15 +10,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -76,6 +80,15 @@ fun ProviderSettingsScreen(
     onBack: () -> Unit,
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedFilter by rememberSaveable { mutableStateOf("all") }
+
+    val sortedAll =
+        state.availableProviders.sortedWith(
+            compareByDescending<OpenCodeProvider> { it.id in state.connectedProviderIds }
+                .thenBy { it.name.lowercase() },
+        )
+    val connectedCount = sortedAll.count { it.id in state.connectedProviderIds }
+    val availableCount = sortedAll.size - connectedCount
 
     SettingsScaffold(
         title = stringResource(R.string.provider_settings_row),
@@ -107,6 +120,27 @@ fun ProviderSettingsScreen(
                 shape = RoundedCornerShape(14.dp),
             )
 
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = selectedFilter == "all",
+                    onClick = { selectedFilter = "all" },
+                    label = { Text(stringResource(R.string.providers_tab_all, sortedAll.size), maxLines = 1) },
+                )
+                FilterChip(
+                    selected = selectedFilter == "available",
+                    onClick = { selectedFilter = "available" },
+                    label = { Text(stringResource(R.string.providers_tab_available, availableCount), maxLines = 1) },
+                )
+                FilterChip(
+                    selected = selectedFilter == "connected",
+                    onClick = { selectedFilter = "connected" },
+                    label = { Text(stringResource(R.string.providers_tab_connected, connectedCount), maxLines = 1) },
+                )
+            }
+
             if (state.customProvidersEditable) {
                 OutlinedButton(
                     onClick = onOpenAddCustomProvider,
@@ -123,8 +157,15 @@ fun ProviderSettingsScreen(
             }
 
             val filtered =
-                state.availableProviders
-                    .sortedBy { it.name.lowercase() }
+                sortedAll
+                    .filter { provider ->
+                        val isConnected = provider.id in state.connectedProviderIds
+                        when (selectedFilter) {
+                            "connected" -> isConnected
+                            "available" -> !isConnected
+                            else -> true
+                        }
+                    }
                     .filter { provider ->
                         searchQuery.isBlank() ||
                             provider.name.contains(searchQuery, ignoreCase = true) ||
@@ -154,6 +195,9 @@ fun ProviderSettingsScreen(
                         connected = connected,
                         isCustom = state.customProvidersEditable && provider.id in state.customProviderIds,
                         onConnect = { onOpenProviderAuth(provider.id) },
+                        onGetApiKey = {
+                            onLaunchOAuthBrowser(ProviderKeyUrls.portalOrSearchUrl(provider.id, provider.name))
+                        },
                         onDisconnect = { onDisconnectProvider(provider.id) },
                         onRemove = { onRemoveCustomProvider(provider.id) },
                         onEdit = { onEditCustomProvider(provider.id) },
@@ -291,6 +335,7 @@ private fun ProviderRow(
     connected: Boolean,
     isCustom: Boolean,
     onConnect: () -> Unit,
+    onGetApiKey: () -> Unit,
     onDisconnect: () -> Unit,
     onRemove: () -> Unit,
     onEdit: () -> Unit,
@@ -346,6 +391,14 @@ private fun ProviderRow(
                         stringResource(R.string.provider_connect)
                     },
                 )
+            }
+            TextButton(
+                onClick = onGetApiKey,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Default.Key, contentDescription = null, modifier = Modifier.size(16.dp))
+                androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.provider_get_api_key))
             }
             if (connected || isCustom) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {

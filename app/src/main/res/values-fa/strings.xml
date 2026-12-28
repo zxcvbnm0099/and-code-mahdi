@@ -1749,4 +1749,19 @@
 
     <string name="provider_get_api_key">دریافت کلید API</string>
     <string name="provider_add_freellm">افزودن FreeLLM (کلید API)</string>
+
+    <string name="secret_show">نمایش کلید</string>
+    <string name="secret_hide">پنهان کردن کلید</string>
+    <string name="server_info_timeout_hint">مهلت پیکربندی سرور تمام شد؛ تشخیص محلی نمایش داده می‌شود.</string>
+    <string name="server_info_diagnostics_title">تشخیص محیط</string>
+    <string name="project_status_abi_label">معماری</string>
+    <string name="github_pat_recommended_note">ورود OAuth Device Flow در این نسخه تنظیم نشده است. با توکن شخصی (PAT) زیر وارد شوید.</string>
+    <string name="github_get_token">دریافت توکن GitHub</string>
+    <string name="providers_tab_all">همه (%1$d)</string>
+    <string name="providers_tab_available">در دسترس (%1$d)</string>
+    <string name="providers_tab_connected">متصل (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">اختیاری. برای دریافت مدل‌ها از نشانی پایه استفاده می‌شود و بعداً قابل تغییر است.</string>
+    <string name="provider_custom_optional_identity">هویت (اختیاری — از نشانی تکمیل می‌شود)</string>
+    <string name="provider_custom_connect_action">اتصال و آزمایش</string>
+    <string name="select_all">انتخاب همه</string>
 </resources>

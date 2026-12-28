@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -29,9 +31,11 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -50,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,6 +67,10 @@ import androidx.compose.ui.unit.dp
 import com.yugahashimoto.andcode.R
 import com.yugahashimoto.andcode.core.api.OpenCodeModel
 import com.yugahashimoto.andcode.core.api.OpenCodeProvider
+import com.yugahashimoto.andcode.core.models.ModelRankingEngine
+import com.yugahashimoto.andcode.core.models.ModelSortOrder
+import com.yugahashimoto.andcode.core.models.ModelSpecialty
+import com.yugahashimoto.andcode.core.models.ModelTier
 import com.yugahashimoto.andcode.runtime.LocalAgent
 import com.yugahashimoto.andcode.runtime.RuntimeTarget
 import com.yugahashimoto.andcode.ui.runtimeAgentIcon
@@ -77,9 +86,16 @@ internal fun isModelPickerDismissAllowed(
     isListAtTop: Boolean,
 ): Boolean = targetValue != SheetValue.Hidden || isListAtTop
 
-/** Codex returns models in priority order. Other runtimes use case-insensitive name order. */
-internal fun List<OpenCodeModel>.inPickerOrder(runtimeId: String?): List<OpenCodeModel> =
-    if (runtimeId == LocalAgent.CODEX.targetId) this else sortedBy { it.name.lowercase() }
+/** Sorts models strongest-first by default, with Codex order preserved only when requested. */
+internal fun List<OpenCodeModel>.inPickerOrder(
+    runtimeId: String?,
+    sortOrder: ModelSortOrder = ModelSortOrder.STRONGEST,
+): List<OpenCodeModel> =
+    if (runtimeId == LocalAgent.CODEX.targetId && sortOrder == ModelSortOrder.NAME) {
+        this
+    } else {
+        ModelRankingEngine.sortModels(this, sortOrder)
+    }
 
 /** A search query always expands matching provider groups even if the user collapsed them. */
 internal fun isProviderGroupCollapsed(
@@ -120,6 +136,11 @@ fun ModelAndRuntimePickerSheet(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var collapsedProviderIds by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var sortKey by rememberSaveable { mutableStateOf(ModelSortOrder.STRONGEST.id) }
+    var specialtyKey by rememberSaveable { mutableStateOf("") }
+    val sortOrder = ModelSortOrder.entries.firstOrNull { it.id == sortKey } ?: ModelSortOrder.STRONGEST
+    val activeSpecialty = ModelSpecialty.entries.firstOrNull { it.id == specialtyKey }
+    val isArabic = LocalConfiguration.current.locales.get(0)?.language == "ar"
     val listState = rememberLazyListState()
     val sheetState =
         rememberModalBottomSheetState(
@@ -219,6 +240,36 @@ fun ModelAndRuntimePickerSheet(
             item {
                 Column {
                     Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        ModelSortOrder.entries.forEach { order ->
+                            FilterChip(
+                                selected = sortOrder == order,
+                                onClick = { sortKey = order.id },
+                                label = { Text(order.label(isArabic), maxLines = 1) },
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        FilterChip(
+                            selected = activeSpecialty == null,
+                            onClick = { specialtyKey = "" },
+                            label = { Text(if (isArabic) "الكل" else "All", maxLines = 1) },
+                        )
+                        ModelSpecialty.entries.forEach { spec ->
+                            FilterChip(
+                                selected = activeSpecialty == spec,
+                                onClick = { specialtyKey = if (activeSpecialty == spec) "" else spec.id },
+                                label = { Text(spec.label(isArabic), maxLines = 1) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                     HorizontalDivider()
                     SheetSectionHeader(stringResource(R.string.section_model))
                 }
@@ -315,7 +366,8 @@ fun ModelAndRuntimePickerSheet(
                             .filter { it.status != "deprecated" }
                             .filter { "${provider.id}/${it.id}" !in hiddenModelKeys }
                             .filter { query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true) }
-                            .inPickerOrder(selectedRuntimeId)
+                            .filter { activeSpecialty == null || activeSpecialty in ModelRankingEngine.rank(it).specialties }
+                            .inPickerOrder(selectedRuntimeId, sortOrder)
                     if (models.isNotEmpty()) {
                         val collapsed = isProviderGroupCollapsed(provider.id, collapsedProviderIds, query)
                         item(key = "provider-header-${provider.id}") {
@@ -499,6 +551,7 @@ private fun SelectedCheck(selected: Boolean) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ModelRow(
     model: OpenCodeModel,
@@ -507,13 +560,35 @@ private fun ModelRow(
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
 ) {
+    val isArabic = LocalConfiguration.current.locales.get(0)?.language == "ar"
+    val ranking = ModelRankingEngine.rank(model)
+    val tierColor =
+        when (ranking.tier) {
+            ModelTier.S_PLUS -> Color(0xFFFFB300)
+            ModelTier.S -> MaterialTheme.colorScheme.primary
+            ModelTier.A -> Color(0xFF4CAF50)
+            ModelTier.B -> Color(0xFF29B6F6)
+            ModelTier.C -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
     PickerRowSurface(selected = selected, onClick = onClick) {
         SelectedCheck(selected)
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
+                Surface(
+                    shape = AppShapes.sm,
+                    color = tierColor.copy(alpha = 0.16f),
+                ) {
+                    Text(
+                        ranking.tier.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tierColor,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                    )
+                }
                 Text(
                     model.name,
                     style = MaterialTheme.typography.bodyMedium,
@@ -522,10 +597,20 @@ private fun ModelRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                // Flags a model whose `variants` map is non-empty, i.e. one that exposes
-                // reasoning-effort variants. The actual control lives in the composer's Run
-                // settings sheet, which offers it under the exact same condition, so this icon is
-                // just a hint for models the sheet already surfaces.
+                if (ranking.isFree) {
+                    Surface(
+                        shape = AppShapes.sm,
+                        color = Color(0xFF2E7D32).copy(alpha = 0.18f),
+                    ) {
+                        Text(
+                            if (isArabic) "مجاني" else "FREE",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF66BB6A),
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                        )
+                    }
+                }
                 if (model.variants.isNotEmpty()) {
                     Icon(
                         imageVector = Icons.Default.Psychology,
@@ -534,8 +619,6 @@ private fun ModelRow(
                         modifier = Modifier.size(14.dp),
                     )
                 }
-                // The same kind of hint for a Codex model with a fast tier, so the sheet's fast
-                // switch is not a surprise that only shows up after the model is picked.
                 if (model.codexFastServiceTier != null) {
                     Icon(
                         imageVector = Icons.Default.Bolt,
@@ -551,6 +634,31 @@ private fun ModelRow(
                 fontFamily = CodeFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                ranking.specialties.forEach { spec ->
+                    Surface(
+                        shape = AppShapes.sm,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                    ) {
+                        Text(
+                            spec.label(isArabic),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+            }
+            LinearProgressIndicator(
+                progress = { (ranking.score / 100f).coerceIn(0.1f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(2.dp),
+                color = tierColor,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
             )
         }
         IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {

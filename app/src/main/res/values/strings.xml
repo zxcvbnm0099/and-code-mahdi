@@ -1827,4 +1827,19 @@
 
     <string name="provider_get_api_key">Get API key</string>
     <string name="provider_add_freellm">Add FreeLLM (API key)</string>
+
+    <string name="secret_show">Show key</string>
+    <string name="secret_hide">Hide key</string>
+    <string name="server_info_timeout_hint">Server configuration timed out; showing local diagnostics.</string>
+    <string name="server_info_diagnostics_title">Environment diagnostics</string>
+    <string name="project_status_abi_label">Architecture</string>
+    <string name="github_pat_recommended_note">OAuth Device Flow is not configured in this build. Use a Personal Access Token (PAT) below to sign in.</string>
+    <string name="github_get_token">Get GitHub Token</string>
+    <string name="providers_tab_all">All (%1$d)</string>
+    <string name="providers_tab_available">Available (%1$d)</string>
+    <string name="providers_tab_connected">Connected (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">Optional. Used to fetch available models from your Base URL; you can update it later.</string>
+    <string name="provider_custom_optional_identity">Identity (optional — auto-filled from URL)</string>
+    <string name="provider_custom_connect_action">Connect &amp; Test</string>
+    <string name="select_all">Select all</string>
 </resources>

@@ -1743,4 +1743,19 @@
 
     <string name="provider_get_api_key">Obtenir une clé API</string>
     <string name="provider_add_freellm">Ajouter FreeLLM (clé API)</string>
+
+    <string name="secret_show">Afficher la clé</string>
+    <string name="secret_hide">Masquer la clé</string>
+    <string name="server_info_timeout_hint">La configuration du serveur a expiré ; affichage du diagnostic local.</string>
+    <string name="server_info_diagnostics_title">Diagnostic de l\'environnement</string>
+    <string name="project_status_abi_label">Architecture</string>
+    <string name="github_pat_recommended_note">OAuth Device Flow n\'est pas configuré dans cette version. Utilisez un jeton personnel (PAT) ci-dessous.</string>
+    <string name="github_get_token">Obtenir un jeton GitHub</string>
+    <string name="providers_tab_all">Tous (%1$d)</string>
+    <string name="providers_tab_available">Disponibles (%1$d)</string>
+    <string name="providers_tab_connected">Connectés (%1$d)</string>
+    <string name="provider_custom_api_key_help_clean">Facultatif. Sert à récupérer les modèles depuis l\'URL de base ; modifiable ensuite.</string>
+    <string name="provider_custom_optional_identity">Identité (facultatif — remplie depuis l\'URL)</string>
+    <string name="provider_custom_connect_action">Connecter et tester</string>
+    <string name="select_all">Tout sélectionner</string>
 </resources>

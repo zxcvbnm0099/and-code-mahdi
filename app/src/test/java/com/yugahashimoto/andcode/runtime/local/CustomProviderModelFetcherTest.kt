@@ -246,4 +246,26 @@ class CustomProviderModelFetcherTest {
 
         assertEquals(ids, CustomProviderModelFetcher.chatModelIds(ids))
     }
+
+    @Test
+    fun `fetch falls back to v1 models when root models endpoint returns 404`() {
+        server.enqueue(MockResponse().setResponseCode(404))
+        server.enqueue(MockResponse().setBody("""{"data":[{"id":"gpt-4o"}]}"""))
+
+        val models = runBlocking { fetcher.fetch(server.url("/").toString(), "sk-test") }
+
+        assertEquals(listOf("gpt-4o"), models)
+        assertEquals("/models", server.takeRequest().path)
+        assertEquals("/v1/models", server.takeRequest().path)
+    }
+
+    @Test
+    fun `v1ModelsFallbackUrl skips urls that already end with a version segment`() {
+        assertNull(CustomProviderModelFetcher.v1ModelsFallbackUrl("https://api.example.com/v1"))
+        assertNull(CustomProviderModelFetcher.v1ModelsFallbackUrl("https://api.example.com/v2/"))
+        assertEquals(
+            "https://api.example.com/v1/models",
+            CustomProviderModelFetcher.v1ModelsFallbackUrl("https://api.example.com"),
+        )
+    }
 }

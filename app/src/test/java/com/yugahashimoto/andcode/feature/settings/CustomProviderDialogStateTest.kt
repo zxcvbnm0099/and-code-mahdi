@@ -20,4 +20,11 @@ class CustomProviderDialogStateTest {
         assertTrue(CustomProviderDialogState(isFetchingModels = true).isBusy)
         assertTrue(CustomProviderDialogState(isSubmitting = true).isBusy)
     }
+
+    @Test
+    fun `deriveProviderIdFromUrl extracts clean lowercase slug`() {
+        assertEquals("openrouter-ai", deriveProviderIdFromUrl("https://api.openrouter.ai/v1/"))
+        assertEquals("example-com", deriveProviderIdFromUrl("http://www.example.com:8080/v1"))
+        assertEquals("custom-provider", deriveProviderIdFromUrl("   "))
+    }
 }
