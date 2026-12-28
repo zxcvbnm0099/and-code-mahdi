@@ -24,18 +24,40 @@ import androidx.core.view.WindowCompat
 
 val LocalThemeColors = staticCompositionLocalOf { DarkTheme }
 
-enum class AppTheme(val key: String) {
-    DARK("dark"),
-    LIGHT("light"),
-    ZINC("zinc"),
-    MIDNIGHT("midnight"),
-    CLAUDE("claude"),
-    GHOSTTY("ghostty"),
-    AURUM("aurum"),
-    AUTO("auto"),
+enum class AppTheme(
+    val key: String,
+    val displayName: String,
+    val isLightPalette: Boolean = false,
+) {
+    DARK("dark", "Dark"),
+    LIGHT("light", "Light", isLightPalette = true),
+    ZINC("zinc", "Zinc"),
+    MIDNIGHT("midnight", "Midnight"),
+    CLAUDE("claude", "Claude"),
+    GHOSTTY("ghostty", "Ghostty"),
+    AURUM("aurum", "Aurum Gold"),
+    AMOLED("amoled", "Obsidian AMOLED"),
+    CYBERPUNK("cyberpunk", "Cyberpunk Neon"),
+    MATRIX("matrix", "Matrix Emerald"),
+    DRACULA("dracula", "Dracula Pro"),
+    NORD("nord", "Nord Frost"),
+    CATPPUCCIN_MOCHA("catppuccin_mocha", "Catppuccin Mocha"),
+    TOKYO_NIGHT("tokyo_night", "Tokyo Night"),
+    GRUVBOX_DARK("gruvbox_dark", "Gruvbox Dark"),
+    SOLARIZED_DARK("solarized_dark", "Solarized Dark"),
+    SOLARIZED_LIGHT("solarized_light", "Solarized Light", isLightPalette = true),
+    ROSE_PINE("rose_pine", "Rose Pine"),
+    MONOKAI("monokai", "Monokai Vivid"),
+    GITHUB_DARK("github_dark", "GitHub Dark"),
+    ROYAL_VIOLET("royal_violet", "Royal Violet"),
+    OCEAN_TEAL("ocean_teal", "Ocean Teal"),
+    SUNSET_AMBER("sunset_amber", "Sunset Amber"),
+    CRIMSON("crimson", "Crimson Carbon"),
+    SEPIA("sepia", "Coffee Sepia", isLightPalette = true),
+    AUTO("auto", "Auto (System)"),
 
     /** Material You: colors derived from the wallpaper on Android 12+, AUTO elsewhere. */
-    DYNAMIC("dynamic"),
+    DYNAMIC("dynamic", "Material You (Dynamic)"),
     ;
 
     companion object {
@@ -43,6 +65,7 @@ enum class AppTheme(val key: String) {
     }
 }
 
+@Suppress("CyclomaticComplexMethod")
 fun themeColorsFor(
     theme: AppTheme,
     systemDark: Boolean,
@@ -55,6 +78,24 @@ fun themeColorsFor(
         AppTheme.CLAUDE -> ClaudeTheme
         AppTheme.GHOSTTY -> GhosttyTheme
         AppTheme.AURUM -> AurumTheme
+        AppTheme.AMOLED -> AmoledTheme
+        AppTheme.CYBERPUNK -> CyberpunkTheme
+        AppTheme.MATRIX -> MatrixTheme
+        AppTheme.DRACULA -> DraculaTheme
+        AppTheme.NORD -> NordTheme
+        AppTheme.CATPPUCCIN_MOCHA -> CatppuccinMochaTheme
+        AppTheme.TOKYO_NIGHT -> TokyoNightTheme
+        AppTheme.GRUVBOX_DARK -> GruvboxDarkTheme
+        AppTheme.SOLARIZED_DARK -> SolarizedDarkTheme
+        AppTheme.SOLARIZED_LIGHT -> SolarizedLightTheme
+        AppTheme.ROSE_PINE -> RosePineTheme
+        AppTheme.MONOKAI -> MonokaiTheme
+        AppTheme.GITHUB_DARK -> GithubDarkTheme
+        AppTheme.ROYAL_VIOLET -> RoyalVioletTheme
+        AppTheme.OCEAN_TEAL -> OceanTealTheme
+        AppTheme.SUNSET_AMBER -> SunsetAmberTheme
+        AppTheme.CRIMSON -> CrimsonTheme
+        AppTheme.SEPIA -> SepiaTheme
         AppTheme.AUTO, AppTheme.DYNAMIC -> if (systemDark) DarkTheme else LightTheme
     }
 
@@ -207,7 +248,7 @@ fun AndCodeTheme(
 ) {
     val systemDark = isSystemInDarkTheme()
     val followsSystem = appTheme == AppTheme.AUTO || appTheme == AppTheme.DYNAMIC
-    val isDark = appTheme != AppTheme.LIGHT && (!followsSystem || systemDark)
+    val isDark = !appTheme.isLightPalette && (!followsSystem || systemDark)
     // Below Android 12 there is no wallpaper scheme, so DYNAMIC falls back to AUTO's palette.
     val dynamicScheme =
         if (appTheme == AppTheme.DYNAMIC && supportsDynamicColor()) {

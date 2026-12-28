@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
@@ -93,6 +96,7 @@ import com.yugahashimoto.andcode.ui.theme.AppShapes
 import com.yugahashimoto.andcode.ui.theme.AppTheme
 import com.yugahashimoto.andcode.ui.theme.Spacing
 import com.yugahashimoto.andcode.ui.theme.supportsDynamicColor
+import com.yugahashimoto.andcode.ui.theme.themeColorsFor
 import kotlin.math.roundToInt
 
 /** Compact settings landing screen backed only by real destinations and state. */
@@ -630,37 +634,42 @@ fun SettingsScreenV2(
     }
 
     if (showThemeDialog) {
-        // "dynamic" (Material You) is only offered where the system provides a wallpaper scheme.
-        val themes =
-            listOf("aurum", "dark", "light", "zinc", "midnight", "claude", "ghostty", "auto") +
-                if (supportsDynamicColor()) listOf(AppTheme.DYNAMIC.key) else emptyList()
+        val availableThemes =
+            AppTheme.entries.filter { it != AppTheme.DYNAMIC || supportsDynamicColor() }
         AlertDialog(
             onDismissRequest = { showThemeDialog = false },
             title = { Text(stringResource(R.string.theme_dialog_title)) },
             text = {
-                Column {
-                    themes.forEach { theme ->
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    availableThemes.forEach { appTheme ->
+                        val preview = themeColorsFor(appTheme, systemDark = true)
                         Row(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
                                     .clickable {
-                                        onThemeChange(theme)
+                                        onThemeChange(appTheme.key)
                                         showThemeDialog = false
                                     }
                                     .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(
-                                selected = currentTheme == theme,
+                                selected = currentTheme == appTheme.key,
                                 onClick = {
-                                    onThemeChange(theme)
+                                    onThemeChange(appTheme.key)
                                     showThemeDialog = false
                                 },
                             )
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(16.dp)
+                                        .background(preview.accent, CircleShape),
+                            )
                             Text(
-                                text = theme.replaceFirstChar { it.uppercase() },
-                                modifier = Modifier.padding(start = 8.dp),
+                                text = appTheme.displayName,
+                                modifier = Modifier.padding(start = 10.dp),
                             )
                         }
                     }

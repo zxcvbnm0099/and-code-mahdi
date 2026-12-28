@@ -48,6 +48,7 @@ import com.yugahashimoto.andcode.ui.theme.AndCodeTheme
 import com.yugahashimoto.andcode.ui.theme.AppShapes
 import com.yugahashimoto.andcode.ui.theme.Spacing
 
+@Suppress("LongParameterList", "LongMethod")
 @Composable
 fun ProviderSettingsScreen(
     state: SettingsUiState,
