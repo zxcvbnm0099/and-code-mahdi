@@ -113,51 +113,78 @@ fun FloatingTaskIndicator(
             label = "indicator_state",
         ) { finished ->
             if (finished) {
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = Color(0xFF059669),
-                    shadowElevation = 8.dp,
-                    modifier = Modifier.clickable(onClick = onClick),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            text = if (isArabic) "تم الانتهاء من المهمة" else "Task Completed",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                        )
-                    }
-                }
+                CompletedIndicatorPill(isArabic = isArabic, onClick = onClick)
             } else {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(size)
-                            .scale(pulseScale)
-                            .clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(colorA, colorB)))
-                            .clickable(onClick = onClick),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "M",
-                        fontSize = (size.value * 0.46f).sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
-                        modifier = Modifier.alpha(pulseAlpha),
-                    )
-                }
+                PulsingMonogramBubble(
+                    size = size,
+                    pulseAlpha = pulseAlpha,
+                    pulseScale = pulseScale,
+                    colorA = colorA,
+                    colorB = colorB,
+                    onClick = onClick,
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun CompletedIndicatorPill(
+    isArabic: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = Color(0xFF059669),
+        shadowElevation = 8.dp,
+        modifier = Modifier.clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = if (isArabic) "تم الانتهاء من المهمة" else "Task Completed",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PulsingMonogramBubble(
+    size: Dp,
+    pulseAlpha: Float,
+    pulseScale: Float,
+    colorA: Color,
+    colorB: Color,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier =
+            Modifier
+                .size(size)
+                .scale(pulseScale)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(listOf(colorA, colorB)))
+                .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "M",
+            fontSize = (size.value * 0.46f).sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White,
+            modifier = Modifier.alpha(pulseAlpha),
+        )
     }
 }

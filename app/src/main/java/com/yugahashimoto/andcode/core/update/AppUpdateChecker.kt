@@ -52,19 +52,15 @@ object AppUpdateChecker {
         val tagName = obj.optString("tag_name").orEmpty().trim()
         val version = extractVersion(title) ?: extractVersion(tagName) ?: return null
         val notes = obj.optString("body").orEmpty().trim()
-        var downloadUrl = PERMANENT_DOWNLOAD_URL
-        var sizeBytes = 0L
         val assets = obj.optJSONArray("assets")
-        if (assets != null) {
-            for (i in 0 until assets.length()) {
-                val asset = assets.optJSONObject(i) ?: continue
-                if (asset.optString("name") == "code-mahdi.apk") {
-                    downloadUrl = asset.optString("browser_download_url").ifBlank { PERMANENT_DOWNLOAD_URL }
-                    sizeBytes = asset.optLong("size", 0L)
-                    break
-                }
+        val apkAsset =
+            assets?.let { list ->
+                (0 until list.length())
+                    .mapNotNull { idx -> list.optJSONObject(idx) }
+                    .firstOrNull { it.optString("name") == "code-mahdi.apk" }
             }
-        }
+        val downloadUrl = apkAsset?.optString("browser_download_url")?.ifBlank { PERMANENT_DOWNLOAD_URL } ?: PERMANENT_DOWNLOAD_URL
+        val sizeBytes = apkAsset?.optLong("size", 0L) ?: 0L
         return AppReleaseInfo(
             versionName = version,
             title = title.ifBlank { "MAHDI CODE v$version" },
