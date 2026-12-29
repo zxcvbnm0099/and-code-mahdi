@@ -452,8 +452,8 @@
     <string name="speech_error_audio">オーディオエラー</string>
     <string name="speech_error_client">クライアントエラー</string>
     <string name="speech_error_permissions">マイクの権限（RECORD_AUDIO）が不足しています</string>
-    <string name="speech_error_permissions_recognizer_rejected">AndCodeのマイク権限は許可されていますが、音声認識サービス（%1$s）が音声入力を拒否しました。そのサービスのマイクを許可するか、Android設定で別の音声入力サービスを選んでください。</string>
-    <string name="speech_error_permissions_self_recognizer">AndCodeがAndroidの既定の音声入力サービスになっているため、音声入力をAndCode自身が引き受けてしまい認識できません。Android設定で別の音声入力サービスを選んでください。</string>
+    <string name="speech_error_permissions_recognizer_rejected">MAHDI CODEのマイク権限は許可されていますが、音声認識サービス（%1$s）が音声入力を拒否しました。そのサービスのマイクを許可するか、Android設定で別の音声入力サービスを選んでください。</string>
+    <string name="speech_error_permissions_self_recognizer">MAHDI CODEがAndroidの既定の音声入力サービスになっているため、音声入力をMAHDI CODE自身が引き受けてしまい認識できません。Android設定で別の音声入力サービスを選んでください。</string>
     <string name="speech_error_permission_permanently_denied">マイクの権限（RECORD_AUDIO）が恒久的に拒否されています。音声入力を使うにはAndroid設定で許可してください。</string>
     <string name="speech_error_open_recognizer_settings">マイク設定を開く</string>
     <string name="speech_error_network">ネットワークエラー</string>
@@ -819,10 +819,10 @@
     <string name="server_info_import_review">確認</string>
     <string name="server_info_import_confirm_title">この設定をインポートしますか？</string>
     <string name="server_info_import_apply">インポート</string>
-    <string name="server_info_import_nothing">この設定にはインポートできる項目がありません。プロバイダーとモデルの設定、AndCode組み込みのMCPサーバーはそのまま残ります。</string>
+    <string name="server_info_import_nothing">この設定にはインポートできる項目がありません。プロバイダーとモデルの設定、MAHDI CODE組み込みのMCPサーバーはそのまま残ります。</string>
     <string name="server_info_import_adds">統合する項目: %1$s</string>
     <string name="server_info_import_replaced">すでに設定があり置き換わる項目: %1$s</string>
-    <string name="server_info_import_skipped">AndCodeの設定のまま残る項目: %1$s</string>
+    <string name="server_info_import_skipped">MAHDI CODEの設定のまま残る項目: %1$s</string>
     <string name="server_info_import_invalid">有効な設定ではありません: %1$s</string>
     <string name="server_info_no_providers">設定済みプロバイダがありません</string>
     <string name="server_info_no_commands">カスタムコマンドがありません</string>
@@ -1292,16 +1292,16 @@
 
     <!-- ログイン前の説明ダイアログ（各公式CLI自身のサインインフローの前に一度表示） -->
     <string name="claude_pre_auth_dialog_title">公式Claude Code CLIのログインを開始</string>
-    <string name="claude_pre_auth_dialog_body">AndCodeは、この端末内のLinux環境で公式Claude Code CLIを起動します。\n\n認証およびAnthropicまたは設定されたクラウドプロバイダーとの通信は、公式Claude Code CLIが処理します。\n\nAndCodeは、ログイン用URLや入力された認証コードをローカルCLIプロセスへ受け渡しますが、ログイン後のOAuthトークンをAndroid設定へコピーしたり、AndCodeのサーバーへ送信したり、他のツールへ転用したりしません。\n\n利用には、ご自身が利用可能なアカウントまたはプロバイダー設定が必要です。Anthropicの最新の利用規約とプラン条件が適用されます。</string>
+    <string name="claude_pre_auth_dialog_body">MAHDI CODEは、この端末内のLinux環境で公式Claude Code CLIを起動します。\n\n認証およびAnthropicまたは設定されたクラウドプロバイダーとの通信は、公式Claude Code CLIが処理します。\n\nMAHDI CODEは、ログイン用URLや入力された認証コードをローカルCLIプロセスへ受け渡しますが、ログイン後のOAuthトークンをAndroid設定へコピーしたり、MAHDI CODEのサーバーへ送信したり、他のツールへ転用したりしません。\n\n利用には、ご自身が利用可能なアカウントまたはプロバイダー設定が必要です。Anthropicの最新の利用規約とプラン条件が適用されます。</string>
     <string name="antigravity_pre_auth_dialog_title">公式Antigravity CLIのログインを開始</string>
-    <string name="antigravity_pre_auth_dialog_body">AndCodeは、この端末内のLinux環境で公式かつ無改変のGoogle Antigravity CLIを起動します。\n\n認証、モデルアクセス、Googleとの通信は、公式Antigravity CLIが処理します。\n\nAndCodeはGoogleのOAuthトークンを抽出、保存、外部送信したり、OpenCodeやClaude Codeなど別のエージェントへ転用したりしません。\n\n利用には、ご自身が利用可能なGoogleアカウントが必要です。Google Antigravityの最新の利用規約、提供条件、利用制限が適用されます。</string>
+    <string name="antigravity_pre_auth_dialog_body">MAHDI CODEは、この端末内のLinux環境で公式かつ無改変のGoogle Antigravity CLIを起動します。\n\n認証、モデルアクセス、Googleとの通信は、公式Antigravity CLIが処理します。\n\nMAHDI CODEはGoogleのOAuthトークンを抽出、保存、外部送信したり、OpenCodeやClaude Codeなど別のエージェントへ転用したりしません。\n\n利用には、ご自身が利用可能なGoogleアカウントが必要です。Google Antigravityの最新の利用規約、提供条件、利用制限が適用されます。</string>
     <string name="pre_auth_dialog_continue">理解して続行</string>
 
     <!-- 危険な権限に関する警告（セクション2.9） -->
     <string name="risk_warning_title">CLIの動作範囲が変わります</string>
     <string name="risk_warning_full_access_body">この設定を有効にすると、公式CLIが個別確認なしでファイルを変更したり、コマンドを実行したりする可能性があります。\n\nPRootは互換実行環境であり、完全なセキュリティサンドボックスではありません。重要なファイルをバックアップし、信頼できるリポジトリ、プロンプト、MCPサーバーだけを使用してください。</string>
     <string name="risk_warning_all_files_title">すべての端末ファイルへのアクセスを許可しますか？</string>
-    <string name="risk_warning_all_files_body">許可すると、実行中のエージェントがAndCode自身の保存領域だけでなく、フォルダ選択画面から到達できるこの端末上のあらゆるファイルを読み書きできるようになります。\n\n信頼できるエージェント、プロンプト、MCPサーバーとの組み合わせでのみ許可してください。</string>
+    <string name="risk_warning_all_files_body">許可すると、実行中のエージェントがMAHDI CODE自身の保存領域だけでなく、フォルダ選択画面から到達できるこの端末上のあらゆるファイルを読み書きできるようになります。\n\n信頼できるエージェント、プロンプト、MCPサーバーとの組み合わせでのみ許可してください。</string>
     <string name="risk_warning_mcp_server_title">第三者のMCPサーバーを追加します</string>
     <string name="risk_warning_mcp_server_body">MCPサーバーはプロンプトやファイル、ツールの出力を読み取ることができ、代理で操作を実行できるものもあります。信頼できるサーバーのみを追加してください。</string>
     <string name="risk_warning_schedule_title">スケジュール実行・バックグラウンド実行について</string>

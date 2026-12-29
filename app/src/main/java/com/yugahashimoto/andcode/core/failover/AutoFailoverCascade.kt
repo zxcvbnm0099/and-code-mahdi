@@ -111,12 +111,19 @@ class AutoFailoverCascade(
         markCurrentExhausted(request.currentProviderId, request.currentModelId, providerWide, now)
 
         val nextModel = pickNextModel(request, preferOtherProvider = true)
-        if (nextModel != null) {
+        return if (nextModel != null) {
             hopCount++
             val reason = if (providerWide) "provider-quota" else "model-limit"
-            return FailoverAction.SwitchModel(nextModel.providerId, nextModel.modelId, nextModel.score, hopCount, reason)
+            FailoverAction.SwitchModel(nextModel.providerId, nextModel.modelId, nextModel.score, hopCount, reason)
+        } else {
+            switchToNextAgent(request, now)
         }
+    }
 
+    private fun switchToNextAgent(
+        request: FailoverRequest,
+        now: Long,
+    ): FailoverAction {
         if (!request.allowAgentSwitch) return FailoverAction.Exhausted
         request.currentRuntimeId?.let { exhaustedRuntimes[it] = now + cooldownMs }
         val nextRuntime =

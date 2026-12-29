@@ -33,7 +33,7 @@ object ConversationReportExporter {
     ): String {
         val dateText = formatTimestamp(generatedAtMillis)
         return buildString {
-            appendLine("# ${title.ifBlank { "CODE MAHDI Report" }}")
+            appendLine("# ${title.ifBlank { "MAHDI CODE Report" }}")
             appendLine()
             appendLine("> Generated: $dateText · Messages: ${entries.size}")
             appendLine()
@@ -70,7 +70,7 @@ object ConversationReportExporter {
         var pageNumber = 1
         var page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create())
         var y = MARGIN + 22f
-        page.canvas.drawText(title.ifBlank { "CODE MAHDI" }, MARGIN, y, titlePaint)
+        page.canvas.drawText(title.ifBlank { "MAHDI CODE" }, MARGIN, y, titlePaint)
         y += 26f
         wrappedLines.forEach { line ->
             if (y > PAGE_HEIGHT - MARGIN) {

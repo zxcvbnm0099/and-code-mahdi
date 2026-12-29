@@ -11,7 +11,7 @@ import java.net.Socket
 
 /**
  * Live DNS + TCP/TLS reachability probe for every package mirror and AI agent backend used by
- * CODE MAHDI. Runs locally in parallel with bounded timeouts so users can spot blocked carriers,
+ * MAHDI CODE. Runs locally in parallel with bounded timeouts so users can spot blocked carriers,
  * Private DNS issues, or slow mirrors instantly.
  */
 object NetworkHealthProbe {

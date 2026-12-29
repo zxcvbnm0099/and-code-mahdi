@@ -28,24 +28,32 @@ class OpenCodeEventParser(
         val properties = root["properties"] as? JsonObject ?: JsonObject(emptyMap())
 
         return runCatching {
-            when (type) {
-                "server.connected" -> OpenCodeEvent.ServerConnected
-                "message.updated" -> parseMessageUpdated(properties)
-                "message.part.updated" -> parseMessagePartUpdated(properties)
-                "message.part.delta" -> parseMessagePartDelta(properties)
-                "permission.asked" -> parsePermissionAsked(properties)
-                "question.asked" -> parseQuestionAsked(envelope, properties)
-                "permission.replied" -> parsePermissionReplied(properties)
-                "question.replied", "question.rejected" -> parseQuestionReplied(properties)
-                "session.idle" -> properties.requiredString("sessionID")?.let(OpenCodeEvent::SessionIdle)
-                "session.created" -> parseSessionEvent(properties, OpenCodeEvent::SessionCreated)
-                "session.updated" -> parseSessionEvent(properties, OpenCodeEvent::SessionUpdated)
-                "session.status" -> parseSessionStatus(properties)
-                "session.error" -> parseSessionError(properties)
-                else -> OpenCodeEvent.Unknown(type, raw)
-            } ?: OpenCodeEvent.Unknown(type, raw)
+            dispatchEvent(type, envelope, properties, raw) ?: OpenCodeEvent.Unknown(type, raw)
         }.getOrElse { OpenCodeEvent.Unknown(type, raw) }
     }
+
+    private fun dispatchEvent(
+        type: String,
+        envelope: JsonObject,
+        properties: JsonObject,
+        raw: String,
+    ): OpenCodeEvent? =
+        when (type) {
+            "server.connected" -> OpenCodeEvent.ServerConnected
+            "message.updated" -> parseMessageUpdated(properties)
+            "message.part.updated" -> parseMessagePartUpdated(properties)
+            "message.part.delta" -> parseMessagePartDelta(properties)
+            "permission.asked" -> parsePermissionAsked(properties)
+            "question.asked" -> parseQuestionAsked(envelope, properties)
+            "permission.replied" -> parsePermissionReplied(properties)
+            "question.replied", "question.rejected" -> parseQuestionReplied(properties)
+            "session.idle" -> properties.requiredString("sessionID")?.let(OpenCodeEvent::SessionIdle)
+            "session.created" -> parseSessionEvent(properties, OpenCodeEvent::SessionCreated)
+            "session.updated" -> parseSessionEvent(properties, OpenCodeEvent::SessionUpdated)
+            "session.status" -> parseSessionStatus(properties)
+            "session.error" -> parseSessionError(properties)
+            else -> OpenCodeEvent.Unknown(type, raw)
+        }
 
     private fun parseMessageUpdated(properties: JsonObject): OpenCodeEvent.MessageUpdated? {
         val infoObject = properties.requiredObject("info") ?: return null
@@ -60,12 +68,16 @@ class OpenCodeEventParser(
     }
 
     private fun parseMessagePartDelta(properties: JsonObject): OpenCodeEvent.MessagePartDelta? {
-        val sessionId = properties.requiredString("sessionID") ?: return null
-        val messageId = properties.requiredString("messageID") ?: return null
-        val partId = properties.requiredString("partID") ?: return null
-        val field = properties.requiredString("field") ?: return null
-        val delta = properties.requiredString("delta") ?: return null
-        return OpenCodeEvent.MessagePartDelta(sessionId, messageId, partId, field, delta)
+        val sessionId = properties.requiredString("sessionID")
+        val messageId = properties.requiredString("messageID")
+        val partId = properties.requiredString("partID")
+        val field = properties.requiredString("field")
+        val delta = properties.requiredString("delta")
+        return if (sessionId != null && messageId != null && partId != null && field != null && delta != null) {
+            OpenCodeEvent.MessagePartDelta(sessionId, messageId, partId, field, delta)
+        } else {
+            null
+        }
     }
 
     private fun parsePermissionReplied(properties: JsonObject): OpenCodeEvent.PermissionReplied? {

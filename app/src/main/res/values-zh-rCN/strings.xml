@@ -1240,9 +1240,9 @@
     <string name="antigravity_auth_verifying">正在验证…</string>
     <string name="antigravity_signed_in">已登录 Antigravity</string>
     <string name="claude_pre_auth_dialog_title">开始官方 Claude Code CLI 登录</string>
-    <string name="claude_pre_auth_dialog_body">MAHDI CODE 会在本设备的 Linux 环境中启动官方 Claude Code CLI。\n\n身份验证以及与 Anthropic(或您配置的提供方)的通信完全由官方 Claude Code CLI 处理。\n\nAndCode 只会把登录网址和您输入的验证码转交给本地 CLI 进程,不会将生成的 OAuth 令牌复制到 Android 设置中,不会发送到 MAHDI CODE 的服务器,也不会将其挪作他用。\n\n您需要拥有自己可用的账号或提供方配置。适用 Anthropic 当前的服务条款及套餐条件。</string>
+    <string name="claude_pre_auth_dialog_body">MAHDI CODE 会在本设备的 Linux 环境中启动官方 Claude Code CLI。\n\n身份验证以及与 Anthropic(或您配置的提供方)的通信完全由官方 Claude Code CLI 处理。\n\nMAHDI CODE 只会把登录网址和您输入的验证码转交给本地 CLI 进程,不会将生成的 OAuth 令牌复制到 Android 设置中,不会发送到 MAHDI CODE 的服务器,也不会将其挪作他用。\n\n您需要拥有自己可用的账号或提供方配置。适用 Anthropic 当前的服务条款及套餐条件。</string>
     <string name="antigravity_pre_auth_dialog_title">开始官方 Antigravity CLI 登录</string>
-    <string name="antigravity_pre_auth_dialog_body">MAHDI CODE 会在本设备的 Linux 环境中启动官方且未经修改的 Google Antigravity CLI。\n\n身份验证、模型访问以及与 Google 的通信完全由官方 Antigravity CLI 处理。\n\nAndCode 不会提取、存储或传输 Google 的 OAuth 令牌,也不会将其挪用给 OpenCode、Claude Code 等其他工具。\n\n您需要拥有自己可用的 Google 账号。适用 Google Antigravity 当前的服务条款、提供条件及使用限制。</string>
+    <string name="antigravity_pre_auth_dialog_body">MAHDI CODE 会在本设备的 Linux 环境中启动官方且未经修改的 Google Antigravity CLI。\n\n身份验证、模型访问以及与 Google 的通信完全由官方 Antigravity CLI 处理。\n\nMAHDI CODE 不会提取、存储或传输 Google 的 OAuth 令牌,也不会将其挪用给 OpenCode、Claude Code 等其他工具。\n\n您需要拥有自己可用的 Google 账号。适用 Google Antigravity 当前的服务条款、提供条件及使用限制。</string>
     <string name="pre_auth_dialog_continue">了解,继续</string>
     <string name="risk_warning_title">此设置会改变 CLI 能做的事</string>
     <string name="risk_warning_full_access_body">启用此设置后,官方 CLI 可以在未经确认的情况下更改文件或执行命令。\n\nPRoot 是兼容运行环境,并非完整的安全沙箱。请备份重要文件,并仅使用可信的仓库、提示词和 MCP 服务器。</string>

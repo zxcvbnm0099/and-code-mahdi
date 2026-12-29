@@ -28,98 +28,102 @@ internal fun classifyChatError(throwable: Throwable?): ChatErrorKind? {
 
 internal fun classifyChatError(message: String?): ChatErrorKind? {
     val normalized = message?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return null
-
-    val runtimeNotReadySignals =
-        listOf(
-            "runtime is not installed",
-            "connection is not configured",
-            "runtime is not configured",
-            "no runtime configured",
-        )
-    val zenFreeTierSignals =
-        listOf(
-            "free tier can only be used from within opencode",
-            "free tier can only be used in opencode",
-        )
-    val usageLimitSignals =
-        listOf(
-            "free usage limit",
-            "usage limit reached",
-            "subscribe to opencode go",
-            "quota exceeded",
-            "exceeded your current quota",
-            "insufficient_quota",
-            "resource_exhausted",
-            "credit balance",
-            "out of credits",
-            "credits exhausted",
-            "billing limit",
-            "spending limit",
-            "hard limit",
-            "monthly limit",
-            "daily limit",
-            "daily quota",
-            "weekly limit",
-            "five-hour limit",
-            "token limit exceeded",
-            "account limit",
-            "reached your usage limit",
-            "hit your usage limit",
-            "rate_limit_exceeded",
-            "rate limit reached",
-            "too many requests",
-            "payment required",
-            "limit reached",
-        )
-    // OpenCode's free default model answers a restricted region with a 403 RegionError (#521).
-    // Matched before the HTTP code, which alone would read as a plain auth failure.
-    val regionLockedSignals =
-        listOf(
-            "regionerror",
-            "not available in your country",
-            "not available in your region",
-            "unsupported_country_region_territory",
-            "unsupported country",
-        )
-    val transientSignals =
-        listOf(
-            "unexpected end of stream",
-            "stream was reset",
-            "connection reset",
-            // Bun reports a dropped provider stream as `ECONNRESET: The socket connection was
-            // closed unexpectedly`, which matches none of the older phrasings on its own.
-            "econnreset",
-            "connection lost",
-            "connection was closed",
-            "connection refused",
-            "connection closed",
-            "connection aborted",
-            "failed to connect",
-            "connect failed",
-            "connect timed out",
-            "could not connect",
-            "cannot connect",
-            "unable to connect",
-            "can't connect",
-            "cant connect",
-            "socket closed",
-            "socket is closed",
-            "closed by peer",
-            "timeout",
-            "timed out",
-            "event stream closed",
-        )
     val httpCode = HTTP_CODE_REGEX.find(normalized)?.groupValues?.get(1)?.toIntOrNull()
     return when {
-        runtimeNotReadySignals.any(normalized::contains) -> ChatErrorKind.RUNTIME_NOT_READY
-        zenFreeTierSignals.any(normalized::contains) -> ChatErrorKind.ZEN_FREE_TIER
-        usageLimitSignals.any(normalized::contains) -> ChatErrorKind.USAGE_LIMIT_REACHED
-        regionLockedSignals.any(normalized::contains) -> ChatErrorKind.MODEL_REGION_LOCKED
+        RUNTIME_NOT_READY_SIGNALS.any(normalized::contains) -> ChatErrorKind.RUNTIME_NOT_READY
+        ZEN_FREE_TIER_SIGNALS.any(normalized::contains) -> ChatErrorKind.ZEN_FREE_TIER
+        USAGE_LIMIT_SIGNALS.any(normalized::contains) -> ChatErrorKind.USAGE_LIMIT_REACHED
+        REGION_LOCKED_SIGNALS.any(normalized::contains) -> ChatErrorKind.MODEL_REGION_LOCKED
         httpCode != null -> classifyByStatusCode(httpCode)
-        transientSignals.any(normalized::contains) -> ChatErrorKind.TRANSIENT_CONNECTION
+        TRANSIENT_SIGNALS.any(normalized::contains) -> ChatErrorKind.TRANSIENT_CONNECTION
         else -> ChatErrorKind.GENERIC
     }
 }
+
+private val RUNTIME_NOT_READY_SIGNALS =
+    listOf(
+        "runtime is not installed",
+        "connection is not configured",
+        "runtime is not configured",
+        "no runtime configured",
+    )
+
+private val ZEN_FREE_TIER_SIGNALS =
+    listOf(
+        "free tier can only be used from within opencode",
+        "free tier can only be used in opencode",
+    )
+
+private val USAGE_LIMIT_SIGNALS =
+    listOf(
+        "free usage limit",
+        "usage limit reached",
+        "subscribe to opencode go",
+        "quota exceeded",
+        "exceeded your current quota",
+        "insufficient_quota",
+        "resource_exhausted",
+        "credit balance",
+        "out of credits",
+        "credits exhausted",
+        "billing limit",
+        "spending limit",
+        "hard limit",
+        "monthly limit",
+        "daily limit",
+        "daily quota",
+        "weekly limit",
+        "five-hour limit",
+        "token limit exceeded",
+        "account limit",
+        "reached your usage limit",
+        "hit your usage limit",
+        "rate_limit_exceeded",
+        "rate limit reached",
+        "too many requests",
+        "payment required",
+        "limit reached",
+    )
+
+// OpenCode's free default model answers a restricted region with a 403 RegionError (#521).
+// Matched before the HTTP code, which alone would read as a plain auth failure.
+private val REGION_LOCKED_SIGNALS =
+    listOf(
+        "regionerror",
+        "not available in your country",
+        "not available in your region",
+        "unsupported_country_region_territory",
+        "unsupported country",
+    )
+
+private val TRANSIENT_SIGNALS =
+    listOf(
+        "unexpected end of stream",
+        "stream was reset",
+        "connection reset",
+        // Bun reports a dropped provider stream as `ECONNRESET: The socket connection was
+        // closed unexpectedly`, which matches none of the older phrasings on its own.
+        "econnreset",
+        "connection lost",
+        "connection was closed",
+        "connection refused",
+        "connection closed",
+        "connection aborted",
+        "failed to connect",
+        "connect failed",
+        "connect timed out",
+        "could not connect",
+        "cannot connect",
+        "unable to connect",
+        "can't connect",
+        "cant connect",
+        "socket closed",
+        "socket is closed",
+        "closed by peer",
+        "timeout",
+        "timed out",
+        "event stream closed",
+    )
 
 private fun classifyByStatusCode(code: Int): ChatErrorKind =
     when {

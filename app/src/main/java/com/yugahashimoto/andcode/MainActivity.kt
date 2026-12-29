@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         handleDeepLink(intent)
         assistantActive = AssistantStatus.isActive(this)
-        // Startup GitHub Star popup intentionally disabled in CODE MAHDI for a clean launch.
+        // Startup GitHub Star popup intentionally disabled in MAHDI CODE for a clean launch.
 
         setContent {
             val thankYouRequested by app.githubStarCoordinator.thankYouRequested.collectAsState()
