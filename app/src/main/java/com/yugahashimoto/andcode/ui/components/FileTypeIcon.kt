@@ -1,6 +1,7 @@
 package com.yugahashimoto.andcode.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DataObject
@@ -81,7 +82,7 @@ fun FileTypeIcon(
             if (isOpen) Icons.Default.FolderOpen else Icons.Default.Folder
         } else {
             val ext = fileName.substringAfterLast('.', "").lowercase()
-            extensionIconMap[ext] ?: Icons.Default.InsertDriveFile
+            extensionIconMap[ext] ?: Icons.AutoMirrored.Filled.InsertDriveFile
         }
     Icon(
         imageVector = icon,

@@ -1,5 +1,6 @@
 package com.yugahashimoto.andcode.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,12 +47,12 @@ fun OpenCodeBrand(modifier: Modifier = Modifier) {
         }
         Column {
             Text(
-                text = "AndCode",
+                text = "MAHDI CODE",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "OpenCode, anywhere.",
+                text = "AI Coding Studio, anywhere.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -67,6 +68,7 @@ fun SectionCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = AppShapes.xl,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.32f)),
         colors =
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface,
