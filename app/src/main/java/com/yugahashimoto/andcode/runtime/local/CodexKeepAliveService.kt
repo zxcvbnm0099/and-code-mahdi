@@ -45,7 +45,7 @@ class CodexKeepAliveService : Service() {
         // that created the service, so a start that reaches an instance already running is answered
         // here too. Repeating the call only refreshes the same notification.
         if (!enterForeground()) stopSelf()
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     private fun enterForeground(): Boolean =
@@ -74,6 +74,8 @@ class CodexKeepAliveService : Service() {
             .setContentText(getString(R.string.codex_keepalive_notification_text))
             .setContentIntent(openIntent)
             .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }
 

@@ -192,7 +192,7 @@ class LocalRuntimeService : Service() {
                 stopIfIdle()
             }
         }
-        return START_NOT_STICKY
+        return if (keepAliveActive) START_STICKY else START_NOT_STICKY
     }
 
     private fun launchOperation(block: suspend () -> Unit) {
@@ -329,6 +329,8 @@ class LocalRuntimeService : Service() {
             .setContentIntent(openIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setProgress(
                 if (state.indeterminate || state.progress > 0) 100 else 0,
                 state.progress,
