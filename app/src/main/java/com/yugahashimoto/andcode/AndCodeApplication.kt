@@ -12,6 +12,7 @@ import com.yugahashimoto.andcode.core.diagnostics.AnalyticsReporter
 import com.yugahashimoto.andcode.core.diagnostics.AppErrorLog
 import com.yugahashimoto.andcode.core.diagnostics.CrashLog
 import com.yugahashimoto.andcode.core.diagnostics.CrashReporter
+import com.yugahashimoto.andcode.core.failover.AutoFailoverCascade
 import com.yugahashimoto.andcode.core.lifecycle.AppForeground
 import com.yugahashimoto.andcode.core.lifecycle.ProcessLifecycleAppForeground
 import com.yugahashimoto.andcode.core.locale.AppLanguage
@@ -47,7 +48,6 @@ import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.AgentDispla
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.agentDisplayStatusProvider
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.createAgentDisplaySession
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.withAgentDisplay
-import com.yugahashimoto.andcode.core.failover.AutoFailoverCascade
 import com.yugahashimoto.andcode.feature.androidcontrol.apkArchivePackageName
 import com.yugahashimoto.andcode.feature.assistant.AnswerReader
 import com.yugahashimoto.andcode.feature.assistant.ttsSettings

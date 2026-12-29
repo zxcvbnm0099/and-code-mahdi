@@ -84,6 +84,9 @@ import com.yugahashimoto.andcode.R
 import com.yugahashimoto.andcode.core.UrlLauncher
 import com.yugahashimoto.andcode.core.api.PromptAttachment
 import com.yugahashimoto.andcode.core.diagnostics.CrashLog
+import com.yugahashimoto.andcode.core.failover.FailoverAction
+import com.yugahashimoto.andcode.core.failover.FailoverRequest
+import com.yugahashimoto.andcode.core.failover.RuntimeCandidate
 import com.yugahashimoto.andcode.core.storage.DeviceStorage
 import com.yugahashimoto.andcode.data.browser.GuestBrowserLastUrl
 import com.yugahashimoto.andcode.data.repository.RuntimeSessionRef
@@ -112,9 +115,6 @@ import com.yugahashimoto.andcode.feature.browser.PreviewTarget
 import com.yugahashimoto.andcode.feature.browser.PreviewUiState
 import com.yugahashimoto.andcode.feature.browser.activeWorkspaceHostDirectory
 import com.yugahashimoto.andcode.feature.browser.browserStatusFile
-import com.yugahashimoto.andcode.core.failover.FailoverAction
-import com.yugahashimoto.andcode.core.failover.FailoverRequest
-import com.yugahashimoto.andcode.core.failover.RuntimeCandidate
 import com.yugahashimoto.andcode.feature.chat.AutoFailoverDelegate
 import com.yugahashimoto.andcode.feature.chat.AutoFailoverOutcome
 import com.yugahashimoto.andcode.feature.chat.ChatContinuation
