@@ -35,6 +35,7 @@ internal fun classifyChatError(message: String?): ChatErrorKind? {
         USAGE_LIMIT_SIGNALS.any(normalized::contains) -> ChatErrorKind.USAGE_LIMIT_REACHED
         REGION_LOCKED_SIGNALS.any(normalized::contains) -> ChatErrorKind.MODEL_REGION_LOCKED
         httpCode != null -> classifyByStatusCode(httpCode)
+        RATE_LIMIT_SIGNALS.any(normalized::contains) -> ChatErrorKind.RATE_LIMITED
         TRANSIENT_SIGNALS.any(normalized::contains) -> ChatErrorKind.TRANSIENT_CONNECTION
         else -> ChatErrorKind.GENERIC
     }
@@ -78,11 +79,15 @@ private val USAGE_LIMIT_SIGNALS =
         "account limit",
         "reached your usage limit",
         "hit your usage limit",
+        "payment required",
+        "limit reached",
+    )
+
+private val RATE_LIMIT_SIGNALS =
+    listOf(
         "rate_limit_exceeded",
         "rate limit reached",
         "too many requests",
-        "payment required",
-        "limit reached",
     )
 
 // OpenCode's free default model answers a restricted region with a 403 RegionError (#521).

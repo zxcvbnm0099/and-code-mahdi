@@ -68,16 +68,14 @@ class OpenCodeEventParser(
     }
 
     private fun parseMessagePartDelta(properties: JsonObject): OpenCodeEvent.MessagePartDelta? {
-        val sessionId = properties.requiredString("sessionID")
-        val messageId = properties.requiredString("messageID")
-        val partId = properties.requiredString("partID")
-        val field = properties.requiredString("field")
-        val delta = properties.requiredString("delta")
-        return if (sessionId != null && messageId != null && partId != null && field != null && delta != null) {
-            OpenCodeEvent.MessagePartDelta(sessionId, messageId, partId, field, delta)
-        } else {
-            null
-        }
+        val values =
+            listOf("sessionID", "messageID", "partID", "field", "delta")
+                .mapNotNull(properties::requiredString)
+        return values
+            .takeIf { it.size == 5 }
+            ?.let { (sessionId, messageId, partId, field, delta) ->
+                OpenCodeEvent.MessagePartDelta(sessionId, messageId, partId, field, delta)
+            }
     }
 
     private fun parsePermissionReplied(properties: JsonObject): OpenCodeEvent.PermissionReplied? {
