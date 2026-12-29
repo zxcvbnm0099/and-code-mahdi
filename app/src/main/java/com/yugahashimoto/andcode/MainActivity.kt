@@ -2,6 +2,7 @@ package com.yugahashimoto.andcode
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -30,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.yugahashimoto.andcode.core.locale.AppLanguage
 import com.yugahashimoto.andcode.core.notification.RuntimeNotificationHelper
+import com.yugahashimoto.andcode.core.update.AppReleaseInfo
+import com.yugahashimoto.andcode.core.update.AppUpdateChecker
+import com.yugahashimoto.andcode.feature.update.AppUpdateDialog
 import com.yugahashimoto.andcode.feature.assistant.AndCodeVoiceInteractionService
 import com.yugahashimoto.andcode.feature.assistant.AssistantStatus
 import com.yugahashimoto.andcode.feature.chat.InterruptedRunDialog
@@ -75,6 +79,27 @@ class MainActivity : ComponentActivity() {
             }
 
             val preferences by app.preferences.state.collectAsState()
+            var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
+            val isArabic = resources.configuration.locales.get(0)?.language == "ar"
+
+            LaunchedEffect(Unit) {
+                availableUpdate = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
+            }
+
+            availableUpdate?.let { release ->
+                AppUpdateDialog(
+                    release = release,
+                    currentVersion = BuildConfig.VERSION_NAME,
+                    isArabic = isArabic,
+                    onDownload = { url ->
+                        runCatching {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                        }
+                        availableUpdate = null
+                    },
+                    onDismiss = { availableUpdate = null },
+                )
+            }
 
             Box {
                 // The Settings switch for haptics reaches every screen through this local.
