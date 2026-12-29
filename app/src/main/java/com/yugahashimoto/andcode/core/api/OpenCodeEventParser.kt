@@ -70,11 +70,17 @@ class OpenCodeEventParser(
     private fun parseMessagePartDelta(properties: JsonObject): OpenCodeEvent.MessagePartDelta? {
         val values =
             listOf("sessionID", "messageID", "partID", "field", "delta")
-                .mapNotNull(properties::requiredString)
+                .mapNotNull { key -> properties.requiredString(key) }
         return values
             .takeIf { it.size == 5 }
-            ?.let { (sessionId, messageId, partId, field, delta) ->
-                OpenCodeEvent.MessagePartDelta(sessionId, messageId, partId, field, delta)
+            ?.let { fields ->
+                OpenCodeEvent.MessagePartDelta(
+                    sessionId = fields[0],
+                    messageId = fields[1],
+                    partId = fields[2],
+                    field = fields[3],
+                    delta = fields[4],
+                )
             }
     }
 
