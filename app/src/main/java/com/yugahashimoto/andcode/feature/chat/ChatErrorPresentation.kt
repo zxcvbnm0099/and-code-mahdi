@@ -47,12 +47,28 @@ internal fun classifyChatError(message: String?): ChatErrorKind? {
             "usage limit reached",
             "subscribe to opencode go",
             "quota exceeded",
+            "exceeded your current quota",
             "insufficient_quota",
+            "resource_exhausted",
             "credit balance",
+            "out of credits",
+            "credits exhausted",
             "billing limit",
+            "spending limit",
+            "hard limit",
             "monthly limit",
             "daily limit",
+            "daily quota",
+            "weekly limit",
+            "five-hour limit",
+            "token limit exceeded",
+            "account limit",
             "reached your usage limit",
+            "hit your usage limit",
+            "rate_limit_exceeded",
+            "rate limit reached",
+            "too many requests",
+            "payment required",
             "limit reached",
         )
     // OpenCode's free default model answers a restricted region with a 403 RegionError (#521).
@@ -108,6 +124,7 @@ internal fun classifyChatError(message: String?): ChatErrorKind? {
 private fun classifyByStatusCode(code: Int): ChatErrorKind =
     when {
         code == 401 || code == 403 -> ChatErrorKind.AUTH_ERROR
+        code == 402 -> ChatErrorKind.USAGE_LIMIT_REACHED
         code == 404 -> ChatErrorKind.NOT_FOUND
         code == 429 -> ChatErrorKind.RATE_LIMITED
         code in 500..599 -> ChatErrorKind.SERVER_ERROR
@@ -144,7 +161,8 @@ internal fun isSafeToAutoResume(message: String?): Boolean {
     val screeningUnavailable = CONTENT_SAFETY_UNAVAILABLE_SIGNALS.any(normalized::contains)
     if (normalized.contains(CONTENT_SAFETY_SIGNAL) && !screeningUnavailable) return false
     val httpCode = autoResumeHttpCode(normalized)
-    if (httpCode == RATE_LIMIT_STATUS_CODE || classifyChatError(normalized) == ChatErrorKind.USAGE_LIMIT_REACHED) {
+    val kind = classifyChatError(normalized)
+    if (httpCode == RATE_LIMIT_STATUS_CODE || kind == ChatErrorKind.USAGE_LIMIT_REACHED || kind == ChatErrorKind.MODEL_REGION_LOCKED) {
         return false
     }
     return screeningUnavailable ||
@@ -181,7 +199,9 @@ private fun autoResumeHttpCode(normalized: String): Int? = HTTP_CODE_REGEX.find(
  * of the runtime's raw message, or null when the raw message is shown as it is.
  */
 internal fun isLimitOrQuotaError(kind: ChatErrorKind?): Boolean =
-    kind == ChatErrorKind.USAGE_LIMIT_REACHED || kind == ChatErrorKind.RATE_LIMITED
+    kind == ChatErrorKind.USAGE_LIMIT_REACHED ||
+        kind == ChatErrorKind.RATE_LIMITED ||
+        kind == ChatErrorKind.MODEL_REGION_LOCKED
 
 internal fun guidedErrorText(kind: ChatErrorKind?): Pair<Int, Int>? =
     when (kind) {

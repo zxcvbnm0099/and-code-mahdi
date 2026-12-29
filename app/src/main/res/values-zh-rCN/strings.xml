@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CODE MAHDI</string>
+    <string name="app_name">MAHDI CODE</string>
     <string name="unofficial_client">非官方开源客户端</string>
 
     <string name="nav_home">首页</string>
@@ -116,7 +116,7 @@
     <string name="workspace_folder_picker_select">使用此文件夹</string>
     <string name="workspace_folder_picker_unavailable">请先设置设备端运行环境——目前还没有可浏览的环境。</string>
     <string name="workspace_device_storage_row">允许访问设备文件</string>
-    <string name="workspace_device_storage_hint">AndCode 目前只能看到自己的文件夹。授予所有文件访问权限后即可直接打开手机上的文件。</string>
+    <string name="workspace_device_storage_hint">MAHDI CODE 目前只能看到自己的文件夹。授予所有文件访问权限后即可直接打开手机上的文件。</string>
 
     <string name="recent_sessions">最近的会话</string>
     <string name="view_all">查看全部</string>
@@ -276,7 +276,7 @@
     <string name="floating_todo_overlay_row">悬浮待办事项</string>
     <string name="floating_todo_overlay_row_description">在聊天运行期间，将智能体的任务列表以悬浮卡片形式显示在其他应用上方，这样当智能体切换应用时，进度仍会保留在屏幕上。需要“在其他应用上方显示”权限。</string>
     <string name="floating_todo_overlay_rationale_title">允许在其他应用上方显示吗？</string>
-    <string name="floating_todo_overlay_rationale_body">悬浮待办事项在聊天运行期间会保持显示在其他应用上方，这样您无需停留在 AndCode 中也能查看智能体的任务列表。AndCode 仅绘制该卡片，显示期间不会收集任何内容。Android 会要求您在系统设置中授予此权限。</string>
+    <string name="floating_todo_overlay_rationale_body">悬浮待办事项在聊天运行期间会保持显示在其他应用上方，这样您无需停留在 MAHDI CODE 中也能查看智能体的任务列表。MAHDI CODE 仅绘制该卡片，显示期间不会收集任何内容。Android 会要求您在系统设置中授予此权限。</string>
     <string name="floating_todo_overlay_rationale_action">打开权限设置</string>
     <string name="floating_todo_overlay_permission_row">在其他应用上方显示</string>
     <string name="floating_todo_overlay_permission_not_granted">未授予</string>
@@ -452,8 +452,8 @@
     <string name="speech_error_audio">音频错误</string>
     <string name="speech_error_client">客户端错误</string>
     <string name="speech_error_permissions">缺少麦克风权限（RECORD_AUDIO）</string>
-    <string name="speech_error_permissions_recognizer_rejected">AndCode 已获得麦克风权限，但语音识别服务（%1$s）拒绝了语音输入。请为该服务允许麦克风访问，或在 Android 设置中选择其他语音输入服务。</string>
-    <string name="speech_error_permissions_self_recognizer">AndCode 是 Android 默认的语音识别服务，因此语音输入将由 AndCode 本身处理，而 AndCode 没有语音识别引擎。请在 Android 设置中选择其他语音输入服务。</string>
+    <string name="speech_error_permissions_recognizer_rejected">MAHDI CODE 已获得麦克风权限，但语音识别服务（%1$s）拒绝了语音输入。请为该服务允许麦克风访问，或在 Android 设置中选择其他语音输入服务。</string>
+    <string name="speech_error_permissions_self_recognizer">MAHDI CODE 是 Android 默认的语音识别服务，因此语音输入将由 MAHDI CODE 本身处理，而 MAHDI CODE 没有语音识别引擎。请在 Android 设置中选择其他语音输入服务。</string>
     <string name="speech_error_permission_permanently_denied">麦克风权限（RECORD_AUDIO）已被永久拒绝。请在 Android 设置中允许它以使用语音输入。</string>
     <string name="speech_error_open_recognizer_settings">打开麦克风设置</string>
     <string name="speech_error_network">网络错误</string>
@@ -715,12 +715,12 @@
     <string name="agent_instructions_label">你的指令</string>
     <string name="agent_instructions_hint">例如：回答要简短，并在完成前运行测试。</string>
     <string name="agent_instructions_save">保存</string>
-    <string name="agent_instructions_builtin_title">AndCode 内置上下文（只读）</string>
+    <string name="agent_instructions_builtin_title">MAHDI CODE 内置上下文（只读）</string>
     <string name="agent_instructions_saved">已保存。新规则将在下次启动智能体时生效。</string>
     <string name="project_actions_malformed_title">无法读取操作文件</string>
     <string name="project_actions_malformed_desc">请检查 .and-code/actions.json</string>
     <string name="project_actions_trust_title">信任此项目的操作吗？</string>
-    <string name="project_actions_trust_body">这些命令来自 %2$s 中的 %1$s，而不是 AndCode。仅在信任此项目时运行。每当该文件发生变化，AndCode 都会再次询问。</string>
+    <string name="project_actions_trust_body">这些命令来自 %2$s 中的 %1$s，而不是 MAHDI CODE。仅在信任此项目时运行。每当该文件发生变化，MAHDI CODE 都会再次询问。</string>
     <string name="project_actions_trust_accept">信任并运行</string>
     <string name="project_actions_trust_scroll_hint">请滚动到底部，阅读所有命令后再选择信任。</string>
     <string name="project_actions_confirm_title">运行“%1$s”？</string>
@@ -787,7 +787,7 @@
     <string name="mcp_environment_hint">环境变量（每行一个，名称=值）</string>
     <string name="mcp_invalid_environment">每个变量都需要名称，例如 API_KEY=abc123。请检查这一行：%1$s</string>
     <string name="mcp_remove_confirm_title">删除 %1$s？</string>
-    <string name="mcp_remove_confirm_body">AndCode 会将其从 OpenCode 的设置中删除，重启后也不会恢复。</string>
+    <string name="mcp_remove_confirm_body">MAHDI CODE 会将其从 OpenCode 的设置中删除，重启后也不会恢复。</string>
     <string name="mcp_settings_row">MCP 服务器</string>
 
     <string name="server_info_title">服务器信息</string>
@@ -803,10 +803,10 @@
     <string name="server_info_import_review">检查</string>
     <string name="server_info_import_confirm_title">导入此配置吗？</string>
     <string name="server_info_import_apply">导入</string>
-    <string name="server_info_import_nothing">此配置中没有可导入的内容。提供商和模型设置以及 AndCode 自带的 MCP 服务器保持不变。</string>
+    <string name="server_info_import_nothing">此配置中没有可导入的内容。提供商和模型设置以及 MAHDI CODE 自带的 MCP 服务器保持不变。</string>
     <string name="server_info_import_adds">合并：%1$s</string>
     <string name="server_info_import_replaced">已有设置，将被替换：%1$s</string>
-    <string name="server_info_import_skipped">在 AndCode 中保持不变：%1$s</string>
+    <string name="server_info_import_skipped">在 MAHDI CODE 中保持不变：%1$s</string>
     <string name="server_info_import_invalid">这不是有效的配置：%1$s</string>
     <string name="server_info_no_providers">没有已配置的提供商</string>
     <string name="server_info_no_commands">没有自定义命令</string>
@@ -851,7 +851,7 @@
     <string name="state_expanded">已展开</string>
     <string name="state_collapsed">已折叠</string>
     <string name="cd_search">搜索</string>
-    <string name="cd_app_logo">AndCode</string>
+    <string name="cd_app_logo">MAHDI CODE</string>
     <string name="cd_permission">权限</string>
     <string name="cd_runtime_type">运行时类型</string>
     <string name="cd_setting">设置</string>
@@ -1240,14 +1240,14 @@
     <string name="antigravity_auth_verifying">正在验证…</string>
     <string name="antigravity_signed_in">已登录 Antigravity</string>
     <string name="claude_pre_auth_dialog_title">开始官方 Claude Code CLI 登录</string>
-    <string name="claude_pre_auth_dialog_body">AndCode 会在本设备的 Linux 环境中启动官方 Claude Code CLI。\n\n身份验证以及与 Anthropic(或您配置的提供方)的通信完全由官方 Claude Code CLI 处理。\n\nAndCode 只会把登录网址和您输入的验证码转交给本地 CLI 进程,不会将生成的 OAuth 令牌复制到 Android 设置中,不会发送到 AndCode 的服务器,也不会将其挪作他用。\n\n您需要拥有自己可用的账号或提供方配置。适用 Anthropic 当前的服务条款及套餐条件。</string>
+    <string name="claude_pre_auth_dialog_body">MAHDI CODE 会在本设备的 Linux 环境中启动官方 Claude Code CLI。\n\n身份验证以及与 Anthropic(或您配置的提供方)的通信完全由官方 Claude Code CLI 处理。\n\nAndCode 只会把登录网址和您输入的验证码转交给本地 CLI 进程,不会将生成的 OAuth 令牌复制到 Android 设置中,不会发送到 MAHDI CODE 的服务器,也不会将其挪作他用。\n\n您需要拥有自己可用的账号或提供方配置。适用 Anthropic 当前的服务条款及套餐条件。</string>
     <string name="antigravity_pre_auth_dialog_title">开始官方 Antigravity CLI 登录</string>
-    <string name="antigravity_pre_auth_dialog_body">AndCode 会在本设备的 Linux 环境中启动官方且未经修改的 Google Antigravity CLI。\n\n身份验证、模型访问以及与 Google 的通信完全由官方 Antigravity CLI 处理。\n\nAndCode 不会提取、存储或传输 Google 的 OAuth 令牌,也不会将其挪用给 OpenCode、Claude Code 等其他工具。\n\n您需要拥有自己可用的 Google 账号。适用 Google Antigravity 当前的服务条款、提供条件及使用限制。</string>
+    <string name="antigravity_pre_auth_dialog_body">MAHDI CODE 会在本设备的 Linux 环境中启动官方且未经修改的 Google Antigravity CLI。\n\n身份验证、模型访问以及与 Google 的通信完全由官方 Antigravity CLI 处理。\n\nAndCode 不会提取、存储或传输 Google 的 OAuth 令牌,也不会将其挪用给 OpenCode、Claude Code 等其他工具。\n\n您需要拥有自己可用的 Google 账号。适用 Google Antigravity 当前的服务条款、提供条件及使用限制。</string>
     <string name="pre_auth_dialog_continue">了解,继续</string>
     <string name="risk_warning_title">此设置会改变 CLI 能做的事</string>
     <string name="risk_warning_full_access_body">启用此设置后,官方 CLI 可以在未经确认的情况下更改文件或执行命令。\n\nPRoot 是兼容运行环境,并非完整的安全沙箱。请备份重要文件,并仅使用可信的仓库、提示词和 MCP 服务器。</string>
     <string name="risk_warning_all_files_title">允许访问设备上的所有文件?</string>
-    <string name="risk_warning_all_files_body">授予此权限后,您运行的代理可以读写此设备上文件夹选择器可访问的任意文件,而不仅限于 AndCode 自身的存储空间。\n\n只有在信任所使用的代理、提示词及 MCP 服务器时才应授予此权限。</string>
+    <string name="risk_warning_all_files_body">授予此权限后,您运行的代理可以读写此设备上文件夹选择器可访问的任意文件,而不仅限于 MAHDI CODE 自身的存储空间。\n\n只有在信任所使用的代理、提示词及 MCP 服务器时才应授予此权限。</string>
     <string name="risk_warning_mcp_server_title">正在添加第三方 MCP 服务器</string>
     <string name="risk_warning_mcp_server_body">MCP 服务器可以读取提示词、文件和工具输出,部分服务器还能代表您执行操作。请仅添加可信的服务器。</string>
     <string name="risk_warning_schedule_title">定时与后台运行</string>
@@ -1398,7 +1398,7 @@
     <string name="chat_preview_minimize">最小化预览</string>
     <string name="setup_step_development_tools">开发工具</string>
     <string name="setup_development_tools_description">默认只安装运行所需组件，也可以一并安装完整开发工具链。</string>
-    <string name="setup_required_tools_description">Linux、所选智能体、Git 以及 AndCode 功能依赖的支持工具，将始终安装。</string>
+    <string name="setup_required_tools_description">Linux、所选智能体、Git 以及 MAHDI CODE 功能依赖的支持工具，将始终安装。</string>
     <string name="setup_install_full_development_tools">安装完整开发工具</string>
     <string name="setup_install_full_development_tools_description">将添加语言运行时、编译器、构建工具、编辑器和其他实用工具，需要下载更多数据。</string>
     <string name="setup_development_tools_settings_hint">可以跳过此步骤，稍后在“设置 → 本地运行时”中安装完整工具链。</string>
@@ -1562,9 +1562,9 @@
     <string name="codex_collab_action_fallback">子代理操作</string>
     <string name="android_device_control_title">允许智能体控制此 Android 设备（MCP）</string>
     <string name="android_device_control_subtitle">启用内置的 and-code-android MCP 服务器（设备信息、剪贴板、启动应用、通过无障碍服务操作界面、通知及无线 ADB 开发工具）。默认关闭。</string>
-    <string name="android_accessibility_service_label">AndCode 智能体界面控制</string>
-    <string name="android_accessibility_service_description">当在 AndCode 设置中启用设备控制时，供 and-code-android MCP 服务器读取界面结构、截取屏幕并执行点击、滑动或输入文本的可选服务。</string>
-    <string name="android_notification_listener_label">AndCode 智能体通知访问</string>
+    <string name="android_accessibility_service_label">MAHDI CODE 智能体界面控制</string>
+    <string name="android_accessibility_service_description">当在 MAHDI CODE 设置中启用设备控制时，供 and-code-android MCP 服务器读取界面结构、截取屏幕并执行点击、滑动或输入文本的可选服务。</string>
+    <string name="android_notification_listener_label">MAHDI CODE 智能体通知访问</string>
     <string name="android_accessibility_settings_row">Android 无障碍设置（界面控制）</string>
     <string name="android_notification_access_settings_row">Android 通知访问权限设置</string>
     <string name="android_control_status_granted">已允许</string>
@@ -1578,7 +1578,7 @@
     <string name="mcp_opt_in_enable">开启</string>
     <string name="mcp_opt_in_keep_off">保持关闭</string>
     <string name="mcp_opt_in_android_title">是否启用 Android 设备控制 MCP？</string>
-    <string name="mcp_opt_in_android_description">AndCode 内置了可选的 and-code-android MCP 服务器，启用后智能体可读取设备信息、剪贴板、启动应用，并在您另行授予系统权限后操作界面、通知和无线 ADB。默认关闭，您随时可在设置中更改。</string>
+    <string name="mcp_opt_in_android_description">MAHDI CODE 内置了可选的 and-code-android MCP 服务器，启用后智能体可读取设备信息、剪贴板、启动应用，并在您另行授予系统权限后操作界面、通知和无线 ADB。默认关闭，您随时可在设置中更改。</string>
     <string name="android_apk_install_title">允许安装 APK</string>
     <string name="android_apk_install_subtitle">允许代理通过无线调试在此设备上安装 APK。此类安装 Android 不会显示确认，请仅在需要时开启。默认关闭。</string>
     <string name="android_agent_display_title">在后台运行智能体的应用</string>
@@ -1590,12 +1590,12 @@
     <string name="android_agent_display_status_starting">正在启动…</string>
     <string name="android_agent_display_status_lost">未运行：%1$s</string>
     <string name="interrupted_run_title">运行已中断</string>
-    <string name="interrupted_run_body">运行期间 Android 关闭了 AndCode，因此运行已停止。对话已保存：在该聊天中发送“继续”即可从最后保存的位置恢复。</string>
+    <string name="interrupted_run_body">运行期间 Android 关闭了 MAHDI CODE，因此运行已停止。对话已保存：在该聊天中发送“继续”即可从最后保存的位置恢复。</string>
     <string name="interrupted_run_reason_low_memory">原因：设备内存不足。</string>
     <string name="interrupted_run_reason_killed">原因：Android 为释放资源停止了应用。</string>
     <string name="interrupted_run_reason_crash">原因：应用崩溃。</string>
     <string name="interrupted_run_reason_not_responding">原因：应用无响应。</string>
-    <string name="interrupted_run_tip">为避免这种情况，长时间运行时请让 AndCode 保持在屏幕上（分屏也可以），尤其是在安装其他应用时，并将其排除在电池优化和“休眠应用”之外。</string>
+    <string name="interrupted_run_tip">为避免这种情况，长时间运行时请让 MAHDI CODE 保持在屏幕上（分屏也可以），尤其是在安装其他应用时，并将其排除在电池优化和“休眠应用”之外。</string>
     <string name="interrupted_run_ok">知道了</string>
     <string name="claude_import_terminal_sessions_title">导入终端会话</string>
     <string name="claude_import_terminal_sessions_subtitle">在抽屉菜单中显示操作以导入在终端中启动的 Claude Code 聊天</string>
@@ -1640,7 +1640,7 @@
     <string name="diagnostics_model">型号</string>
     <string name="diagnostics_android">Android</string>
     <string name="diagnostics_share_button">分享诊断信息</string>
-    <string name="diagnostics_share_subject">AndCode 诊断信息</string>
+    <string name="diagnostics_share_subject">MAHDI CODE 诊断信息</string>
 
     <string name="codex_hooks_title">Codex 钩子</string>
     <string name="codex_hooks_review_hint">在此项目的终端中运行 %1$s，然后使用 %2$s 审查钩子或更改信任状态。</string>
@@ -1722,4 +1722,14 @@
     <string name="provider_custom_optional_identity">标识（可选 — 根据 URL 自动填充）</string>
     <string name="provider_custom_connect_action">连接并测试</string>
     <string name="select_all">全选</string>
+
+    <string name="project_status_auto_agent_failover">所有提供商耗尽时自动切换代理</string>
+    <string name="project_status_failover_stats">切换: %1$d · 提供商: %2$d · 模型: %3$d · 代理: %4$d</string>
+    <string name="project_status_failover_reset">重置故障转移冷却时间</string>
+    <string name="failover_switched_model_toast">已自动切换至 %1$s (#%2$d)</string>
+    <string name="failover_switched_agent_toast">正在自动切换至代理 %1$s (#%2$d)</string>
+    <string name="skills_library_title">内置技能与增强库</string>
+    <string name="skills_library_appended">已添加技能：%1$s</string>
+    <string name="skills_search_hint">搜索技能…</string>
+    <string name="skills_add_action">添加</string>
 </resources>

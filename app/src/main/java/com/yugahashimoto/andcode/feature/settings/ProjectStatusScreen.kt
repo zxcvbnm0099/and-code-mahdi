@@ -382,6 +382,43 @@ fun ProjectStatusScreen(
                                     onCheckedChange = app.preferences::setAutoBackupModelFailoverEnabled,
                                 )
                             }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.project_status_auto_agent_failover),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                                )
+                                Switch(
+                                    checked = prefs.autoAgentFailoverEnabled,
+                                    onCheckedChange = app.preferences::setAutoAgentFailoverEnabled,
+                                )
+                            }
+                            val cascadeSnap = app.failoverCascade.snapshot()
+                            Text(
+                                text =
+                                    stringResource(
+                                        R.string.project_status_failover_stats,
+                                        cascadeSnap.totalHops,
+                                        cascadeSnap.activeProviderCooldowns,
+                                        cascadeSnap.activeModelCooldowns,
+                                        cascadeSnap.activeRuntimeCooldowns,
+                                    ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.foregroundMuted,
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    app.failoverCascade.resetAll()
+                                    refreshKey++
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(stringResource(R.string.project_status_failover_reset), maxLines = 1)
+                            }
                             OutlinedTextField(
                                 value = backupDraft,
                                 onValueChange = { backupDraft = it },
@@ -746,7 +783,7 @@ private fun directorySizeSafe(
 
 private fun buildDiagnosticReport(s: ProjectStatusSnapshot): String =
     buildString {
-        appendLine("CODE MAHDI Diagnostics Report")
+        appendLine("MAHDI CODE Diagnostics Report")
         appendLine("Version: ${s.appVersion} (${s.versionCode})")
         appendLine("Package: ${s.packageName}")
         appendLine("Architecture: ${s.abiLabel}")

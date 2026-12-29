@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CODE MAHDI</string>
+    <string name="app_name">MAHDI CODE</string>
     <string name="unofficial_client">非公式オープンソースクライアント</string>
 
     <string name="nav_home">ホーム</string>
@@ -116,7 +116,7 @@
     <string name="workspace_folder_picker_select">このフォルダを使う</string>
     <string name="workspace_folder_picker_unavailable">先にオンデバイス実行環境をセットアップしてください。参照できる環境がまだありません。</string>
     <string name="workspace_device_storage_row">端末のファイルへのアクセスを許可</string>
-    <string name="workspace_device_storage_hint">AndCode はアプリ自身のフォルダしか参照できません。全ファイルへのアクセスを許可すると、端末内にあるファイルをそのまま開けます。</string>
+    <string name="workspace_device_storage_hint">MAHDI CODE はアプリ自身のフォルダしか参照できません。全ファイルへのアクセスを許可すると、端末内にあるファイルをそのまま開けます。</string>
 
     <string name="recent_sessions">最近のセッション</string>
     <string name="view_all">すべて表示</string>
@@ -276,7 +276,7 @@
     <string name="floating_todo_overlay_row">フローティング Todo オーバーレイ</string>
     <string name="floating_todo_overlay_row_description">チャットの実行中、エージェントのタスク一覧を他のアプリの上にフローティングカードとして表示し続けます。エージェントがアプリを切り替えても進捗が画面に残ります。他のアプリの上に表示する権限が必要です。</string>
     <string name="floating_todo_overlay_rationale_title">他のアプリの上に表示を許可しますか？</string>
-    <string name="floating_todo_overlay_rationale_body">フローティング Todo オーバーレイは、チャットの実行中に他のアプリの上に表示され続けます。そのため、AndCode に留まらなくてもエージェントのタスク一覧を確認できます。AndCode が描画するのはカードのみで、表示中に情報を収集することはありません。この権限は Android のシステム設定で許可してください。</string>
+    <string name="floating_todo_overlay_rationale_body">フローティング Todo オーバーレイは、チャットの実行中に他のアプリの上に表示され続けます。そのため、MAHDI CODE に留まらなくてもエージェントのタスク一覧を確認できます。MAHDI CODE が描画するのはカードのみで、表示中に情報を収集することはありません。この権限は Android のシステム設定で許可してください。</string>
     <string name="floating_todo_overlay_rationale_action">権限の設定を開く</string>
     <string name="floating_todo_overlay_permission_row">他のアプリの上に表示</string>
     <string name="floating_todo_overlay_permission_not_granted">未許可</string>
@@ -728,12 +728,12 @@
     <string name="agent_instructions_label">追加の指示</string>
     <string name="agent_instructions_hint">例: 回答は短く。終了前にテストを実行する。</string>
     <string name="agent_instructions_save">保存</string>
-    <string name="agent_instructions_builtin_title">AndCode の共通コンテキスト（読み取り専用）</string>
+    <string name="agent_instructions_builtin_title">MAHDI CODE の共通コンテキスト（読み取り専用）</string>
     <string name="agent_instructions_saved">保存しました。次回エージェント起動時に反映されます。</string>
     <string name="project_actions_malformed_title">アクションファイルを読み込めません</string>
     <string name="project_actions_malformed_desc">.and-code/actions.json を確認してください</string>
     <string name="project_actions_trust_title">このプロジェクトのアクションを信頼しますか？</string>
-    <string name="project_actions_trust_body">これらのコマンドは AndCode ではなく、%2$s の %1$s から来ています。このプロジェクトを信頼できる場合のみ実行してください。ファイルが変更されるたびに再度確認します。</string>
+    <string name="project_actions_trust_body">これらのコマンドは MAHDI CODE ではなく、%2$s の %1$s から来ています。このプロジェクトを信頼できる場合のみ実行してください。ファイルが変更されるたびに再度確認します。</string>
     <string name="project_actions_trust_accept">信頼して実行</string>
     <string name="project_actions_trust_scroll_hint">信頼する前に、最後までスクロールしてすべてのコマンドを確認してください。</string>
     <string name="project_actions_confirm_title">「%1$s」を実行しますか？</string>
@@ -864,7 +864,7 @@
     <string name="state_expanded">展開中</string>
     <string name="state_collapsed">折りたたみ中</string>
     <string name="cd_search">検索</string>
-    <string name="cd_app_logo">AndCode</string>
+    <string name="cd_app_logo">MAHDI CODE</string>
     <string name="cd_permission">権限</string>
     <string name="cd_runtime_type">ランタイムタイプ</string>
     <string name="cd_setting">設定</string>
@@ -1412,9 +1412,9 @@
     <string name="guest_browser_agent_control_subtitle">アプリ内のエージェントがブラウザを操作してクリックや入力を行えるようにします。作業を任せるとき以外はオフにしてください。</string>
     <string name="android_device_control_title">エージェントにAndroid端末の操作を許可（MCP）</string>
     <string name="android_device_control_subtitle">組み込みの and-code-android MCP サーバーを有効にし、端末情報・クリップボード・アプリ起動・Accessibilityによる画面操作・通知・ワイヤレスADB開発ツールを許可します。既定はオフです。</string>
-    <string name="android_accessibility_service_label">AndCode エージェント画面操作</string>
-    <string name="android_accessibility_service_description">AndCode の設定で Android 端末操作を有効にしているときに、and-code-android MCP サーバーから画面構造の取得、スクリーンショットの撮影、タップ・スワイプ・文字入力を行うための任意サービスです。</string>
-    <string name="android_notification_listener_label">AndCode エージェント通知アクセス</string>
+    <string name="android_accessibility_service_label">MAHDI CODE エージェント画面操作</string>
+    <string name="android_accessibility_service_description">MAHDI CODE の設定で Android 端末操作を有効にしているときに、and-code-android MCP サーバーから画面構造の取得、スクリーンショットの撮影、タップ・スワイプ・文字入力を行うための任意サービスです。</string>
+    <string name="android_notification_listener_label">MAHDI CODE エージェント通知アクセス</string>
     <string name="guest_browser_webview_unavailable">この端末の WebView を読み込めないため、ゲストブラウザを開けません。Android System WebView を更新するか、有効にし直すと解決する場合があります。</string>
     <string name="chat_preview_expand">ゲストブラウザで開く</string>
     <string name="chat_preview_close">プレビューを閉じる</string>
@@ -1423,7 +1423,7 @@
     <string name="chat_preview_minimize">プレビューを最小化</string>
     <string name="setup_step_development_tools">開発ツール</string>
     <string name="setup_development_tools_description">既定では実行に必要なものだけをインストールします。完全な開発ツールチェーンも選択できます。</string>
-    <string name="setup_required_tools_description">Linux、選択したエージェント、Git、および AndCode が使用するサポートツールです。これらは常にインストールされます。</string>
+    <string name="setup_required_tools_description">Linux、選択したエージェント、Git、および MAHDI CODE が使用するサポートツールです。これらは常にインストールされます。</string>
     <string name="setup_install_full_development_tools">完全な開発ツールをインストール</string>
     <string name="setup_install_full_development_tools_description">言語ランタイム、コンパイラ、ビルドツール、エディターなどを追加します。より多くのデータをダウンロードします。</string>
     <string name="setup_development_tools_settings_hint">この手順はスキップして、後で「設定 → ローカルランタイム」から完全なツールチェーンをインストールできます。</string>
@@ -1598,7 +1598,7 @@
     <string name="mcp_opt_in_enable">オンにする</string>
     <string name="mcp_opt_in_keep_off">オフのまま</string>
     <string name="mcp_opt_in_android_title">Android 端末操作 MCP を有効にしますか？</string>
-    <string name="mcp_opt_in_android_description">AndCode には組み込みの and-code-android MCP サーバーが含まれています。有効にすると、エージェントから端末情報・クリップボード・アプリ起動のほか、OS 権限を別途許可した場合は画面操作・通知・ワイヤレス ADB を利用できます。既定はオフで、設定からいつでも変更できます。</string>
+    <string name="mcp_opt_in_android_description">MAHDI CODE には組み込みの and-code-android MCP サーバーが含まれています。有効にすると、エージェントから端末情報・クリップボード・アプリ起動のほか、OS 権限を別途許可した場合は画面操作・通知・ワイヤレス ADB を利用できます。既定はオフで、設定からいつでも変更できます。</string>
     <string name="android_apk_install_title">APKのインストールを許可</string>
     <string name="android_apk_install_subtitle">ワイヤレスデバッグ経由でエージェントがこの端末にAPKをインストールできるようにします。この方法では Android の確認画面が出ないため、必要なときだけオンにしてください。既定はオフです。</string>
     <string name="android_agent_display_title">エージェントのアプリをバックグラウンドで実行</string>
@@ -1610,12 +1610,12 @@
     <string name="android_agent_display_status_starting">起動中…</string>
     <string name="android_agent_display_status_lost">停止中: %1$s</string>
     <string name="interrupted_run_title">実行が中断されました</string>
-    <string name="interrupted_run_body">実行中に Android が AndCode を閉じたため、実行が止まりました。会話は保存されています。そのチャットで「続けて」と送ると、最後に保存された所から再開できます。</string>
+    <string name="interrupted_run_body">実行中に Android が MAHDI CODE を閉じたため、実行が止まりました。会話は保存されています。そのチャットで「続けて」と送ると、最後に保存された所から再開できます。</string>
     <string name="interrupted_run_reason_low_memory">理由: 端末のメモリが不足していました。</string>
     <string name="interrupted_run_reason_killed">理由: リソースを空けるために Android がアプリを停止しました。</string>
     <string name="interrupted_run_reason_crash">理由: アプリがクラッシュしました。</string>
     <string name="interrupted_run_reason_not_responding">理由: アプリが応答しなくなりました。</string>
-    <string name="interrupted_run_tip">防ぐには、長い実行の間は AndCode を画面に表示しておいてください（画面分割でも大丈夫です）。特に他のアプリをインストールするときは注意し、電池の最適化や「スリープ中のアプリ」の対象から外してください。</string>
+    <string name="interrupted_run_tip">防ぐには、長い実行の間は MAHDI CODE を画面に表示しておいてください（画面分割でも大丈夫です）。特に他のアプリをインストールするときは注意し、電池の最適化や「スリープ中のアプリ」の対象から外してください。</string>
     <string name="interrupted_run_ok">OK</string>
     <string name="claude_import_terminal_sessions_title">ターミナルセッションのインポート</string>
     <string name="claude_import_terminal_sessions_subtitle">ターミナルで開始した Claude Code チャットをドロワーからインポートできるようにします</string>
@@ -1660,7 +1660,7 @@
     <string name="diagnostics_model">機種</string>
     <string name="diagnostics_android">Android</string>
     <string name="diagnostics_share_button">診断情報を共有</string>
-    <string name="diagnostics_share_subject">AndCode の診断情報</string>
+    <string name="diagnostics_share_subject">MAHDI CODE の診断情報</string>
 
     <string name="codex_hooks_title">Codex フック</string>
     <string name="codex_hooks_review_hint">このプロジェクトのターミナルで %1$s を実行し、%2$s でフックの確認や信頼状態の変更を行ってください。</string>
@@ -1742,4 +1742,14 @@
     <string name="provider_custom_optional_identity">識別子（任意 — URL から自動入力）</string>
     <string name="provider_custom_connect_action">接続してテスト</string>
     <string name="select_all">すべて選択</string>
+
+    <string name="project_status_auto_agent_failover">全プロバイダ上限時に自動で別エージェントへ切替</string>
+    <string name="project_status_failover_stats">切替: %1$d · プロバイダ: %2$d · モデル: %3$d · エージェント: %4$d</string>
+    <string name="project_status_failover_reset">フェイルオーバー待機をリセット</string>
+    <string name="failover_switched_model_toast">%1$s に自動切替 (#%2$d)</string>
+    <string name="failover_switched_agent_toast">エージェント %1$s に自動切替中 (#%2$d)</string>
+    <string name="skills_library_title">内蔵スキル・パワーパック</string>
+    <string name="skills_library_appended">スキルを追加: %1$s</string>
+    <string name="skills_search_hint">スキルを検索…</string>
+    <string name="skills_add_action">追加</string>
 </resources>

@@ -679,6 +679,10 @@ class SecureSettingsRepository(context: Context) :
         get() = preferences.getBoolean(KEY_AUTO_BACKUP_MODEL_FAILOVER, true)
         set(value) = preferences.edit().putBoolean(KEY_AUTO_BACKUP_MODEL_FAILOVER, value).apply()
 
+    var autoAgentFailoverEnabled: Boolean
+        get() = preferences.getBoolean(KEY_AUTO_AGENT_FAILOVER, true)
+        set(value) = preferences.edit().putBoolean(KEY_AUTO_AGENT_FAILOVER, value).apply()
+
     companion object {
         /**
          * Reads the saved app language before the Application exists, so it opens the file itself.
@@ -800,5 +804,6 @@ class SecureSettingsRepository(context: Context) :
         private const val KEY_BACKUP_PROVIDER_ID = "backup_provider_id"
         private const val KEY_BACKUP_MODEL_ID = "backup_model_id"
         private const val KEY_AUTO_BACKUP_MODEL_FAILOVER = "auto_backup_model_failover"
+        private const val KEY_AUTO_AGENT_FAILOVER = "auto_agent_failover"
     }
 }

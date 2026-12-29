@@ -1134,6 +1134,7 @@ class ChatViewModel(
     private var stickySessionError: String? = null
     private var lastOutgoingPromptText: String? = null
     private var backupFailoverUsedForPrompt = false
+    internal var autoFailoverDelegate: AutoFailoverDelegate? = null
 
     init {
         if (backend is CodexTarget) trackCodexUsage(backend)
@@ -2597,7 +2598,13 @@ class ChatViewModel(
 
     fun sendMessage(text: String) {
         backupFailoverUsedForPrompt = false
+        autoFailoverDelegate?.onFreshUserPrompt()
         sendMessage(text, fromQueue = false)
+    }
+
+    /** Sends a prompt automatically after switching runtimes during quota failover (keeps hop count). */
+    fun sendAutoFailoverContinuation(text: String) {
+        sendMessage(text, fromQueue = false, overrideBehavior = SendBehavior.INTERRUPT)
     }
 
     /** Send just the card answer. Never consume the composer or interrupt the current turn. */
@@ -2633,6 +2640,7 @@ class ChatViewModel(
         behavior: SendBehavior,
     ) {
         backupFailoverUsedForPrompt = false
+        autoFailoverDelegate?.onFreshUserPrompt()
         sendMessage(text, fromQueue = false, overrideBehavior = behavior)
     }
 
@@ -3457,6 +3465,11 @@ class ChatViewModel(
                     isThinking = false,
                 )
             }
+        }
+        val sendErrMsg = error.safeMessage("OpenCode operation failed")
+        val sendErrKind = classifyChatError(error)
+        if (isLimitOrQuotaError(sendErrKind) && autoBackupFailoverEnabled() && tryAutoFailoverCascade(sendErrMsg)) {
+            return
         }
         reportError(error)
     }
@@ -4695,7 +4708,7 @@ class ChatViewModel(
         val message = event.message ?: "OpenCode session failed"
         AppErrorLog.record("ChatSession", message)
         val kind = classifyChatError(message)
-        if (isLimitOrQuotaError(kind) && autoBackupFailoverEnabled() && tryContinueWithBackupModel(automatic = true)) {
+        if (isLimitOrQuotaError(kind) && autoBackupFailoverEnabled() && tryAutoFailoverCascade(message)) {
             return
         }
         // Errors the chat recovers from on its own must not outlive the reconnect.
@@ -4731,6 +4744,50 @@ class ChatViewModel(
      * task continues cleanly after a quota or rate-limit error. Never loops on the same prompt.
      */
     fun continueWithBackupModel(): Boolean = tryContinueWithBackupModel(automatic = false)
+
+    private fun tryAutoFailoverCascade(errorMessage: String?): Boolean {
+        val delegate = autoFailoverDelegate
+        val promptText = lastOutgoingPromptText?.takeIf(String::isNotBlank)
+        if (delegate != null && promptText != null) {
+            val state = _uiState.value
+            val outcome = delegate.nextAction(state.selectedProviderId, state.selectedModelId, errorMessage)
+            when (outcome) {
+                is AutoFailoverOutcome.SwitchModel -> {
+                    stickySessionError = null
+                    AppErrorLog.record(
+                        "AutoFailover",
+                        "Model hop #${outcome.hop}: ${state.selectedProviderId}/${state.selectedModelId} -> " +
+                            "${outcome.providerId}/${outcome.modelId} (score=${outcome.score}, ${outcome.reason})",
+                    )
+                    onBackupModelActivated(outcome.providerId, outcome.modelId)
+                    delegate.onSwitchedModel(outcome.providerId, outcome.modelId, outcome.hop)
+                    _uiState.update {
+                        it.copy(
+                            selectedProviderId = outcome.providerId,
+                            selectedModelId = outcome.modelId,
+                            error = null,
+                            isRunning = false,
+                            isThinking = false,
+                        )
+                    }
+                    sendMessage(promptText, fromQueue = false, overrideBehavior = SendBehavior.INTERRUPT)
+                    return true
+                }
+                is AutoFailoverOutcome.SwitchAgent -> {
+                    stickySessionError = null
+                    AppErrorLog.record(
+                        "AutoFailover",
+                        "Agent hop #${outcome.hop}: -> ${outcome.agentLabel} (${outcome.runtimeId})",
+                    )
+                    _uiState.update { it.copy(error = null, isRunning = false, isThinking = false) }
+                    delegate.onSwitchAgent(outcome.runtimeId, outcome.agentLabel, promptText, outcome.hop)
+                    return true
+                }
+                AutoFailoverOutcome.Exhausted -> return false
+            }
+        }
+        return tryContinueWithBackupModel(automatic = true)
+    }
 
     private fun tryContinueWithBackupModel(automatic: Boolean): Boolean {
         val backup = backupModelProvider?.invoke()

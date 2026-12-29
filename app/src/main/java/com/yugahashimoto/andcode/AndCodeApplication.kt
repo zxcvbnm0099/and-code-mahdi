@@ -47,6 +47,7 @@ import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.AgentDispla
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.agentDisplayStatusProvider
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.createAgentDisplaySession
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.withAgentDisplay
+import com.yugahashimoto.andcode.core.failover.AutoFailoverCascade
 import com.yugahashimoto.andcode.feature.androidcontrol.apkArchivePackageName
 import com.yugahashimoto.andcode.feature.assistant.AnswerReader
 import com.yugahashimoto.andcode.feature.assistant.ttsSettings
@@ -155,6 +156,9 @@ class AndCodeApplication : Application() {
 
     lateinit var customPromptRepository: CustomPromptRepository
         private set
+
+    /** Process-wide quota/rate-limit cascade across providers (strongest->weakest) and agents. */
+    val failoverCascade: AutoFailoverCascade = AutoFailoverCascade()
 
     /** The saved Claude Code sign-ins, switched on its settings screen (#877). */
     val claudeAccounts: AgentAccounts by lazy {

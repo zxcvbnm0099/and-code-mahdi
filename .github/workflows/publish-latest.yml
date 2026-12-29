@@ -91,14 +91,14 @@ jobs:
         run: |
           VERSION="$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')"
           TAG="latest"
-          TITLE="CODE MAHDI — Latest Build (v${VERSION})"
+          TITLE="MAHDI CODE — Latest Build (v${VERSION})"
           NOTES="Automated permanently-signed release APK built from \`main\` commit \`${GITHUB_SHA::8}\` (version \`v${VERSION}\`, package \`com.mahdi.andcode\` — installs side-by-side next to original AndCode).
 
           - **Permanent Release Signing (V1+V2+V3)**: every future update installs cleanly over the previous version without \"App not installed\" errors.
             - Signing SHA-256: \`AC:48:F5:EC:E0:2A:58:03:1C:1F:28:6C:0E:DB:6F:65:7D:1F:2E:D4:48:75:B0:32:8E:19:1A:AE:B0:38:36:90\`
             - Note: if upgrading from an older build before \`v1.2.84\` (which used ephemeral runner debug keys), uninstall that old build **once** before installing \`v1.2.84\`. All future updates from \`v1.2.84+\` will install directly on top without uninstalling.
           - **R8 Optimized Release Build**: smaller APK, faster startup, smoother animations.
-          - **CODE MAHDI side-by-side edition** (\`com.mahdi.andcode\`) with new **MC / MAHDI CODE** icon & no startup star popup.
+          - **MAHDI CODE side-by-side edition** (\`com.mahdi.andcode\`) with new **MC / MAHDI CODE** icon & no startup star popup.
           - **ModeAgent 6.23 Pro integration**: 30-section Core + 34-section Build guides, instant Intent Analyzer, presets (incl. Senior Architect), FileClassifier, Clean Markdown, Token Counter, Prompt Export, and PDF/MD Report Exporter.
           - **Aurum Gold Luxury Theme & Animated Background** + animated Onboarding.
           - **Project Status & Smart Diagnostics Dashboard** (live DNS/network latency probe, Sync DNS, ABI badge, storage meter, agents matrix, safe cache cleaner, report copy).

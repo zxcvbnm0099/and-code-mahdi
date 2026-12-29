@@ -496,7 +496,7 @@ class LocalRuntimeInstaller(
         val rootfs = runtime.antigravityRootfs ?: runtime.rootfs
         val release = resolveAntigravityRelease(abi, httpClient)
         val installed = AntigravityInstaller.installedVersion(rootfs)
-        if (!shouldReplaceInstalledAntigravity(installed, release.version)) return installed!!
+        if (installed != null && !shouldReplaceInstalledAntigravity(installed, release.version)) return installed
         return AntigravityInstaller(runtimeDirectory, downloader).installInto(rootfs, onProgress, release)
     }
 

@@ -52,7 +52,7 @@
     <string name="tts_preview_play">پخش</string>
     <string name="tts_preview_stop">توقف</string>
     <string name="tts_preview_failed">پخش ناموفق بود. تنظیمات ارائه‌دهنده گفتار را بررسی کنید.</string>
-    <string name="tts_preview_sample">AndCode پاسخ‌ها را این‌گونه با صدای بلند می‌خواند.</string>
+    <string name="tts_preview_sample">MAHDI CODE پاسخ‌ها را این‌گونه با صدای بلند می‌خواند.</string>
     <string name="tts_api_key_label">کلید API</string>
     <string name="tts_voice_label">صدا</string>
     <string name="tts_voice_id_label">شناسه صدا</string>
@@ -91,6 +91,6 @@
     <string name="wake_word_notification_title">کلمه بیدارباش فعال است</string>
     <string name="wake_word_notification_text">در حال گوش دادن برای \"%1$s\"…</string>
     <string name="wake_word_notification_stop">توقف</string>
-    <string name="wake_word_requires_assistant">پیش از فعال کردن کلمه بیدارباش، AndCode را دستیار پیش‌فرض قرار دهید.</string>
+    <string name="wake_word_requires_assistant">پیش از فعال کردن کلمه بیدارباش، MAHDI CODE را دستیار پیش‌فرض قرار دهید.</string>
     <string name="wake_word_start_failed">تشخیص کلمه بیدارباش شروع نشد.</string>
 </resources>

@@ -208,7 +208,8 @@ class AgentMcpConfig(
         val hasUrl = spec.url != null
         require(hasCommand != hasUrl) { "provide exactly one of command (local server) or url (remote server)" }
         if (hasCommand) {
-            require(spec.command!!.isNotEmpty() && spec.command.all { it.isNotBlank() }) {
+            val command = requireNotNull(spec.command)
+            require(command.isNotEmpty() && command.all { it.isNotBlank() }) {
                 "command must be a non-empty list of non-blank arguments"
             }
         } else {

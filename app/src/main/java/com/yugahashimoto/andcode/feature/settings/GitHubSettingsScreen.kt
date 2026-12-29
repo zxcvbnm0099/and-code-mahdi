@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.yugahashimoto.andcode.R
 
 private const val GITHUB_PAT_URL =
-    "https://github.com/settings/tokens/new?scopes=repo,read:user,read:org,workflow,gist,notifications&description=CODE+MAHDI"
+    "https://github.com/settings/tokens/new?scopes=repo,read:user,read:org,workflow,gist,notifications&description=MAHDI+CODE"
 
 @Composable
 fun GitHubSettingsScreen(

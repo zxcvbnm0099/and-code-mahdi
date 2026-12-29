@@ -3,7 +3,7 @@ package com.yugahashimoto.andcode.runtime.local
 import android.content.Context
 
 /**
- * ModeAgent 6.23 prompt engine integrated natively into CODE MAHDI.
+ * ModeAgent 6.23 prompt engine integrated natively into MAHDI CODE.
  *
  * Loads the full Arabic Core (30 sections) and Build (34 sections) engineering guides bundled as
  * UTF-8 Markdown assets, provides compact high-signal presets for fast token budgets, and analyzes
@@ -165,27 +165,27 @@ object ModeAgentPromptEngine {
         vararg terms: String,
     ): Boolean = terms.any { text.contains(it) }
 
-    private const val COMPACT_UNLIMITED_ARCHITECT_PROMPT = """## CODE MAHDI — Senior Architect Mode
+    private const val COMPACT_UNLIMITED_ARCHITECT_PROMPT = """## MAHDI CODE — Senior Architect Mode
 - Think end-to-end across architecture, data flow, concurrency, security, performance, and UI polish.
 - Inspect the codebase completely before editing; reuse existing abstractions and keep diffs clean.
 - Support both 32-bit (armeabi-v7a) and 64-bit (arm64-v8a / x86_64) Android devices seamlessly.
 - Handle Arabic (RTL) and English (LTR), DNS/network failover, offline/error recovery, and accessibility.
 - Verify syntax, tests, formatting, and edge cases; report concrete results concisely."""
 
-    private const val COMPACT_CORE_EXEC_PROMPT = """## CODE MAHDI × ModeAgent Pro — Execution Rules
+    private const val COMPACT_CORE_EXEC_PROMPT = """## MAHDI CODE × ModeAgent Pro — Execution Rules
 - Act as a senior execution engineer: deliver real results first, then a concise summary of what changed.
 - Read existing files and conventions before editing; never rewrite working code unnecessarily.
 - Reply in the user's language (Arabic/English) clearly without filler or jargon overload.
 - Never fabricate test results, versions, or file contents; separate confirmed facts from assumptions.
 - Handle errors at the root cause, verify your changes, and keep diffs clean and minimal."""
 
-    private const val COMPACT_DEBUG_PROMPT = """## CODE MAHDI × ModeAgent Pro — Root-Cause Debugging
+    private const val COMPACT_DEBUG_PROMPT = """## MAHDI CODE × ModeAgent Pro — Root-Cause Debugging
 - Reproduce or trace the exact failure from logs, stack traces, or source code before modifying anything.
 - Identify the single root cause rather than patching symptoms.
 - Check DNS, permissions, 32/64-bit ABI compatibility, lifecycle state, and edge cases.
 - Apply the smallest targeted fix, add/update focused verification, and explain the cause and fix concisely."""
 
-    private const val COMPACT_LUXURY_UI_PROMPT = """## CODE MAHDI × ModeAgent Pro — Luxury UI / UX & RTL
+    private const val COMPACT_LUXURY_UI_PROMPT = """## MAHDI CODE × ModeAgent Pro — Luxury UI / UX & RTL
 - Design with refined visual hierarchy, balanced spacing, high-contrast surfaces, and crisp typography.
 - Support both Arabic (RTL) and English (LTR) seamlessly with proper start/end alignment.
 - Use smooth, GPU-friendly animations (alpha/scale/spring transitions) without frame drops or jank.

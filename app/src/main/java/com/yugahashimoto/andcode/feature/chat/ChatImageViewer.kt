@@ -207,7 +207,8 @@ suspend fun loadChatImageBytes(
                     Base64.decode(data.base64, Base64.DEFAULT).also { require(it.size <= MAX_IMAGE_BYTES) }
                 }
                 source.url.startsWith("content:") ->
-                    context.contentResolver.openInputStream(Uri.parse(source.url))!!.use(::readLimited)
+                    context.contentResolver.openInputStream(Uri.parse(source.url))?.use(::readLimited)
+                        ?: error("Cannot open image stream")
                 source.url.startsWith("http://") || source.url.startsWith("https://") -> loadRemoteImage(source)
                 else -> {
                     val workspace = File(context.filesDir, "runtime/workspace")

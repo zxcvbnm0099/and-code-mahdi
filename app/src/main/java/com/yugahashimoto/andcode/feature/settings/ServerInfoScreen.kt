@@ -65,6 +65,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yugahashimoto.andcode.R
+import com.yugahashimoto.andcode.core.api.OpenCodeSkill
+import com.yugahashimoto.andcode.core.skills.BuiltInSkill
+import com.yugahashimoto.andcode.core.skills.BuiltInSkillsCatalog
 import com.yugahashimoto.andcode.runtime.RuntimeRegistry
 import com.yugahashimoto.andcode.ui.ViewModelFactory
 import com.yugahashimoto.andcode.ui.components.StatusChip
@@ -439,7 +442,7 @@ private fun ToolStatusChipRow(tools: List<Pair<String, Boolean>>) {
 
 private fun buildDiagnosticsReport(diag: ServerDiagnostics): String =
     buildString {
-        appendLine("CODE MAHDI Server Diagnostics")
+        appendLine("MAHDI CODE Server Diagnostics")
         appendLine("Runtime ready: ${diag.runtimeReady}")
         appendLine("ABI: ${diag.abiLabel}")
         appendLine("OS: ${diag.androidVersion}")
@@ -640,6 +643,8 @@ private fun SkillsTab(state: ServerInfoUiState) {
                 it.name.contains(query, ignoreCase = true) ||
                 it.description.orEmpty().contains(query, ignoreCase = true)
         }
+    val isArabic = androidx.compose.ui.platform.LocalConfiguration.current.locales.get(0)?.language == "ar"
+    val builtInSkills = remember(query) { BuiltInSkillsCatalog.filter(category = null, query = query) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.lg),
@@ -655,7 +660,7 @@ private fun SkillsTab(state: ServerInfoUiState) {
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
             )
         }
-        if (filtered.isEmpty()) {
+        if (filtered.isEmpty() && builtInSkills.isEmpty()) {
             item {
                 Text(
                     stringResource(R.string.server_info_no_skills),
@@ -663,37 +668,92 @@ private fun SkillsTab(state: ServerInfoUiState) {
                 )
             }
         } else {
-            items(filtered, key = { it.name }) { skill ->
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    tonalElevation = 1.dp,
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(skill.name, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        skill.description?.let {
-                            Spacer(Modifier.height(Spacing.hairline))
-                            Text(
-                                it,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        skill.location?.let {
-                            Spacer(Modifier.height(Spacing.hairline))
-                            Text(
-                                it,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
+            items(filtered, key = { "srv-${it.name}" }) { skill ->
+                ServerSkillCard(skill)
+            }
+            if (builtInSkills.isNotEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.skills_library_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(top = Spacing.sm),
+                    )
+                }
+                items(builtInSkills, key = { "builtin-${it.id}" }) { skill ->
+                    BuiltInSkillCard(skill = skill, isArabic = isArabic)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ServerSkillCard(skill: OpenCodeSkill) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        tonalElevation = 1.dp,
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text(skill.name, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            skill.description?.let {
+                Spacer(Modifier.height(Spacing.hairline))
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            skill.location?.let {
+                Spacer(Modifier.height(Spacing.hairline))
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BuiltInSkillCard(
+    skill: BuiltInSkill,
+    isArabic: Boolean,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        tonalElevation = 1.dp,
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    skill.title(isArabic),
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                StatusChip(text = skill.category.label(isArabic), active = true)
+            }
+            Spacer(Modifier.height(Spacing.hairline))
+            Text(
+                skill.summary(isArabic),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

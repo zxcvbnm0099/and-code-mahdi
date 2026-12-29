@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CODE MAHDI</string>
+    <string name="app_name">MAHDI CODE</string>
     <string name="unofficial_client">کلاینت متن‌باز غیررسمی</string>
 
     <string name="nav_home">خانه</string>
@@ -122,7 +122,7 @@
     <string name="workspace_folder_picker_select">استفاده از این پوشه</string>
     <string name="workspace_folder_picker_unavailable">اول runtime(محیط اجرا) روی دستگاه را نصب کنید — هنوز محیطی برای گشتن وجود ندارد.</string>
     <string name="workspace_device_storage_row">اجازه دسترسی به فایل‌های گوشی</string>
-    <string name="workspace_device_storage_hint">AndCode فقط پوشه‌های خودش را می‌بیند. برای باز کردن فایل‌هایی که از قبل روی گوشی هستند، اجازه دسترسی به همه فایل‌ها را بدهید.</string>
+    <string name="workspace_device_storage_hint">MAHDI CODE فقط پوشه‌های خودش را می‌بیند. برای باز کردن فایل‌هایی که از قبل روی گوشی هستند، اجازه دسترسی به همه فایل‌ها را بدهید.</string>
 
     <string name="recent_sessions">نشست‌های اخیر</string>
     <string name="view_all">دیدن همه</string>
@@ -270,7 +270,7 @@
     <string name="floating_todo_overlay_row">هم‌پوشانی شناور وظایف</string>
     <string name="floating_todo_overlay_row_description">فهرست وظایف عامل را هنگام اجرای یک گفتگو به‌صورت کارتی شناور بالای سایر برنامه‌ها نمایش می‌دهد تا وقتی عامل بین برنامه‌ها جابه‌جا می‌شود، پیشرفت روی صفحه بماند. به مجوز نمایش روی برنامه‌های دیگر نیاز دارد.</string>
     <string name="floating_todo_overlay_rationale_title">اجازه نمایش روی برنامه‌های دیگر داده شود؟</string>
-    <string name="floating_todo_overlay_rationale_body">هم‌پوشانی شناور وظایف هنگام اجرای گفتگو بالای سایر برنامه‌ها باقی می‌ماند تا بتوانید بدون ماندن در AndCode فهرست وظایف عامل را دنبال کنید. AndCode فقط کارت را رسم می‌کند و هنگام نمایش آن چیزی جمع‌آوری نمی‌کند. Android از شما می‌خواهد این مجوز را در تنظیمات سیستم اعطا کنید.</string>
+    <string name="floating_todo_overlay_rationale_body">هم‌پوشانی شناور وظایف هنگام اجرای گفتگو بالای سایر برنامه‌ها باقی می‌ماند تا بتوانید بدون ماندن در MAHDI CODE فهرست وظایف عامل را دنبال کنید. MAHDI CODE فقط کارت را رسم می‌کند و هنگام نمایش آن چیزی جمع‌آوری نمی‌کند. Android از شما می‌خواهد این مجوز را در تنظیمات سیستم اعطا کنید.</string>
     <string name="floating_todo_overlay_rationale_action">باز کردن تنظیمات مجوز</string>
     <string name="floating_todo_overlay_permission_row">نمایش روی برنامه‌های دیگر</string>
     <string name="floating_todo_overlay_permission_not_granted">اعطا نشده</string>
@@ -446,8 +446,8 @@
     <string name="speech_error_audio">خطای صدا</string>
     <string name="speech_error_client">خطای کلاینت</string>
     <string name="speech_error_permissions">مجوز میکروفون (RECORD_AUDIO) وجود ندارد</string>
-    <string name="speech_error_permissions_recognizer_rejected">مجوز میکروفون به AndCode داده شده است، اما سرویس تشخیص صدا (%1$s) ورودی صوتی را رد کرد. دسترسی به میکروفون را برای آن سرویس مجاز کنید، یا سرویس ورودی صوتی دیگری را در تنظیمات Android انتخاب کنید.</string>
-    <string name="speech_error_permissions_self_recognizer">AndCode سرویس پیش‌فرض تشخیص صدای Android است، بنابراین ورودی صوتی توسط خود AndCode پردازش می‌شود که موتور تشخیص گفتار ندارد. سرویس ورودی صوتی دیگری را در تنظیمات Android انتخاب کنید.</string>
+    <string name="speech_error_permissions_recognizer_rejected">مجوز میکروفون به MAHDI CODE داده شده است، اما سرویس تشخیص صدا (%1$s) ورودی صوتی را رد کرد. دسترسی به میکروفون را برای آن سرویس مجاز کنید، یا سرویس ورودی صوتی دیگری را در تنظیمات Android انتخاب کنید.</string>
+    <string name="speech_error_permissions_self_recognizer">MAHDI CODE سرویس پیش‌فرض تشخیص صدای Android است، بنابراین ورودی صوتی توسط خود MAHDI CODE پردازش می‌شود که موتور تشخیص گفتار ندارد. سرویس ورودی صوتی دیگری را در تنظیمات Android انتخاب کنید.</string>
     <string name="speech_error_permission_permanently_denied">مجوز میکروفون (RECORD_AUDIO) به‌طور دائمی رد شده است. برای استفاده از ورودی صوتی، آن را در تنظیمات Android مجاز کنید.</string>
     <string name="speech_error_open_recognizer_settings">باز کردن تنظیمات میکروفون</string>
     <string name="speech_error_network">خطای شبکه</string>
@@ -731,12 +731,12 @@
     <string name="agent_instructions_label">دستورهای شما</string>
     <string name="agent_instructions_hint">مثلاً: جواب‌های کوتاه را ترجیح بده، و قبل از تمام کردن تست‌ها را اجرا کن.</string>
     <string name="agent_instructions_save">ذخیره</string>
-    <string name="agent_instructions_builtin_title">متن داخلی AndCode (فقط خواندنی)</string>
+    <string name="agent_instructions_builtin_title">متن داخلی MAHDI CODE (فقط خواندنی)</string>
     <string name="agent_instructions_saved">ذخیره شد. قوانین جدید دفعه بعد که عاملی شروع شود اعمال می‌شوند.</string>
     <string name="project_actions_malformed_title">فایل اکشن‌ها خوانده نمی‌شود</string>
     <string name="project_actions_malformed_desc">.and-code/actions.json را چک کنید</string>
     <string name="project_actions_trust_title">به اکشن‌های این پروژه اعتماد کنید؟</string>
-    <string name="project_actions_trust_body">این دستورها از %1$s در %2$s می‌آیند، نه از AndCode. فقط اگر به این پروژه اعتماد دارید اجرا کنید. هر بار فایل عوض شود، AndCode دوباره می‌پرسد.</string>
+    <string name="project_actions_trust_body">این دستورها از %1$s در %2$s می‌آیند، نه از MAHDI CODE. فقط اگر به این پروژه اعتماد دارید اجرا کنید. هر بار فایل عوض شود، MAHDI CODE دوباره می‌پرسد.</string>
     <string name="project_actions_trust_accept">اعتماد و اجرا</string>
     <string name="project_actions_trust_scroll_hint">قبل از اعتماد، تا آخر اسکرول کنید تا همه دستورها را بخوانید.</string>
     <string name="project_actions_confirm_title">اجرای “%1$s”؟</string>
@@ -806,7 +806,7 @@
     <string name="mcp_environment_hint">متغیرهای محیطی (هر خط یکی، NAME=value)</string>
     <string name="mcp_invalid_environment">هر متغیر باید نام داشته باشد، مثل API_KEY=abc123. این خط را چک کنید: %1$s</string>
     <string name="mcp_remove_confirm_title">%1$s حذف شود؟</string>
-    <string name="mcp_remove_confirm_body">AndCode آن را از تنظیمات OpenCode حذف می‌کند، برای همین بعد از ری‌استارت برنمی‌گردد.</string>
+    <string name="mcp_remove_confirm_body">MAHDI CODE آن را از تنظیمات OpenCode حذف می‌کند، برای همین بعد از ری‌استارت برنمی‌گردد.</string>
     <string name="mcp_settings_row">سرورهای MCP(پروتکل زمینه مدل)</string>
 
     <!-- Server info -->
@@ -823,10 +823,10 @@
     <string name="server_info_import_review">بررسی</string>
     <string name="server_info_import_confirm_title">این پیکربندی وارد شود؟</string>
     <string name="server_info_import_apply">وارد کردن</string>
-    <string name="server_info_import_nothing">در این پیکربندی چیزی برای وارد کردن نیست. تنظیمات ارائه‌دهنده و مدل و سرورهای MCP خود AndCode دست‌نخورده می‌مانند.</string>
+    <string name="server_info_import_nothing">در این پیکربندی چیزی برای وارد کردن نیست. تنظیمات ارائه‌دهنده و مدل و سرورهای MCP خود MAHDI CODE دست‌نخورده می‌مانند.</string>
     <string name="server_info_import_adds">ادغام می‌شود: %1$s</string>
     <string name="server_info_import_replaced">از قبل تنظیم شده و جایگزین می‌شود: %1$s</string>
-    <string name="server_info_import_skipped">در AndCode همان‌طور می‌ماند: %1$s</string>
+    <string name="server_info_import_skipped">در MAHDI CODE همان‌طور می‌ماند: %1$s</string>
     <string name="server_info_import_invalid">این پیکربندی معتبر نیست: %1$s</string>
     <string name="server_info_no_providers">هیچ ارائه‌دهنده‌ای پیکربندی نشده</string>
     <string name="server_info_no_commands">هیچ دستور سفارشی نیست</string>
@@ -863,7 +863,7 @@
     <string name="state_expanded">باز</string>
     <string name="state_collapsed">بسته</string>
     <string name="cd_search">جستجو</string>
-    <string name="cd_app_logo">AndCode</string>
+    <string name="cd_app_logo">MAHDI CODE</string>
     <string name="cd_permission">مجوز</string>
     <string name="cd_runtime_type">نوع runtime(محیط اجرا)</string>
     <string name="cd_setting">تنظیم</string>
@@ -1290,16 +1290,16 @@
 
     <!-- Pre-login explainer dialogs: shown once before each CLI's own sign-in flow starts. -->
     <string name="claude_pre_auth_dialog_title">شروع ورود رسمی Claude Code CLI(خط فرمان)</string>
-    <string name="claude_pre_auth_dialog_body">AndCode خط فرمان رسمی Claude Code را در محیط Linux(لینوکس) روی این دستگاه اجرا می‌کند.\n\nاحراز هویت و ارتباط با Anthropic (یا ارائه‌دهنده پیکربندی‌شده شما) کاملاً توسط خط فرمان رسمی Claude Code انجام می‌شود.\n\nAndCode آدرس ورود و کدی که وارد می‌کنید را به فرایند خط فرمان محلی پاس می‌دهد. توکن OAuth(مجوز دسترسی) حاصل را در تنظیمات اندروید کپی نمی‌کند، به سرور AndCode نمی‌فرستد و برای هیچ ابزار دیگری استفاده نمی‌کند.\n\nشما به حساب یا پیکربندی ارائه‌دهنده قابل استفاده خودتان نیاز دارید. شرایط خدمات و شرایط طرح فعلی Anthropic اعمال می‌شود.</string>
+    <string name="claude_pre_auth_dialog_body">MAHDI CODE خط فرمان رسمی Claude Code را در محیط Linux(لینوکس) روی این دستگاه اجرا می‌کند.\n\nاحراز هویت و ارتباط با Anthropic (یا ارائه‌دهنده پیکربندی‌شده شما) کاملاً توسط خط فرمان رسمی Claude Code انجام می‌شود.\n\nAndCode آدرس ورود و کدی که وارد می‌کنید را به فرایند خط فرمان محلی پاس می‌دهد. توکن OAuth(مجوز دسترسی) حاصل را در تنظیمات اندروید کپی نمی‌کند، به سرور MAHDI CODE نمی‌فرستد و برای هیچ ابزار دیگری استفاده نمی‌کند.\n\nشما به حساب یا پیکربندی ارائه‌دهنده قابل استفاده خودتان نیاز دارید. شرایط خدمات و شرایط طرح فعلی Anthropic اعمال می‌شود.</string>
     <string name="antigravity_pre_auth_dialog_title">شروع ورود رسمی Antigravity CLI(خط فرمان)</string>
-    <string name="antigravity_pre_auth_dialog_body">AndCode خط فرمان رسمی و بدون تغییر Google Antigravity را در محیط Linux(لینوکس) روی این دستگاه اجرا می‌کند.\n\nاحراز هویت، دسترسی به مدل و ارتباط با Google کاملاً توسط خط فرمان رسمی Antigravity انجام می‌شود.\n\nAndCode توکن‌های OAuth(مجوز دسترسی) گوگل را استخراج، ذخیره یا منتقل نمی‌کند و برای عامل‌های دیگر مثل OpenCode یا Claude Code هم استفاده نمی‌کند.\n\nشما به حساب Google قابل استفاده خودتان نیاز دارید. شرایط خدمات، شرایط ارائه و محدودیت‌های استفاده فعلی Google Antigravity اعمال می‌شود.</string>
+    <string name="antigravity_pre_auth_dialog_body">MAHDI CODE خط فرمان رسمی و بدون تغییر Google Antigravity را در محیط Linux(لینوکس) روی این دستگاه اجرا می‌کند.\n\nاحراز هویت، دسترسی به مدل و ارتباط با Google کاملاً توسط خط فرمان رسمی Antigravity انجام می‌شود.\n\nAndCode توکن‌های OAuth(مجوز دسترسی) گوگل را استخراج، ذخیره یا منتقل نمی‌کند و برای عامل‌های دیگر مثل OpenCode یا Claude Code هم استفاده نمی‌کند.\n\nشما به حساب Google قابل استفاده خودتان نیاز دارید. شرایط خدمات، شرایط ارائه و محدودیت‌های استفاده فعلی Google Antigravity اعمال می‌شود.</string>
     <string name="pre_auth_dialog_continue">فهمیدم، ادامه بده</string>
 
     <!-- Dangerous permission / risk warnings (section 2.9). -->
     <string name="risk_warning_title">این کار توانایی‌های CLI(خط فرمان) را عوض می‌کند</string>
     <string name="risk_warning_full_access_body">روشن کردن این گزینه به خط فرمان رسمی اجازه می‌دهد بدون پرسیدن از شما فایل‌ها را عوض کند یا دستور اجرا کند.\n\nPRoot یک runtime(محیط اجرا) سازگاری است، نه یک sandbox(محفظه امنیتی) کامل. از هر چیز مهمی پشتیبان بگیرید و فقط از مخزن‌ها، دستورها و سرورهای MCP(پروتکل زمینه مدل) مورد اعتماد استفاده کنید.</string>
     <string name="risk_warning_all_files_title">اجازه دسترسی به همه فایل‌های گوشی؟</string>
-    <string name="risk_warning_all_files_body">با دادن این اجازه، عامل‌هایی که اجرا می‌کنید می‌توانند هر فایلی که انتخاب‌گر پوشه روی این دستگاه به آن دسترسی دارد را بخوانند و تغییر دهند، نه فقط حافظه خود AndCode.\n\nفقط اگر به عامل‌ها، دستورها و سرورهای MCP(پروتکل زمینه مدل) که استفاده می‌کنید اعتماد دارید این را بدهید.</string>
+    <string name="risk_warning_all_files_body">با دادن این اجازه، عامل‌هایی که اجرا می‌کنید می‌توانند هر فایلی که انتخاب‌گر پوشه روی این دستگاه به آن دسترسی دارد را بخوانند و تغییر دهند، نه فقط حافظه خود MAHDI CODE.\n\nفقط اگر به عامل‌ها، دستورها و سرورهای MCP(پروتکل زمینه مدل) که استفاده می‌کنید اعتماد دارید این را بدهید.</string>
     <string name="risk_warning_mcp_server_title">افزودن یک سرور MCP(پروتکل زمینه مدل) شخص ثالث</string>
     <string name="risk_warning_mcp_server_body">سرورهای MCP(پروتکل زمینه مدل) می‌توانند دستورها، فایل‌ها و خروجی ابزارها را بخوانند و بعضی می‌توانند از طرف شما کاری انجام دهند. فقط سرورهایی را اضافه کنید که به آن‌ها اعتماد دارید.</string>
     <string name="risk_warning_schedule_title">اجراهای زمان‌بندی‌شده و پس‌زمینه</string>
@@ -1424,9 +1424,9 @@
     <string name="guest_browser_agent_control_subtitle">مرورگر را در دسترس عامل درون‌برنامه می‌گذارد تا بتواند برای شما کلیک و تایپ کند. مگر اینکه کاری به آن واگذار می‌کنید، خاموش بگذارید.</string>
     <string name="android_device_control_title">اجازه کنترل این دستگاه اندروید به عامل</string>
     <string name="android_device_control_subtitle">سرور MCP(پروتکل زمینه مدل) داخلی and-code-android را روشن می‌کند (اطلاعات دستگاه، کلیپ‌بورد، اجرای برنامه، خودکارسازی رابط کاربری از طریق Accessibility(دسترسی‌پذیری)، اعلان‌ها و ابزارهای توسعه ADB(پل اشکال‌زدایی) بی‌سیم). پیش‌فرض خاموش.</string>
-    <string name="android_accessibility_service_label">کنترل رابط کاربری عامل AndCode</string>
-    <string name="android_accessibility_service_description">سرویس اختیاری که سرور MCP(پروتکل زمینه مدل) and-code-android از آن برای خواندن چیدمان صفحه، گرفتن اسکرین‌شات و زدن ضربه، کشیدن یا وارد کردن متن وقتی کنترل دستگاه اندروید در تنظیمات AndCode روشن است استفاده می‌کند.</string>
-    <string name="android_notification_listener_label">دسترسی اعلان عامل AndCode</string>
+    <string name="android_accessibility_service_label">کنترل رابط کاربری عامل MAHDI CODE</string>
+    <string name="android_accessibility_service_description">سرویس اختیاری که سرور MCP(پروتکل زمینه مدل) and-code-android از آن برای خواندن چیدمان صفحه، گرفتن اسکرین‌شات و زدن ضربه، کشیدن یا وارد کردن متن وقتی کنترل دستگاه اندروید در تنظیمات MAHDI CODE روشن است استفاده می‌کند.</string>
+    <string name="android_notification_listener_label">دسترسی اعلان عامل MAHDI CODE</string>
     <string name="guest_browser_webview_unavailable">مرورگر مهمان شروع نمی‌شود چون WebView(نمایشگر وب) روی این دستگاه بارگذاری نشد. به‌روزرسانی یا روشن کردن دوباره Android System WebView ممکن است این را درست کند.</string>
     <string name="chat_preview_expand">باز کردن در مرورگر مهمان</string>
     <string name="chat_preview_close">بستن پیش‌نمایش</string>
@@ -1435,7 +1435,7 @@
     <string name="chat_preview_minimize">کوچک کردن پیش‌نمایش</string>
     <string name="setup_step_development_tools">ابزارهای توسعه</string>
     <string name="setup_development_tools_description">پیش‌فرض فقط runtime(محیط اجرا) نصب شود، یا زنجیره کامل ابزارهای توسعه هم اضافه شود.</string>
-    <string name="setup_required_tools_description">Linux(لینوکس)، عامل‌های انتخاب‌شده، Git و ابزارهای پشتیبانی که AndCode استفاده می‌کند. این‌ها همیشه نصب می‌شوند.</string>
+    <string name="setup_required_tools_description">Linux(لینوکس)، عامل‌های انتخاب‌شده، Git و ابزارهای پشتیبانی که MAHDI CODE استفاده می‌کند. این‌ها همیشه نصب می‌شوند.</string>
     <string name="setup_install_full_development_tools">نصب ابزارهای کامل توسعه</string>
     <string name="setup_install_full_development_tools_description">زمان‌های اجرای زبان، کامپایلرها، ابزارهای ساخت، ویرایشگرها و ابزارهای دیگر را اضافه می‌کند. داده بیشتری دانلود می‌شود.</string>
     <string name="setup_development_tools_settings_hint">می‌توانید این را رد کنید و بعداً از تنظیمات → runtime(محیط اجرا) محلی، زنجیره کامل ابزارها را نصب کنید.</string>
@@ -1626,16 +1626,16 @@
     <string name="mcp_opt_in_enable">روشن کن</string>
     <string name="mcp_opt_in_keep_off">خاموش بگذار</string>
     <string name="mcp_opt_in_android_title">MCP(پروتکل زمینه مدل) کنترل دستگاه اندروید روشن شود؟</string>
-    <string name="mcp_opt_in_android_description">AndCode سرور اختیاری and-code-android MCP(پروتکل زمینه مدل) را دارد تا عامل‌های کدنویسی بتوانند اطلاعات دستگاه، کلیپ‌بورد، اجرای برنامه‌ها را بررسی کنند و (وقتی اجازه‌های سیستم‌عامل را هم بدهید) رابط کاربری، اعلان‌ها یا ADB(پل اشکال‌زدایی) بی‌سیم را خودکار کنند. پیش‌فرض خاموش است و هر وقت خواستید در تنظیمات عوضش کنید.</string>
+    <string name="mcp_opt_in_android_description">MAHDI CODE سرور اختیاری and-code-android MCP(پروتکل زمینه مدل) را دارد تا عامل‌های کدنویسی بتوانند اطلاعات دستگاه، کلیپ‌بورد، اجرای برنامه‌ها را بررسی کنند و (وقتی اجازه‌های سیستم‌عامل را هم بدهید) رابط کاربری، اعلان‌ها یا ADB(پل اشکال‌زدایی) بی‌سیم را خودکار کنند. پیش‌فرض خاموش است و هر وقت خواستید در تنظیمات عوضش کنید.</string>
     <string name="android_apk_install_title">اجازه نصب APK(فایل بسته اندروید)</string>
     <string name="android_apk_install_subtitle">به عامل‌ها اجازه می‌دهد APK(فایل بسته اندروید) را از طریق اشکال‌زدایی بی‌سیم روی این دستگاه نصب کنند. اندروید برای این نصب‌ها تأییدی نشان نمی‌دهد، برای همین فقط وقتی لازم دارید روشنش کنید. پیش‌فرض خاموش.</string>
     <string name="interrupted_run_title">یک اجرا متوقف شد</string>
-    <string name="interrupted_run_body">اندروید در حین اجرا AndCode را بست، برای همین اجرا متوقف شد. گفتگوی شما ذخیره شده: در آن گفتگو \"continue\" بفرستید تا از آخرین نقطه ذخیره‌شده ادامه دهید.</string>
+    <string name="interrupted_run_body">اندروید در حین اجرا MAHDI CODE را بست، برای همین اجرا متوقف شد. گفتگوی شما ذخیره شده: در آن گفتگو \"continue\" بفرستید تا از آخرین نقطه ذخیره‌شده ادامه دهید.</string>
     <string name="interrupted_run_reason_low_memory">دلیل: حافظه دستگاه کم بود.</string>
     <string name="interrupted_run_reason_killed">دلیل: اندروید برای آزاد کردن منابع برنامه را بست.</string>
     <string name="interrupted_run_reason_crash">دلیل: برنامه کرش کرد.</string>
     <string name="interrupted_run_reason_not_responding">دلیل: برنامه دیگر جواب نمی‌داد.</string>
-    <string name="interrupted_run_tip">برای جلوگیری از این، در اجراهای طولانی AndCode را روی صفحه نگه دارید (صفحه تقسیم‌شده کار می‌کند)، مخصوصاً وقتی برنامه دیگری نصب می‌کنید، و آن را از بهینه‌سازی باتری و «برنامه‌های خوابیده» بیرون نگه دارید.</string>
+    <string name="interrupted_run_tip">برای جلوگیری از این، در اجراهای طولانی MAHDI CODE را روی صفحه نگه دارید (صفحه تقسیم‌شده کار می‌کند)، مخصوصاً وقتی برنامه دیگری نصب می‌کنید، و آن را از بهینه‌سازی باتری و «برنامه‌های خوابیده» بیرون نگه دارید.</string>
     <string name="interrupted_run_ok">فهمیدم</string>
     <string name="claude_import_terminal_sessions_title">وارد کردن نشست‌های ترمینال</string>
     <string name="claude_import_terminal_sessions_subtitle">نمایش یک اکشن در کشو برای وارد کردن گفتگوهای Claude Code که در ترمینال شروع شده‌اند</string>
@@ -1682,7 +1682,7 @@
     <string name="diagnostics_model">مدل</string>
     <string name="diagnostics_android">اندروید</string>
     <string name="diagnostics_share_button">اشتراک‌گذاری تشخیص‌ها</string>
-    <string name="diagnostics_share_subject">تشخیص‌های AndCode</string>
+    <string name="diagnostics_share_subject">تشخیص‌های MAHDI CODE</string>
 
     <string name="codex_hooks_title">هوک‌های Codex</string>
     <string name="codex_hooks_review_hint">در ترمینال این پروژه %1$s را اجرا کنید و برای بازبینی هوک‌ها یا تغییر وضعیت اعتماد از %2$s استفاده کنید.</string>
@@ -1764,4 +1764,14 @@
     <string name="provider_custom_optional_identity">هویت (اختیاری — از نشانی تکمیل می‌شود)</string>
     <string name="provider_custom_connect_action">اتصال و آزمایش</string>
     <string name="select_all">انتخاب همه</string>
+
+    <string name="project_status_auto_agent_failover">جابه‌جایی خودکار بین عامل‌ها هنگام پایان همه ارائه‌دهندگان</string>
+    <string name="project_status_failover_stats">انتقال‌ها: %1$d · ارائه‌دهندگان: %2$d · مدل‌ها: %3$d · عامل‌ها: %4$d</string>
+    <string name="project_status_failover_reset">بازنشانی زمان انتظار انتقال</string>
+    <string name="failover_switched_model_toast">انتقال خودکار به %1$s (#%2$d)</string>
+    <string name="failover_switched_agent_toast">در حال انتقال خودکار به عامل %1$s (#%2$d)</string>
+    <string name="skills_library_title">کتابخانه مهارت‌ها و قدرت‌های داخلی</string>
+    <string name="skills_library_appended">مهارت افزوده شد: %1$s</string>
+    <string name="skills_search_hint">جستجوی مهارت‌ها…</string>
+    <string name="skills_add_action">افزودن</string>
 </resources>

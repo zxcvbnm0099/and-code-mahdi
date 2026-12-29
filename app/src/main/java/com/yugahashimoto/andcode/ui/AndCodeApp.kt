@@ -112,6 +112,11 @@ import com.yugahashimoto.andcode.feature.browser.PreviewTarget
 import com.yugahashimoto.andcode.feature.browser.PreviewUiState
 import com.yugahashimoto.andcode.feature.browser.activeWorkspaceHostDirectory
 import com.yugahashimoto.andcode.feature.browser.browserStatusFile
+import com.yugahashimoto.andcode.core.failover.FailoverAction
+import com.yugahashimoto.andcode.core.failover.FailoverRequest
+import com.yugahashimoto.andcode.core.failover.RuntimeCandidate
+import com.yugahashimoto.andcode.feature.chat.AutoFailoverDelegate
+import com.yugahashimoto.andcode.feature.chat.AutoFailoverOutcome
 import com.yugahashimoto.andcode.feature.chat.ChatContinuation
 import com.yugahashimoto.andcode.feature.chat.ChatHomeScreen
 import com.yugahashimoto.andcode.feature.chat.ChatViewModel
@@ -246,6 +251,7 @@ private val CollapsedSectionsSaver =
 private data class PendingContinuation(
     val targetRuntimeId: String,
     val continuation: ChatContinuation,
+    val autoSendPrompt: String? = null,
 )
 
 @Composable
@@ -504,12 +510,132 @@ fun AndCodeApp(
                 },
         )
     val chatState by chatViewModel.uiState.collectAsState()
+    LaunchedEffect(chatViewModel, selectedRuntime?.id, runtimeTargets) {
+        chatViewModel.autoFailoverDelegate =
+            object : AutoFailoverDelegate {
+                override fun onFreshUserPrompt() {
+                    app.failoverCascade.startNewPromptCycle()
+                }
+
+                override fun nextAction(
+                    currentProviderId: String?,
+                    currentModelId: String?,
+                    errorMessage: String?,
+                ): AutoFailoverOutcome {
+                    val prefs = app.preferences.state.value
+                    val catalogue =
+                        runtimeModelCatalogue(
+                            catalog = app.catalogRepository.state.value,
+                            selectedRuntimeId = app.runtimeRegistry.selected.value?.id,
+                            preferences = prefs,
+                        )
+                    val providers =
+                        catalogue?.let { settingsViewModel.chatProviders(it.runtimeId, it.providers) }
+                    val explicitBackup =
+                        prefs.backupProviderId
+                            ?.takeIf(String::isNotBlank)
+                            ?.let { p -> prefs.backupModelId?.takeIf(String::isNotBlank)?.let { m -> p to m } }
+                    val availableRuntimes =
+                        runtimeTargets
+                            .filter { it.state.value !is RuntimeState.Unavailable }
+                            .map { target ->
+                                val label =
+                                    target.agent?.let { context.getString(it.displayNameRes) }
+                                        ?: target.displayName
+                                val priority =
+                                    when (target.agent) {
+                                        com.yugahashimoto.andcode.runtime.LocalAgent.OPEN_CODE -> 100
+                                        com.yugahashimoto.andcode.runtime.LocalAgent.CLAUDE_CODE -> 90
+                                        com.yugahashimoto.andcode.runtime.LocalAgent.CODEX -> 85
+                                        com.yugahashimoto.andcode.runtime.LocalAgent.ANTIGRAVITY -> 80
+                                        null -> 60
+                                    }
+                                RuntimeCandidate(id = target.id, label = label, priority = priority)
+                            }
+                    return when (
+                        val action =
+                            app.failoverCascade.nextAction(
+                                FailoverRequest(
+                                    currentRuntimeId = selectedRuntime?.id,
+                                    currentProviderId = currentProviderId,
+                                    currentModelId = currentModelId,
+                                    errorMessage = errorMessage,
+                                    providers = providers?.all.orEmpty(),
+                                    connectedProviderIds = providers?.connected?.toSet().orEmpty(),
+                                    hiddenModelKeys = prefs.hiddenModelKeys,
+                                    explicitBackup = explicitBackup,
+                                    availableRuntimes = availableRuntimes,
+                                    allowAgentSwitch = prefs.autoAgentFailoverEnabled,
+                                ),
+                            )
+                    ) {
+                        is FailoverAction.SwitchModel ->
+                            AutoFailoverOutcome.SwitchModel(action.providerId, action.modelId, action.score, action.hop, action.reason)
+                        is FailoverAction.SwitchAgent ->
+                            AutoFailoverOutcome.SwitchAgent(action.runtimeId, action.agentLabel, action.hop, action.reason)
+                        FailoverAction.Exhausted -> AutoFailoverOutcome.Exhausted
+                    }
+                }
+
+                override fun onSwitchedModel(
+                    providerId: String,
+                    modelId: String,
+                    hop: Int,
+                ) {
+                    android.widget.Toast.makeText(
+                        context,
+                        context.getString(R.string.failover_switched_model_toast, "$providerId/$modelId", hop),
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+
+                override fun onSwitchAgent(
+                    runtimeId: String,
+                    agentLabel: String,
+                    promptText: String,
+                    hop: Int,
+                ) {
+                    val stateSnapshot = chatViewModel.uiState.value
+                    val sourceLabel =
+                        selectedRuntime?.let { target ->
+                            target.agent?.let { agent -> context.getString(agent.displayNameRes) }
+                                ?: target.displayName
+                        }.orEmpty()
+                    val target = runtimeTargets.firstOrNull { it.id == runtimeId }
+                    val carriedDirectory =
+                        if (selectedRuntime?.kind == BackendKind.LOCAL && target?.kind == BackendKind.LOCAL) {
+                            stateSnapshot.sessionDirectory ?: stateSnapshot.selectedWorkspacePath
+                        } else {
+                            null
+                        }
+                    android.widget.Toast.makeText(
+                        context,
+                        context.getString(R.string.failover_switched_agent_toast, agentLabel, hop),
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                    pendingContinuation =
+                        PendingContinuation(
+                            targetRuntimeId = runtimeId,
+                            continuation =
+                                ChatContinuation(
+                                    messages = stateSnapshot.messages,
+                                    sourceLabel = sourceLabel,
+                                    title = stateSnapshot.sessionTitle,
+                                    directory = carriedDirectory,
+                                ),
+                            autoSendPrompt = promptText,
+                        )
+                    app.selectRuntime(runtimeId)
+                }
+            }
+    }
     // The target runtime already owns its chat view model (or just created a blank one). Hand the
     // carried conversation to it in place, then clear the seed so later selections do not replay it.
     LaunchedEffect(selectedRuntime?.id, pendingContinuation) {
         val pending = pendingContinuation ?: return@LaunchedEffect
         if (pending.targetRuntimeId != selectedRuntime?.id) return@LaunchedEffect
         chatViewModel.continueFrom(pending.continuation)
+        pending.autoSendPrompt?.takeIf(String::isNotBlank)?.let(chatViewModel::sendAutoFailoverContinuation)
         pendingContinuation = null
     }
 

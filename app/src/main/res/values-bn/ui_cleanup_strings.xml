@@ -52,7 +52,7 @@
     <string name="tts_preview_play">চালান</string>
     <string name="tts_preview_stop">থামান</string>
     <string name="tts_preview_failed">প্লেব্যাক ব্যর্থ হয়েছে। স্পিচ প্রোভাইডারের সেটিংস দেখুন।</string>
-    <string name="tts_preview_sample">AndCode এভাবেই একটি উত্তর জোরে পড়ে শোনায়।</string>
+    <string name="tts_preview_sample">MAHDI CODE এভাবেই একটি উত্তর জোরে পড়ে শোনায়।</string>
     <string name="tts_api_key_label">API কী</string>
     <string name="tts_voice_label">ভয়েস</string>
     <string name="tts_voice_id_label">ভয়েস আইডি</string>
@@ -91,6 +91,6 @@
     <string name="wake_word_notification_title">ওয়েক ওয়ার্ড সক্রিয়</string>
     <string name="wake_word_notification_text">\"%1$s\" শোনা হচ্ছে…</string>
     <string name="wake_word_notification_stop">থামান</string>
-    <string name="wake_word_requires_assistant">ওয়েক ওয়ার্ড চালু করার আগে AndCode-কে ডিফল্ট অ্যাসিস্ট্যান্ট হিসেবে সেট করুন।</string>
+    <string name="wake_word_requires_assistant">ওয়েক ওয়ার্ড চালু করার আগে MAHDI CODE-কে ডিফল্ট অ্যাসিস্ট্যান্ট হিসেবে সেট করুন।</string>
     <string name="wake_word_start_failed">ওয়েক-ওয়ার্ড শনাক্তকরণ শুরু করা যায়নি।</string>
 </resources>

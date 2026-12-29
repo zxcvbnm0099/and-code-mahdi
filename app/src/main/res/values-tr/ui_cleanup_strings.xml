@@ -52,7 +52,7 @@
     <string name="tts_preview_play">Oynat</string>
     <string name="tts_preview_stop">Durdur</string>
     <string name="tts_preview_failed">Oynatma başarısız oldu. Konuşma sağlayıcısı ayarlarını kontrol edin.</string>
-    <string name="tts_preview_sample">AndCode bir yanıtı yüksek sesle bu şekilde okur.</string>
+    <string name="tts_preview_sample">MAHDI CODE bir yanıtı yüksek sesle bu şekilde okur.</string>
     <string name="tts_api_key_label">API anahtarı</string>
     <string name="tts_voice_label">Ses</string>
     <string name="tts_voice_id_label">Ses kimliği</string>
@@ -91,6 +91,6 @@
     <string name="wake_word_notification_title">Uyandırma sözcüğü etkin</string>
     <string name="wake_word_notification_text">\"%1$s\" dinleniyor…</string>
     <string name="wake_word_notification_stop">Durdur</string>
-    <string name="wake_word_requires_assistant">Uyandırma sözcüğünü etkinleştirmeden önce AndCode\'u varsayılan asistan olarak ayarlayın.</string>
+    <string name="wake_word_requires_assistant">Uyandırma sözcüğünü etkinleştirmeden önce MAHDI CODE\'u varsayılan asistan olarak ayarlayın.</string>
     <string name="wake_word_start_failed">Uyandırma sözcüğü algılaması başlatılamadı.</string>
 </resources>

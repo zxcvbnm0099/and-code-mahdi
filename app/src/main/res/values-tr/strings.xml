@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CODE MAHDI</string>
+    <string name="app_name">MAHDI CODE</string>
     <string name="unofficial_client">Resmi olmayan açık kaynaklı istemci</string>
 
     <string name="nav_home">Ana sayfa</string>
@@ -122,7 +122,7 @@
     <string name="workspace_folder_picker_select">Bu klasörü kullan</string>
     <string name="workspace_folder_picker_unavailable">Önce cihazdaki çalışma zamanını ayarlayın; henüz göz atılacak bir ortam yok.</string>
     <string name="workspace_device_storage_row">Cihaz dosyalarına erişime izin ver</string>
-    <string name="workspace_device_storage_hint">AndCode yalnızca kendi klasörlerini görebilir. Halihazırda telefonunuzda bulunan dosyaları açmak için tüm dosyalara erişim izni verin.</string>
+    <string name="workspace_device_storage_hint">MAHDI CODE yalnızca kendi klasörlerini görebilir. Halihazırda telefonunuzda bulunan dosyaları açmak için tüm dosyalara erişim izni verin.</string>
 
     <string name="recent_sessions">Son oturumlar</string>
     <string name="view_all">Tümünü görüntüle</string>
@@ -270,7 +270,7 @@
     <string name="floating_todo_overlay_row">Kayan yapılacaklar katmanı</string>
     <string name="floating_todo_overlay_row_description">Bir sohbet çalışırken ajanın görev listesini diğer uygulamaların üzerinde kayan bir kart olarak görünür tutar; böylece ajan uygulama değiştirdiğinde ilerleme ekranda kalır. Diğer uygulamaların üzerinde çizim yapma izni gerekir.</string>
     <string name="floating_todo_overlay_rationale_title">Diğer uygulamaların üzerinde göstermeye izin verilsin mi?</string>
-    <string name="floating_todo_overlay_rationale_body">Kayan yapılacaklar katmanı, bir sohbet çalışırken diğer uygulamaların üzerinde görünür kalır; böylece AndCode\'da kalmadan ajanın görev listesini izleyebilirsiniz. AndCode yalnızca kartı çizer; açıkken hiçbir veri toplamaz. Android bunu sistem ayarlarında onaylamanızı ister.</string>
+    <string name="floating_todo_overlay_rationale_body">Kayan yapılacaklar katmanı, bir sohbet çalışırken diğer uygulamaların üzerinde görünür kalır; böylece MAHDI CODE\'da kalmadan ajanın görev listesini izleyebilirsiniz. MAHDI CODE yalnızca kartı çizer; açıkken hiçbir veri toplamaz. Android bunu sistem ayarlarında onaylamanızı ister.</string>
     <string name="floating_todo_overlay_rationale_action">İzin ayarlarını aç</string>
     <string name="floating_todo_overlay_permission_row">Diğer uygulamaların üzerinde göster</string>
     <string name="floating_todo_overlay_permission_not_granted">İzin verilmedi</string>
@@ -446,8 +446,8 @@
     <string name="speech_error_audio">Ses hatası</string>
     <string name="speech_error_client">İstemci hatası</string>
     <string name="speech_error_permissions">Mikrofon izni (RECORD_AUDIO) eksik</string>
-    <string name="speech_error_permissions_recognizer_rejected">AndCode için mikrofon izni verildi, ancak konuşma tanıma hizmeti (%1$s) ses girişini reddetti. Bu hizmet için mikrofon erişimine izin verin veya Android Ayarlar\'dan farklı bir ses girişi hizmeti seçin.</string>
-    <string name="speech_error_permissions_self_recognizer">AndCode, Android\'in varsayılan ses tanıma hizmetidir, dolayısıyla ses girişi, konuşma tanıma motoru olmayan AndCode\'nin kendisi tarafından işlenecektir. Android Ayarlar\'da farklı bir sesli giriş hizmeti seçin.</string>
+    <string name="speech_error_permissions_recognizer_rejected">MAHDI CODE için mikrofon izni verildi, ancak konuşma tanıma hizmeti (%1$s) ses girişini reddetti. Bu hizmet için mikrofon erişimine izin verin veya Android Ayarlar\'dan farklı bir ses girişi hizmeti seçin.</string>
+    <string name="speech_error_permissions_self_recognizer">MAHDI CODE, Android\'in varsayılan ses tanıma hizmetidir, dolayısıyla ses girişi, konuşma tanıma motoru olmayan MAHDI CODE\'nin kendisi tarafından işlenecektir. Android Ayarlar\'da farklı bir sesli giriş hizmeti seçin.</string>
     <string name="speech_error_permission_permanently_denied">Mikrofon izni (RECORD_AUDIO) kalıcı olarak reddedildi. Android Ayarlar\'da ses girişinin kullanılmasına izin verin.</string>
     <string name="speech_error_open_recognizer_settings">Mikrofon ayarlarını aç</string>
     <string name="speech_error_network">Ağ hatası</string>
@@ -731,12 +731,12 @@
     <string name="agent_instructions_label">Talimatlarınız</string>
     <string name="agent_instructions_hint">Örneğin: kısa yanıtları tercih edin ve bitirmeden önce testleri çalıştırın.</string>
     <string name="agent_instructions_save">Kaydet</string>
-    <string name="agent_instructions_builtin_title">Yerleşik AndCode bağlamı (salt okunur)</string>
+    <string name="agent_instructions_builtin_title">Yerleşik MAHDI CODE bağlamı (salt okunur)</string>
     <string name="agent_instructions_saved">Kaydedildi. Yeni kurallar, bir ajanın bir sonraki başlatılışında geçerli olacaktır.</string>
     <string name="project_actions_malformed_title">Eylemler dosyası okunamıyor</string>
     <string name="project_actions_malformed_desc">.and-code/actions.json dosyasını kontrol edin</string>
     <string name="project_actions_trust_title">Bu projenin eylemlerine güveniyor musunuz?</string>
-    <string name="project_actions_trust_body">Bu komutlar AndCode\'den değil, %2$s\'deki %1$s\'den gelir. Bunları yalnızca bu projeye güveniyorsanız çalıştırın. AndCode dosya değiştiğinde tekrar sorar.</string>
+    <string name="project_actions_trust_body">Bu komutlar MAHDI CODE\'den değil, %2$s\'deki %1$s\'den gelir. Bunları yalnızca bu projeye güveniyorsanız çalıştırın. MAHDI CODE dosya değiştiğinde tekrar sorar.</string>
     <string name="project_actions_trust_accept">Güven ve çalıştır</string>
     <string name="project_actions_trust_scroll_hint">Her komutu güvenmeden önce okumak için sonuna kadar kaydırın.</string>
     <string name="project_actions_confirm_title">“%1$s” çalıştırılsın mı?</string>
@@ -806,7 +806,7 @@
     <string name="mcp_environment_hint">Ortam değişkenleri (her satıra bir tane, AD=değer)</string>
     <string name="mcp_invalid_environment">Her değişkenin bir adı olmalıdır; örneğin API_KEY=abc123. Bu satırı kontrol edin: %1$s</string>
     <string name="mcp_remove_confirm_title">%1$s kaldırılsın mı?</string>
-    <string name="mcp_remove_confirm_body">AndCode onu OpenCode\'in ayarlarından siler, böylece yeniden başlatmanın ardından geri gelmez.</string>
+    <string name="mcp_remove_confirm_body">MAHDI CODE onu OpenCode\'in ayarlarından siler, böylece yeniden başlatmanın ardından geri gelmez.</string>
     <string name="mcp_settings_row">MCP sunucular</string>
 
     <!-- Server info -->
@@ -823,10 +823,10 @@
     <string name="server_info_import_review">İncele</string>
     <string name="server_info_import_confirm_title">Bu yapılandırma içe aktarılsın mı?</string>
     <string name="server_info_import_apply">İçe aktar</string>
-    <string name="server_info_import_nothing">Bu yapılandırmada içe aktarılabilecek bir şey yok. Sağlayıcı ve model ayarları ile AndCode\'un kendi MCP sunucuları olduğu gibi kalır.</string>
+    <string name="server_info_import_nothing">Bu yapılandırmada içe aktarılabilecek bir şey yok. Sağlayıcı ve model ayarları ile MAHDI CODE\'un kendi MCP sunucuları olduğu gibi kalır.</string>
     <string name="server_info_import_adds">Birleştirilecek: %1$s</string>
     <string name="server_info_import_replaced">Zaten ayarlı, değiştirilecek: %1$s</string>
-    <string name="server_info_import_skipped">AndCode\'da olduğu gibi kalacak: %1$s</string>
+    <string name="server_info_import_skipped">MAHDI CODE\'da olduğu gibi kalacak: %1$s</string>
     <string name="server_info_import_invalid">Bu geçerli bir yapılandırma değil: %1$s</string>
     <string name="server_info_no_providers">Yapılandırılmış sağlayıcı yok</string>
     <string name="server_info_no_commands">Özel komut yok</string>
@@ -863,7 +863,7 @@
     <string name="state_expanded">Genişletildi</string>
     <string name="state_collapsed">Daraltıldı</string>
     <string name="cd_search">Ara</string>
-    <string name="cd_app_logo">AndCode</string>
+    <string name="cd_app_logo">MAHDI CODE</string>
     <string name="cd_permission">İzin</string>
     <string name="cd_runtime_type">Çalışma zamanı türü</string>
     <string name="cd_setting">Ayar</string>
@@ -1290,16 +1290,16 @@
 
     <!-- Pre-login explainer dialogs: shown once before each CLI's own sign-in flow starts. -->
     <string name="claude_pre_auth_dialog_title">Resmi Claude Code CLI oturum açma işlemini başlat</string>
-    <string name="claude_pre_auth_dialog_body">AndCode, bu cihazdaki Linux ortamında resmi Claude Code CLI\'yi başlatır.\n\nKimlik doğrulama ve Anthropic (veya yapılandırdığınız sağlayıcı) ile iletişim tamamen resmi Claude Code CLI tarafından yönetilir.\n\nAndCode, oturum açma URL\'sini ve girdiğiniz kodu yerel CLI sürecine iletir. Ortaya çıkan OAuth token\'ını Android ayarlarına kopyalamaz, bir AndCode sunucusuna göndermez ve başka bir araç için yeniden kullanmaz.\n\nKullanılabilir kendi hesabınıza veya sağlayıcı yapılandırmanıza ihtiyacınız vardır. Anthropic\'in güncel hizmet şartları ve plan koşulları geçerlidir.</string>
+    <string name="claude_pre_auth_dialog_body">MAHDI CODE, bu cihazdaki Linux ortamında resmi Claude Code CLI\'yi başlatır.\n\nKimlik doğrulama ve Anthropic (veya yapılandırdığınız sağlayıcı) ile iletişim tamamen resmi Claude Code CLI tarafından yönetilir.\n\nAndCode, oturum açma URL\'sini ve girdiğiniz kodu yerel CLI sürecine iletir. Ortaya çıkan OAuth token\'ını Android ayarlarına kopyalamaz, bir MAHDI CODE sunucusuna göndermez ve başka bir araç için yeniden kullanmaz.\n\nKullanılabilir kendi hesabınıza veya sağlayıcı yapılandırmanıza ihtiyacınız vardır. Anthropic\'in güncel hizmet şartları ve plan koşulları geçerlidir.</string>
     <string name="antigravity_pre_auth_dialog_title">Resmi Antigravity CLI oturum açma işlemini başlat</string>
-    <string name="antigravity_pre_auth_dialog_body">AndCode, bu cihazdaki Linux ortamında resmi ve değiştirilmemiş Google Antigravity CLI\'yi başlatır.\n\nKimlik doğrulama, model erişimi ve Google ile iletişim tamamen resmi Antigravity CLI tarafından yönetilir.\n\nAndCode Google OAuth token\'larını çıkarmaz, saklamaz veya iletmez; bunları OpenCode veya Claude Code gibi diğer ajanlar için yeniden kullanmaz.\n\nKullanılabilir kendi Google hesabınıza ihtiyacınız vardır. Google Antigravity\'nin güncel hizmet şartları, teklif koşulları ve kullanım sınırları geçerlidir.</string>
+    <string name="antigravity_pre_auth_dialog_body">MAHDI CODE, bu cihazdaki Linux ortamında resmi ve değiştirilmemiş Google Antigravity CLI\'yi başlatır.\n\nKimlik doğrulama, model erişimi ve Google ile iletişim tamamen resmi Antigravity CLI tarafından yönetilir.\n\nAndCode Google OAuth token\'larını çıkarmaz, saklamaz veya iletmez; bunları OpenCode veya Claude Code gibi diğer ajanlar için yeniden kullanmaz.\n\nKullanılabilir kendi Google hesabınıza ihtiyacınız vardır. Google Antigravity\'nin güncel hizmet şartları, teklif koşulları ve kullanım sınırları geçerlidir.</string>
     <string name="pre_auth_dialog_continue">Anladım, devam et</string>
 
     <!-- Dangerous permission / risk warnings (section 2.9). -->
     <string name="risk_warning_title">Bu, CLI\'nin yapabileceklerini değiştirir</string>
     <string name="risk_warning_full_access_body">Bunu açmak, resmi CLI\'nin size sormadan dosyaları değiştirmesine veya komutları çalıştırmasına olanak tanır.\n\nPRoot bir uyumluluk çalışma zamanıdır, tam güvenlikli bir sanal alan değildir. Önemli her şeyi yedekleyin ve yalnızca güvenilir depoları, istemleri ve MCP sunucularını kullanın.</string>
     <string name="risk_warning_all_files_title">Tüm cihaz dosyalarına erişime izin verilsin mi?</string>
-    <string name="risk_warning_all_files_body">Bunu vermek, çalıştırdığınız ajanların yalnızca AndCode\'un kendi depolama alanını değil, klasör seçicinin bu cihazda erişebileceği herhangi bir dosyayı okumasına ve değiştirmesine olanak tanır.\n\nBunu yalnızca onlarla kullandığınız ajanlara, istemlere ve MCP sunucularına güveniyorsanız verin.</string>
+    <string name="risk_warning_all_files_body">Bunu vermek, çalıştırdığınız ajanların yalnızca MAHDI CODE\'un kendi depolama alanını değil, klasör seçicinin bu cihazda erişebileceği herhangi bir dosyayı okumasına ve değiştirmesine olanak tanır.\n\nBunu yalnızca onlarla kullandığınız ajanlara, istemlere ve MCP sunucularına güveniyorsanız verin.</string>
     <string name="risk_warning_mcp_server_title">Üçüncü taraf MCP sunucusu ekleme</string>
     <string name="risk_warning_mcp_server_body">MCP sunucular istemleri, dosyaları ve araç çıktılarını okuyabilir ve bazıları sizin adınıza işlem yapabilir. Yalnızca güvendiğiniz sunucuları ekleyin.</string>
     <string name="risk_warning_schedule_title">Planlanmış ve arka planda çalıştırmalar</string>
@@ -1424,9 +1424,9 @@
     <string name="guest_browser_agent_control_subtitle">Tarayıcıyı uygulama içi ajanın kullanımına sunar, böylece tarayıcı sizin için tıklayıp yazabilir. Bir görev vermediğiniz sürece bırakın.</string>
     <string name="android_device_control_title">Ajanın bu Android cihazı kontrol etmesine izin ver</string>
     <string name="android_device_control_subtitle">Yerleşik and-code-android MCP sunucusunu etkinleştirir (cihaz bilgisi, pano, uygulama başlatma, Erişilebilirlik ile arayüz otomasyonu, bildirimler ve kablosuz ADB geliştirme araçları). Varsayılan olarak kapalıdır.</string>
-    <string name="android_accessibility_service_label">AndCode Ajan Arayüzü Kontrolü</string>
-    <string name="android_accessibility_service_description">AndCode Ayarlar\'da Android cihaz kontrolü etkinleştirildiğinde ekran düzenini okumak, ekran görüntüsü almak ve dokunma, kaydırma veya metin girişi gerçekleştirmek için and-code-android MCP sunucusu tarafından kullanılan isteğe bağlı hizmet.</string>
-    <string name="android_notification_listener_label">AndCode Ajan Bildirim Erişimi</string>
+    <string name="android_accessibility_service_label">MAHDI CODE Ajan Arayüzü Kontrolü</string>
+    <string name="android_accessibility_service_description">MAHDI CODE Ayarlar\'da Android cihaz kontrolü etkinleştirildiğinde ekran düzenini okumak, ekran görüntüsü almak ve dokunma, kaydırma veya metin girişi gerçekleştirmek için and-code-android MCP sunucusu tarafından kullanılan isteğe bağlı hizmet.</string>
+    <string name="android_notification_listener_label">MAHDI CODE Ajan Bildirim Erişimi</string>
     <string name="guest_browser_webview_unavailable">Bu cihazdaki Web Görünümü yüklenemediğinden Konuk Tarayıcı başlatılamıyor. Android Sistem Web Görünümü\'nün güncellenmesi veya yeniden etkinleştirilmesi bu sorunu çözebilir.</string>
     <string name="chat_preview_expand">Konuk Tarayıcıda aç</string>
     <string name="chat_preview_close">Önizlemeyi kapat</string>
@@ -1435,7 +1435,7 @@
     <string name="chat_preview_minimize">Önizlemeyi simge durumuna küçült</string>
     <string name="setup_step_development_tools">Geliştirme araçları</string>
     <string name="setup_development_tools_description">Varsayılan olarak yalnızca çalışma zamanını yükleyin veya geliştirme araç zincirinin tamamını ekleyin.</string>
-    <string name="setup_required_tools_description">Linux, seçilen ajanlar, Git ve AndCode tarafından kullanılan destek araçları. Bunlar her zaman yüklüdür.</string>
+    <string name="setup_required_tools_description">Linux, seçilen ajanlar, Git ve MAHDI CODE tarafından kullanılan destek araçları. Bunlar her zaman yüklüdür.</string>
     <string name="setup_install_full_development_tools">Eksiksiz geliştirme araçlarını yükleyin</string>
     <string name="setup_install_full_development_tools_description">Dil çalışma zamanları, derleyiciler, derleme araçları, düzenleyiciler ve diğer yardımcı programları ekler. Bu daha fazla veri indirir.</string>
     <string name="setup_development_tools_settings_hint">Bunu atlayabilir ve tüm araç zincirini daha sonra Ayarlar → Yerel çalışma zamanı bölümünden yükleyebilirsiniz.</string>
@@ -1618,7 +1618,7 @@
     <string name="mcp_opt_in_enable">Aç</string>
     <string name="mcp_opt_in_keep_off">Kapalı tut</string>
     <string name="mcp_opt_in_android_title">Android cihaz kontrolü MCP etkinleştirilsin mi?</string>
-    <string name="mcp_opt_in_android_description">AndCode, isteğe bağlı and-code-android MCP sunucusunu içerir; böylece kodlama ajanları cihaz bilgisini inceleyebilir, panoyu okuyabilir, uygulama başlatabilir ve (işletim sistemi izinlerini de verdiğinizde) arayüzü, bildirimleri veya kablosuz ADB\'yi otomatikleştirebilir. Varsayılan olarak kapalıdır ve bunu istediğiniz zaman Ayarlar\'dan değiştirebilirsiniz.</string>
+    <string name="mcp_opt_in_android_description">MAHDI CODE, isteğe bağlı and-code-android MCP sunucusunu içerir; böylece kodlama ajanları cihaz bilgisini inceleyebilir, panoyu okuyabilir, uygulama başlatabilir ve (işletim sistemi izinlerini de verdiğinizde) arayüzü, bildirimleri veya kablosuz ADB\'yi otomatikleştirebilir. Varsayılan olarak kapalıdır ve bunu istediğiniz zaman Ayarlar\'dan değiştirebilirsiniz.</string>
     <string name="android_apk_install_title">APK kurulumuna izin ver</string>
     <string name="android_apk_install_subtitle">Ajanların Kablosuz Hata Ayıklama üzerinden APK\'ları bu cihaza yüklemesine izin verir. Android bu yüklemeler için herhangi bir onay göstermez, bu nedenle bunu yalnızca ihtiyacınız olduğunda açın. Varsayılan olarak kapalıdır.</string>
     <string name="android_agent_display_title">Ajan uygulamalarını arka planda çalıştır</string>
@@ -1630,12 +1630,12 @@
     <string name="android_agent_display_status_starting">Başlatılıyor…</string>
     <string name="android_agent_display_status_lost">Çalışmıyor: %1$s</string>
     <string name="interrupted_run_title">Bir çalıştırma durduruldu</string>
-    <string name="interrupted_run_body">Android, bir çalıştırma devam ederken AndCode\'u kapattı ve çalıştırma durdu. Konuşmanız kaydedildi: son kaydedilen noktadan devam etmek için o sohbete \"devam et\" yazın.</string>
+    <string name="interrupted_run_body">Android, bir çalıştırma devam ederken MAHDI CODE\'u kapattı ve çalıştırma durdu. Konuşmanız kaydedildi: son kaydedilen noktadan devam etmek için o sohbete \"devam et\" yazın.</string>
     <string name="interrupted_run_reason_low_memory">Neden: cihazın belleği yetersizdi.</string>
     <string name="interrupted_run_reason_killed">Sebep: Android kaynakları boşaltmak için uygulamayı durdurdu.</string>
     <string name="interrupted_run_reason_crash">Sebep: uygulama çöktü.</string>
     <string name="interrupted_run_reason_not_responding">Neden: uygulama yanıt vermeyi durdurdu.</string>
-    <string name="interrupted_run_tip">Bunu önlemek için uzun çalıştırmalar sırasında AndCode\'u ekranda tutun (bölünmüş ekran çalışır), özellikle başka uygulamalar yüklenirken, ve pil optimizasyonu ile \"uyuyan uygulamalar\" dışında tutun.</string>
+    <string name="interrupted_run_tip">Bunu önlemek için uzun çalıştırmalar sırasında MAHDI CODE\'u ekranda tutun (bölünmüş ekran çalışır), özellikle başka uygulamalar yüklenirken, ve pil optimizasyonu ile \"uyuyan uygulamalar\" dışında tutun.</string>
     <string name="interrupted_run_ok">Anladım</string>
     <string name="claude_import_terminal_sessions_title">Terminal oturumlarını içe aktar</string>
     <string name="claude_import_terminal_sessions_subtitle">Terminalde başlatılan Claude Code sohbetleri içe aktarmak için çekmecede bir eylem gösterin</string>
@@ -1682,7 +1682,7 @@
     <string name="diagnostics_model">Model</string>
     <string name="diagnostics_android">Android</string>
     <string name="diagnostics_share_button">Tanılamayı paylaş</string>
-    <string name="diagnostics_share_subject">AndCode tanılama bilgileri</string>
+    <string name="diagnostics_share_subject">MAHDI CODE tanılama bilgileri</string>
 
     <string name="codex_hooks_title">Codex kancaları</string>
     <string name="codex_hooks_review_hint">Bu projenin terminalinde %1$s komutunu çalıştırın ve kancaları gözden geçirmek veya güveni değiştirmek için %2$s kullanın.</string>
@@ -1764,4 +1764,14 @@
     <string name="provider_custom_optional_identity">Kimlik (isteğe bağlı — URL\'den doldurulur)</string>
     <string name="provider_custom_connect_action">Bağlan ve Test Et</string>
     <string name="select_all">Tümünü seç</string>
+
+    <string name="project_status_auto_agent_failover">Tüm sağlayıcılar tükendiğinde otomatik ajan değiştir</string>
+    <string name="project_status_failover_stats">Geçiş: %1$d · Sağlayıcı: %2$d · Model: %3$d · Ajan: %4$d</string>
+    <string name="project_status_failover_reset">Yük devretme beklemelerini sıfırla</string>
+    <string name="failover_switched_model_toast">Otomatik geçiş: %1$s (#%2$d)</string>
+    <string name="failover_switched_agent_toast">%1$s ajanına otomatik geçiliyor (#%2$d)</string>
+    <string name="skills_library_title">Yerleşik Beceriler ve Güçler</string>
+    <string name="skills_library_appended">Beceri eklendi: %1$s</string>
+    <string name="skills_search_hint">Beceri ara…</string>
+    <string name="skills_add_action">Ekle</string>
 </resources>

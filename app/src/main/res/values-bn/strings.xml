@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CODE MAHDI</string>
+    <string name="app_name">MAHDI CODE</string>
     <string name="unofficial_client">অফিশিয়াল নয় এমন ওপেন-সোর্স ক্লায়েন্ট</string>
     <string name="nav_home">হোম</string>
     <string name="nav_chat">চ্যাট</string>
@@ -95,7 +95,7 @@
     <string name="workspace_folder_picker_select">এই ফোল্ডারটি ব্যবহার করুন</string>
     <string name="workspace_folder_picker_unavailable">প্রথমে অন-ডিভাইস রানটাইম সেট আপ করুন — ব্রাউজ করার মতো কোনো এনভায়রনমেন্ট এখনো নেই।</string>
     <string name="workspace_device_storage_row">ডিভাইসের ফাইলে অ্যাক্সেস অ্যালাউ করুন</string>
-    <string name="workspace_device_storage_hint">AndCode শুধুমাত্র নিজের ফোল্ডারগুলো দেখতে পারে। ফোনে আগে থেকেই থাকা ফাইলগুলো খুলতে সব-ফাইলের অ্যাক্সেস অ্যালাউ করুন।</string>
+    <string name="workspace_device_storage_hint">MAHDI CODE শুধুমাত্র নিজের ফোল্ডারগুলো দেখতে পারে। ফোনে আগে থেকেই থাকা ফাইলগুলো খুলতে সব-ফাইলের অ্যাক্সেস অ্যালাউ করুন।</string>
     <string name="recent_sessions">সাম্প্রতিক সেশন</string>
     <string name="view_all">সবগুলো দেখুন</string>
     <string name="no_sessions">এখনো কোনো সেশন নেই</string>
@@ -225,7 +225,7 @@
     <string name="floating_todo_overlay_row">ভাসমান টোডো ওভারলে</string>
     <string name="floating_todo_overlay_row_description">একটি চ্যাট চলার সময় এজেন্টের কাজের তালিকা অন্য অ্যাপের উপরে ভাসমান কার্ড হিসেবে দৃশ্যমান রাখে, যাতে এজেন্ট অ্যাপ বদলালেও অগ্রগতি স্ক্রিনে থাকে। অন্য অ্যাপের উপরে আঁকার অনুমতি প্রয়োজন।</string>
     <string name="floating_todo_overlay_rationale_title">অন্য অ্যাপের উপরে আঁকার অনুমতি দেবেন?</string>
-    <string name="floating_todo_overlay_rationale_body">একটি চ্যাট চলার সময় ভাসমান টোডো ওভারলে অন্য অ্যাপের উপরে দৃশ্যমান থাকে, যাতে আপনি AndCode-এ না থেকেও এজেন্টের কাজের তালিকা অনুসরণ করতে পারেন। AndCode শুধু কার্ডটি আঁকে; এটি প্রদর্শিত থাকাকালে কিছু সংগ্রহ করে না। Android সিস্টেম সেটিংসে এই অনুমতি দেওয়ার জন্য বলবে।</string>
+    <string name="floating_todo_overlay_rationale_body">একটি চ্যাট চলার সময় ভাসমান টোডো ওভারলে অন্য অ্যাপের উপরে দৃশ্যমান থাকে, যাতে আপনি MAHDI CODE-এ না থেকেও এজেন্টের কাজের তালিকা অনুসরণ করতে পারেন। MAHDI CODE শুধু কার্ডটি আঁকে; এটি প্রদর্শিত থাকাকালে কিছু সংগ্রহ করে না। Android সিস্টেম সেটিংসে এই অনুমতি দেওয়ার জন্য বলবে।</string>
     <string name="floating_todo_overlay_rationale_action">অনুমতি সেটিংস খুলুন</string>
     <string name="floating_todo_overlay_permission_row">অন্য অ্যাপের উপরে আঁকুন</string>
     <string name="floating_todo_overlay_permission_not_granted">দেওয়া হয়নি</string>
@@ -395,8 +395,8 @@
     <string name="speech_error_audio">অডিও ত্রুটি</string>
     <string name="speech_error_client">ক্লায়েন্ট ত্রুটি</string>
     <string name="speech_error_permissions">মাইক্রোফোন অনুমতি (RECORD_AUDIO) নেই</string>
-    <string name="speech_error_permissions_recognizer_rejected">AndCode-কে মাইক্রোফোন অনুমতি দেওয়া হয়েছে, কিন্তু ভয়েস রিকগনিশন পরিষেবা (%1$s) ভয়েস ইনপুট প্রত্যাখ্যান করেছে। ওই পরিষেবার জন্য মাইক্রোফোন অ্যাক্সেস অনুমোদন করুন, অথবা Android সেটিংসে অন্য ভয়েস ইনপুট পরিষেবা বেছে নিন।</string>
-    <string name="speech_error_permissions_self_recognizer">AndCode হল Android-এর ডিফল্ট ভয়েস রিকগনিশন পরিষেবা, তাই ভয়েস ইনপুট AndCode নিজেই পরিচালনা করবে, যার কোনো স্পিচ রিকগনিশন ইঞ্জিন নেই। Android সেটিংসে অন্য ভয়েস ইনপুট পরিষেবা বেছে নিন।</string>
+    <string name="speech_error_permissions_recognizer_rejected">MAHDI CODE-কে মাইক্রোফোন অনুমতি দেওয়া হয়েছে, কিন্তু ভয়েস রিকগনিশন পরিষেবা (%1$s) ভয়েস ইনপুট প্রত্যাখ্যান করেছে। ওই পরিষেবার জন্য মাইক্রোফোন অ্যাক্সেস অনুমোদন করুন, অথবা Android সেটিংসে অন্য ভয়েস ইনপুট পরিষেবা বেছে নিন।</string>
+    <string name="speech_error_permissions_self_recognizer">MAHDI CODE হল Android-এর ডিফল্ট ভয়েস রিকগনিশন পরিষেবা, তাই ভয়েস ইনপুট MAHDI CODE নিজেই পরিচালনা করবে, যার কোনো স্পিচ রিকগনিশন ইঞ্জিন নেই। Android সেটিংসে অন্য ভয়েস ইনপুট পরিষেবা বেছে নিন।</string>
     <string name="speech_error_permission_permanently_denied">মাইক্রোফোন অনুমতি (RECORD_AUDIO) স্থায়ীভাবে অস্বীকার করা হয়েছে। ভয়েস ইনপুট ব্যবহার করতে Android সেটিংসে এটি অনুমোদন করুন।</string>
     <string name="speech_error_open_recognizer_settings">মাইক্রোফোন সেটিংস খুলুন</string>
     <string name="speech_error_network">নেটওয়ার্ক ত্রুটি</string>
@@ -659,12 +659,12 @@
     <string name="agent_instructions_label">আপনার নির্দেশনা</string>
     <string name="agent_instructions_hint">যেমন: সংক্ষিপ্ত উত্তর পছন্দ করুন, এবং শেষ করার আগে টেস্ট চালান।</string>
     <string name="agent_instructions_save">সংরক্ষণ</string>
-    <string name="agent_instructions_builtin_title">বিল্ট-ইন AndCode কনটেক্সট (রিড-অনলি)</string>
+    <string name="agent_instructions_builtin_title">বিল্ট-ইন MAHDI CODE কনটেক্সট (রিড-অনলি)</string>
     <string name="agent_instructions_saved">সেভ হয়েছে। নতুন নিয়ম এজেন্ট পরেরবার চালু হলে কার্যকর হবে।</string>
     <string name="project_actions_malformed_title">Actions ফাইল পড়া যাচ্ছে না</string>
     <string name="project_actions_malformed_desc">.and-code/actions.json দেখুন</string>
     <string name="project_actions_trust_title">এই প্রজেক্টের অ্যাকশন বিশ্বাস করবেন?</string>
-    <string name="project_actions_trust_body">এই কমান্ডগুলো AndCode থেকে নয়, %2$s-এর %1$s থেকে আসছে। প্রজেক্টটি বিশ্বাস করলেই এগুলো চালান। ফাইল বদলালেই AndCode আবার জিজ্ঞেস করবে।</string>
+    <string name="project_actions_trust_body">এই কমান্ডগুলো MAHDI CODE থেকে নয়, %2$s-এর %1$s থেকে আসছে। প্রজেক্টটি বিশ্বাস করলেই এগুলো চালান। ফাইল বদলালেই MAHDI CODE আবার জিজ্ঞেস করবে।</string>
     <string name="project_actions_trust_accept">বিশ্বাস করুন ও চালান</string>
     <string name="project_actions_trust_scroll_hint">বিশ্বাস করার আগে সব কমান্ড পড়তে একদম শেষ পর্যন্ত স্ক্রল করুন।</string>
     <string name="project_actions_confirm_title">“%1$s” চালাবেন?</string>
@@ -725,7 +725,7 @@
     <string name="mcp_environment_hint">এনভায়রনমেন্ট ভেরিয়েবল (প্রতি লাইনে একটি, NAME=value)</string>
     <string name="mcp_invalid_environment">প্রতিটি ভেরিয়েবলের একটি নাম দরকার, যেমন API_KEY=abc123। এই লাইনটি দেখুন: %1$s</string>
     <string name="mcp_remove_confirm_title">%1$s সরাবেন?</string>
-    <string name="mcp_remove_confirm_body">AndCode এটি OpenCode-এর সেটিংস থেকে মুছে দেয়, তাই রিস্টার্টের পরেও এটি ফিরে আসবে না।</string>
+    <string name="mcp_remove_confirm_body">MAHDI CODE এটি OpenCode-এর সেটিংস থেকে মুছে দেয়, তাই রিস্টার্টের পরেও এটি ফিরে আসবে না।</string>
     <string name="mcp_settings_row">MCP সার্ভার</string>
     <string name="server_info_title">সার্ভারের তথ্য</string>
     <string name="server_info_config_saved">কনফিগ সেভ হয়েছে</string>
@@ -740,10 +740,10 @@
     <string name="server_info_import_review">পর্যালোচনা</string>
     <string name="server_info_import_confirm_title">এই কনফিগ ইমপোর্ট করবেন?</string>
     <string name="server_info_import_apply">ইমপোর্ট</string>
-    <string name="server_info_import_nothing">এই কনফিগে ইমপোর্ট করার মতো কিছু নেই। প্রোভাইডার ও মডেল সেটিংস এবং AndCode-এর নিজস্ব MCP সার্ভার যেমন আছে তেমনই থাকবে।</string>
+    <string name="server_info_import_nothing">এই কনফিগে ইমপোর্ট করার মতো কিছু নেই। প্রোভাইডার ও মডেল সেটিংস এবং MAHDI CODE-এর নিজস্ব MCP সার্ভার যেমন আছে তেমনই থাকবে।</string>
     <string name="server_info_import_adds">যুক্ত হবে: %1$s</string>
     <string name="server_info_import_replaced">আগে থেকে সেট করা, বদলে যাবে: %1$s</string>
-    <string name="server_info_import_skipped">AndCode-এ যেমন আছে তেমনই থাকবে: %1$s</string>
+    <string name="server_info_import_skipped">MAHDI CODE-এ যেমন আছে তেমনই থাকবে: %1$s</string>
     <string name="server_info_import_invalid">এটি বৈধ কনফিগ নয়: %1$s</string>
     <string name="server_info_no_providers">কোনো প্রোভাইডার কনফিগার করা নেই</string>
     <string name="server_info_no_commands">কোনো কাস্টম কমান্ড নেই</string>
@@ -773,7 +773,7 @@
     <string name="state_expanded">প্রসারিত</string>
     <string name="state_collapsed">সংকুচিত</string>
     <string name="cd_search">খুঁজুন</string>
-    <string name="cd_app_logo">AndCode</string>
+    <string name="cd_app_logo">MAHDI CODE</string>
     <string name="cd_permission">অনুমতি</string>
     <string name="cd_runtime_type">রানটাইমের ধরন</string>
     <string name="cd_setting">সেটিং</string>
@@ -1168,14 +1168,14 @@
     <string name="antigravity_auth_verifying">যাচাই করা হচ্ছে…</string>
     <string name="antigravity_signed_in">Antigravity-এ সাইন ইন করা হয়েছে</string>
     <string name="claude_pre_auth_dialog_title">অফিশিয়াল Claude Code CLI সাইন-ইন শুরু করুন</string>
-    <string name="claude_pre_auth_dialog_body">AndCode এই ডিভাইসের লিনাক্স এনভায়রনমেন্টের ভেতরে অফিশিয়াল Claude Code CLI চালু করে।\nAnthropic (বা আপনার কনফিগার করা প্রোভাইডার) এর সঙ্গে প্রমাণীকরণ ও যোগাযোগ সম্পূর্ণভাবে অফিশিয়াল Claude Code CLI সামলায়।\nAndCode সাইন-ইনের URL এবং আপনার দেওয়া কোড লোকাল CLI প্রসেসে পৌঁছে দেয়। এটি ফলে পাওয়া OAuth টোকেন Android সেটিংসে কপি করে না, কোনো AndCode সার্ভারে পাঠায় না, বা অন্য কোনো টুলের জন্য পুনরায় ব্যবহার করে না।\nআপনার নিজের ব্যবহারযোগ্য অ্যাকাউন্ট বা প্রোভাইডার কনফিগারেশন দরকার। Anthropic-এর বর্তমান পরিষেবার শর্তাবলি ও প্ল্যানের নিয়ম প্রযোজ্য।</string>
+    <string name="claude_pre_auth_dialog_body">MAHDI CODE এই ডিভাইসের লিনাক্স এনভায়রনমেন্টের ভেতরে অফিশিয়াল Claude Code CLI চালু করে।\nAnthropic (বা আপনার কনফিগার করা প্রোভাইডার) এর সঙ্গে প্রমাণীকরণ ও যোগাযোগ সম্পূর্ণভাবে অফিশিয়াল Claude Code CLI সামলায়।\nAndCode সাইন-ইনের URL এবং আপনার দেওয়া কোড লোকাল CLI প্রসেসে পৌঁছে দেয়। এটি ফলে পাওয়া OAuth টোকেন Android সেটিংসে কপি করে না, কোনো MAHDI CODE সার্ভারে পাঠায় না, বা অন্য কোনো টুলের জন্য পুনরায় ব্যবহার করে না।\nআপনার নিজের ব্যবহারযোগ্য অ্যাকাউন্ট বা প্রোভাইডার কনফিগারেশন দরকার। Anthropic-এর বর্তমান পরিষেবার শর্তাবলি ও প্ল্যানের নিয়ম প্রযোজ্য।</string>
     <string name="antigravity_pre_auth_dialog_title">অফিশিয়াল Antigravity CLI সাইন-ইন শুরু করুন</string>
-    <string name="antigravity_pre_auth_dialog_body">AndCode এই ডিভাইসের লিনাক্স এনভায়রনমেন্টের ভেতরে অফিশিয়াল, অপরিবর্তিত Google Antigravity CLI চালু করে।\nপ্রমাণীকরণ, মডেল অ্যাক্সেস এবং Google-এর সঙ্গে যোগাযোগ সম্পূর্ণভাবে অফিশিয়াল Antigravity CLI সামলায়।\nAndCode Google OAuth টোকেন বের করে না, সংরক্ষণ করে না বা পাঠায় না, এবং OpenCode বা Claude Code-এর মতো অন্য এজেন্টে পুনরায় ব্যবহার করে না।\nআপনার নিজের ব্যবহারযোগ্য Google অ্যাকাউন্ট দরকার। Google Antigravity-এর বর্তমান পরিষেবার শর্তাবলি, অফারের শর্ত ও ব্যবহারের সীমা প্রযোজ্য।</string>
+    <string name="antigravity_pre_auth_dialog_body">MAHDI CODE এই ডিভাইসের লিনাক্স এনভায়রনমেন্টের ভেতরে অফিশিয়াল, অপরিবর্তিত Google Antigravity CLI চালু করে।\nপ্রমাণীকরণ, মডেল অ্যাক্সেস এবং Google-এর সঙ্গে যোগাযোগ সম্পূর্ণভাবে অফিশিয়াল Antigravity CLI সামলায়।\nAndCode Google OAuth টোকেন বের করে না, সংরক্ষণ করে না বা পাঠায় না, এবং OpenCode বা Claude Code-এর মতো অন্য এজেন্টে পুনরায় ব্যবহার করে না।\nআপনার নিজের ব্যবহারযোগ্য Google অ্যাকাউন্ট দরকার। Google Antigravity-এর বর্তমান পরিষেবার শর্তাবলি, অফারের শর্ত ও ব্যবহারের সীমা প্রযোজ্য।</string>
     <string name="pre_auth_dialog_continue">বুঝেছি, চালিয়ে যান</string>
     <string name="risk_warning_title">এটি CLI কী করতে পারবে তা বদলে দেয়</string>
     <string name="risk_warning_full_access_body">এটি চালু করলে অফিশিয়াল CLI আপনাকে আগে না জিজ্ঞেস করেই ফাইল বদলাতে বা কমান্ড চালাতে পারবে।\nPRoot একটি কম্প্যাটিবিলিটি রানটাইম, পূর্ণ নিরাপত্তা স্যান্ডবক্স নয়। গুরুত্বপূর্ণ সব কিছু ব্যাকআপ রাখুন, আর শুধু বিশ্বাসযোগ্য রিপোজিটরি, প্রম্পট ও MCP সার্ভার ব্যবহার করুন।</string>
     <string name="risk_warning_all_files_title">সব ডিভাইস ফাইলে অ্যাক্সেস দেবেন?</string>
-    <string name="risk_warning_all_files_body">এটি অনুমতি দিলে আপনার চালানো এজেন্টরা AndCode-এর নিজের স্টোরেজ নয়, বরং ফোল্ডার পিকারের নাগালে থাকা এই ডিভাইসের যেকোনো ফাইল পড়তে ও বদলাতে পারবে।\nআপনি যে এজেন্ট, প্রম্পট ও MCP সার্ভার ব্যবহার করেন সেগুলো বিশ্বাস করলেই কেবল এটি অনুমতি দিন।</string>
+    <string name="risk_warning_all_files_body">এটি অনুমতি দিলে আপনার চালানো এজেন্টরা MAHDI CODE-এর নিজের স্টোরেজ নয়, বরং ফোল্ডার পিকারের নাগালে থাকা এই ডিভাইসের যেকোনো ফাইল পড়তে ও বদলাতে পারবে।\nআপনি যে এজেন্ট, প্রম্পট ও MCP সার্ভার ব্যবহার করেন সেগুলো বিশ্বাস করলেই কেবল এটি অনুমতি দিন।</string>
     <string name="risk_warning_mcp_server_title">একটি তৃতীয় পক্ষের MCP সার্ভার যোগ করা হচ্ছে</string>
     <string name="risk_warning_mcp_server_body">MCP সার্ভার প্রম্পট, ফাইল ও টুলের আউটপুট পড়তে পারে, আর কিছু সার্ভার আপনার হয়ে কাজও করতে পারে। শুধু বিশ্বাসযোগ্য সার্ভার যোগ করুন।</string>
     <string name="risk_warning_schedule_title">শিডিউল করা ও ব্যাকগ্রাউন্ড রান</string>
@@ -1295,9 +1295,9 @@
     <string name="guest_browser_agent_control_subtitle">অ্যাপের ভেতরের এজেন্টকে ব্রাউজারটি দেয়, যাতে সে আপনার হয়ে ক্লিক ও টাইপ করতে পারে। কাজ দিচ্ছেন না হলে এটি বন্ধ রাখুন।</string>
     <string name="android_device_control_title">এজেন্টকে এই Android ডিভাইস নিয়ন্ত্রণ করতে দিন</string>
     <string name="android_device_control_subtitle">বিল্ট-ইন and-code-android MCP সার্ভার চালু করে (ডিভাইসের তথ্য, ক্লিপবোর্ড, অ্যাপ চালু করা, Accessibility দিয়ে UI অটোমেশন, নোটিফিকেশন এবং ওয়্যারলেস ADB ডেভ টুল)। ডিফল্টে বন্ধ।</string>
-    <string name="android_accessibility_service_label">AndCode এজেন্ট UI কন্ট্রোল</string>
-    <string name="android_accessibility_service_description">AndCode সেটিংসে Android ডিভাইস কন্ট্রোল চালু থাকলে স্ক্রিনের লেআউট পড়তে, স্ক্রিনশট নিতে এবং ট্যাপ, সোয়াইপ বা টেক্সট ইনপুট দিতে and-code-android MCP সার্ভার যে ঐচ্ছিক পরিষেবা ব্যবহার করে।</string>
-    <string name="android_notification_listener_label">AndCode এজেন্ট নোটিফিকেশন অ্যাক্সেস</string>
+    <string name="android_accessibility_service_label">MAHDI CODE এজেন্ট UI কন্ট্রোল</string>
+    <string name="android_accessibility_service_description">MAHDI CODE সেটিংসে Android ডিভাইস কন্ট্রোল চালু থাকলে স্ক্রিনের লেআউট পড়তে, স্ক্রিনশট নিতে এবং ট্যাপ, সোয়াইপ বা টেক্সট ইনপুট দিতে and-code-android MCP সার্ভার যে ঐচ্ছিক পরিষেবা ব্যবহার করে।</string>
+    <string name="android_notification_listener_label">MAHDI CODE এজেন্ট নোটিফিকেশন অ্যাক্সেস</string>
     <string name="guest_browser_webview_unavailable">এই ডিভাইসে WebView লোড না হওয়ায় গেস্ট ব্রাউজার চালু হচ্ছে না। Android System WebView আপডেট করলে বা আবার চালু করলে এটি ঠিক হতে পারে।</string>
     <string name="chat_preview_expand">গেস্ট ব্রাউজারে খুলুন</string>
     <string name="chat_preview_close">প্রিভিউ বন্ধ করুন</string>
@@ -1306,7 +1306,7 @@
     <string name="chat_preview_minimize">প্রিভিউ ছোট করুন</string>
     <string name="setup_step_development_tools">ডেভেলপমেন্ট টুল</string>
     <string name="setup_development_tools_description">ডিফল্টে শুধু রানটাইম ইনস্টল করুন, অথবা সম্পূর্ণ ডেভেলপমেন্ট টুলচেইনও অন্তর্ভুক্ত করুন।</string>
-    <string name="setup_required_tools_description">লিনাক্স, নির্বাচিত এজেন্ট, Git এবং AndCode যে সাপোর্ট টুল ব্যবহার করে। এগুলো সবসময় ইনস্টল হয়।</string>
+    <string name="setup_required_tools_description">লিনাক্স, নির্বাচিত এজেন্ট, Git এবং MAHDI CODE যে সাপোর্ট টুল ব্যবহার করে। এগুলো সবসময় ইনস্টল হয়।</string>
     <string name="setup_install_full_development_tools">সম্পূর্ণ ডেভেলপমেন্ট টুল ইনস্টল করুন</string>
     <string name="setup_install_full_development_tools_description">ল্যাঙ্গুয়েজ রানটাইম, কম্পাইলার, বিল্ড টুল, এডিটর ও অন্যান্য ইউটিলিটি যোগ করে। এতে বেশি ডেটা ডাউনলোড হয়।</string>
     <string name="setup_development_tools_settings_hint">এটি এড়িয়ে পরে সেটিংস → লোকাল রানটাইম থেকে সম্পূর্ণ টুলচেইন ইনস্টল করতে পারেন।</string>
@@ -1457,7 +1457,7 @@
     <string name="mcp_opt_in_enable">চালু করুন</string>
     <string name="mcp_opt_in_keep_off">বন্ধ রাখুন</string>
     <string name="mcp_opt_in_android_title">Android ডিভাইস কন্ট্রোল MCP চালু করবেন?</string>
-    <string name="mcp_opt_in_android_description">AndCode-এ ঐচ্ছিক and-code-android MCP সার্ভার থাকে, যাতে কোডিং এজেন্টরা ডিভাইসের তথ্য ও ক্লিপবোর্ড দেখতে, অ্যাপ চালু করতে এবং (OS অনুমতিও দিলে) UI, নোটিফিকেশন বা ওয়্যারলেস ADB অটোমেট করতে পারে। এটি ডিফল্টে বন্ধ এবং সেটিংসে যেকোনো সময় বদলানো যায়।</string>
+    <string name="mcp_opt_in_android_description">MAHDI CODE-এ ঐচ্ছিক and-code-android MCP সার্ভার থাকে, যাতে কোডিং এজেন্টরা ডিভাইসের তথ্য ও ক্লিপবোর্ড দেখতে, অ্যাপ চালু করতে এবং (OS অনুমতিও দিলে) UI, নোটিফিকেশন বা ওয়্যারলেস ADB অটোমেট করতে পারে। এটি ডিফল্টে বন্ধ এবং সেটিংসে যেকোনো সময় বদলানো যায়।</string>
     <string name="android_apk_install_title">APK ইনস্টল করার অনুমতি দিন</string>
     <string name="android_apk_install_subtitle">ওয়্যারলেস ডিবাগিংয়ের মাধ্যমে এজেন্টদের এই ডিভাইসে APK ইনস্টল করতে দেয়। এই ইনস্টলগুলোতে Android কোনো নিশ্চিতকরণ দেখায় না, তাই যতক্ষণ দরকার ততক্ষণই এটি চালু রাখুন। ডিফল্টে বন্ধ।</string>
     <string name="android_agent_display_title">এজেন্টের অ্যাপ ব্যাকগ্রাউন্ডে চালান</string>
@@ -1469,12 +1469,12 @@
     <string name="android_agent_display_status_starting">শুরু হচ্ছে…</string>
     <string name="android_agent_display_status_lost">চলছে না: %1$s</string>
     <string name="interrupted_run_title">একটি রান থামানো হয়েছে</string>
-    <string name="interrupted_run_body">রান চলার সময় Android AndCode বন্ধ করেছে, তাই রানটি থেমে গেছে। আপনার কথোপকথন সেভ আছে: শেষ সেভ হওয়া জায়গা থেকে শুরু করতে সেই চ্যাটে \"continue\" পাঠান।</string>
+    <string name="interrupted_run_body">রান চলার সময় Android MAHDI CODE বন্ধ করেছে, তাই রানটি থেমে গেছে। আপনার কথোপকথন সেভ আছে: শেষ সেভ হওয়া জায়গা থেকে শুরু করতে সেই চ্যাটে \"continue\" পাঠান।</string>
     <string name="interrupted_run_reason_low_memory">কারণ: ডিভাইসে মেমরি কম ছিল।</string>
     <string name="interrupted_run_reason_killed">কারণ: রিসোর্স খালি করতে Android অ্যাপটি বন্ধ করেছে।</string>
     <string name="interrupted_run_reason_crash">কারণ: অ্যাপটি ক্র্যাশ করেছে।</string>
     <string name="interrupted_run_reason_not_responding">কারণ: অ্যাপটি সাড়া দেওয়া বন্ধ করেছে।</string>
-    <string name="interrupted_run_tip">এটি এড়াতে দীর্ঘ রান চলার সময় AndCode স্ক্রিনে খোলা রাখুন (স্প্লিট স্ক্রিনেও কাজ করে), বিশেষ করে অন্য অ্যাপ ইনস্টল করার সময়, আর ব্যাটারি অপটিমাইজেশন ও \"sleeping apps\" থেকে এটি বাদ রাখুন।</string>
+    <string name="interrupted_run_tip">এটি এড়াতে দীর্ঘ রান চলার সময় MAHDI CODE স্ক্রিনে খোলা রাখুন (স্প্লিট স্ক্রিনেও কাজ করে), বিশেষ করে অন্য অ্যাপ ইনস্টল করার সময়, আর ব্যাটারি অপটিমাইজেশন ও \"sleeping apps\" থেকে এটি বাদ রাখুন।</string>
     <string name="interrupted_run_ok">বুঝেছি</string>
     <string name="claude_import_terminal_sessions_title">টার্মিনাল সেশন ইমপোর্ট করুন</string>
     <string name="claude_import_terminal_sessions_subtitle">টার্মিনালে শুরু করা Claude Code চ্যাট ইমপোর্ট করতে ড্রয়ারে একটি অ্যাকশন দেখান</string>
@@ -1589,7 +1589,7 @@
     <string name="diagnostics_model">মডেল</string>
     <string name="diagnostics_android">Android</string>
     <string name="diagnostics_share_button">ডায়াগনস্টিকস শেয়ার করুন</string>
-    <string name="diagnostics_share_subject">AndCode ডায়াগনস্টিকস</string>
+    <string name="diagnostics_share_subject">MAHDI CODE ডায়াগনস্টিকস</string>
 
     <string name="codex_hooks_title">Codex হুক</string>
     <string name="codex_hooks_review_hint">এই প্রকল্পের টার্মিনালে %1$s চালান এবং হুক পর্যালোচনা বা আস্থার অবস্থা বদলাতে %2$s ব্যবহার করুন।</string>
@@ -1671,4 +1671,14 @@
     <string name="provider_custom_optional_identity">পরিচয় (ঐচ্ছিক — URL থেকে স্বয়ংক্রিয়ভাবে পূরণ হয়)</string>
     <string name="provider_custom_connect_action">সংযোগ ও পরীক্ষা</string>
     <string name="select_all">সব নির্বাচন করুন</string>
+
+    <string name="project_status_auto_agent_failover">সব প্রোভাইডার শেষ হলে স্বয়ংক্রিয়ভাবে এজেন্ট পরিবর্তন করুন</string>
+    <string name="project_status_failover_stats">হপ: %1$d · প্রোভাইডার: %2$d · মডেল: %3$d · এজেন্ট: %4$d</string>
+    <string name="project_status_failover_reset">ফেইلওভার কুলডাউন রিসেট করুন</string>
+    <string name="failover_switched_model_toast">স্বয়ংক্রিয়ভাবে %1$s-এ পরিবর্তিত (#%2$d)</string>
+    <string name="failover_switched_agent_toast">স্বয়ংক্রিয়ভাবে %1$s এজেন্টে পরিবর্তিত হচ্ছে (#%2$d)</string>
+    <string name="skills_library_title">বিল্ট-ইন স্কিল ও পাওয়ার লাইব্রেরি</string>
+    <string name="skills_library_appended">স্কিল যোগ হয়েছে: %1$s</string>
+    <string name="skills_search_hint">স্কিল খুঁজুন…</string>
+    <string name="skills_add_action">যোগ করুন</string>
 </resources>

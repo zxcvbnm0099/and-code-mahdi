@@ -89,6 +89,7 @@ data class AppPreferences(
     val backupProviderId: String? = null,
     val backupModelId: String? = null,
     val autoBackupModelFailoverEnabled: Boolean = true,
+    val autoAgentFailoverEnabled: Boolean = true,
 )
 
 class AppPreferencesRepository(
@@ -159,6 +160,7 @@ class AppPreferencesRepository(
                 backupProviderId = settings.backupProviderId,
                 backupModelId = settings.backupModelId,
                 autoBackupModelFailoverEnabled = settings.autoBackupModelFailoverEnabled,
+                autoAgentFailoverEnabled = settings.autoAgentFailoverEnabled,
             ),
         )
     val state: StateFlow<AppPreferences> = mutableState.asStateFlow()
@@ -567,6 +569,11 @@ class AppPreferencesRepository(
     fun setAutoBackupModelFailoverEnabled(enabled: Boolean) {
         settings.autoBackupModelFailoverEnabled = enabled
         mutableState.update { it.copy(autoBackupModelFailoverEnabled = enabled) }
+    }
+
+    fun setAutoAgentFailoverEnabled(enabled: Boolean) {
+        settings.autoAgentFailoverEnabled = enabled
+        mutableState.update { it.copy(autoAgentFailoverEnabled = enabled) }
     }
 }
 

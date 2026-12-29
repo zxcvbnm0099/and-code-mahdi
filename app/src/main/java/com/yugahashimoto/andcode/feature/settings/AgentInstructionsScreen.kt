@@ -32,6 +32,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -59,6 +60,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yugahashimoto.andcode.R
+import com.yugahashimoto.andcode.core.skills.BuiltInSkill
+import com.yugahashimoto.andcode.core.skills.BuiltInSkillsCatalog
+import com.yugahashimoto.andcode.core.skills.SkillCategory
 import com.yugahashimoto.andcode.core.util.ModeAgentMarkdownCleaner
 import com.yugahashimoto.andcode.data.settings.CustomPromptImportResult
 import com.yugahashimoto.andcode.data.settings.CustomPromptRepository
@@ -416,6 +420,21 @@ fun AgentInstructionsScreen(
             }
 
             item {
+                BuiltInSkillsLibraryCard(
+                    onAppendSkill = { skill ->
+                        draft = BuiltInSkillsCatalog.appendSkill(draft, skill)
+                        draftSource = CustomPromptSource.MANUAL.id
+                        statusError = null
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                context.getString(R.string.skills_library_appended, skill.title(isArabicLocale(context))),
+                            )
+                        }
+                    },
+                )
+            }
+
+            item {
                 OutlinedTextField(
                     value = draft,
                     onValueChange = {
@@ -672,6 +691,89 @@ private fun ModeAgentPresetChip(
         leadingIcon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
     )
 }
+
+@Composable
+private fun BuiltInSkillsLibraryCard(onAppendSkill: (BuiltInSkill) -> Unit) {
+    val context = LocalContext.current
+    val isArabic = isArabicLocale(context)
+    var selectedCategory by remember { mutableStateOf<SkillCategory?>(null) }
+    var search by rememberSaveable { mutableStateOf("") }
+    val skills = remember(selectedCategory, search) { BuiltInSkillsCatalog.filter(selectedCategory, search) }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        tonalElevation = 1.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.skills_library_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            OutlinedTextField(
+                value = search,
+                onValueChange = { search = it },
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.skills_search_hint)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                FilterChip(
+                    selected = selectedCategory == null,
+                    onClick = { selectedCategory = null },
+                    label = { Text(if (isArabic) "الكل" else "All", maxLines = 1) },
+                )
+                SkillCategory.entries.forEach { cat ->
+                    FilterChip(
+                        selected = selectedCategory == cat,
+                        onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
+                        label = { Text(cat.label(isArabic), maxLines = 1) },
+                    )
+                }
+            }
+            skills.forEach { skill ->
+                BuiltInSkillRow(skill = skill, isArabic = isArabic, onAppend = { onAppendSkill(skill) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun BuiltInSkillRow(
+    skill: BuiltInSkill,
+    isArabic: Boolean,
+    onAppend: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(skill.title(isArabic), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    skill.summary(isArabic),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            TextButton(onClick = onAppend) {
+                Text(stringResource(R.string.skills_add_action), maxLines = 1)
+            }
+        }
+    }
+}
+
+private fun isArabicLocale(context: Context): Boolean = context.resources.configuration.locales.get(0)?.language == "ar"
 
 private fun formatByteCount(bytes: Long): String =
     when {

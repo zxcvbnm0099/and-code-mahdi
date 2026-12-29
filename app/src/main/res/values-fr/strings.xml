@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CODE MAHDI</string>
+    <string name="app_name">MAHDI CODE</string>
     <string name="unofficial_client">Client open source non officiel</string>
 
     <string name="nav_home">Accueil</string>
@@ -128,7 +128,7 @@
     <string name="workspace_folder_picker_select">Utiliser ce dossier</string>
     <string name="workspace_folder_picker_unavailable">Configurez d\'abord l\'environnement sur l\'appareil : il n\'y a encore rien à parcourir.</string>
     <string name="workspace_device_storage_row">Autoriser l\'accès aux fichiers de l\'appareil</string>
-    <string name="workspace_device_storage_hint">AndCode ne voit que ses propres dossiers. Autorisez l\'accès à tous les fichiers pour ouvrir ceux qui se trouvent déjà sur votre téléphone.</string>
+    <string name="workspace_device_storage_hint">MAHDI CODE ne voit que ses propres dossiers. Autorisez l\'accès à tous les fichiers pour ouvrir ceux qui se trouvent déjà sur votre téléphone.</string>
 
     <string name="recent_sessions">Sessions récentes</string>
     <string name="view_all">Voir tout</string>
@@ -292,7 +292,7 @@
     <string name="floating_todo_overlay_row">Superposition flottante des tâches</string>
     <string name="floating_todo_overlay_row_description">Garde la liste des tâches de l\'agent visible sous forme de carte flottante au-dessus des autres applications pendant l\'exécution d\'un chat, afin que la progression reste à l\'écran lorsque l\'agent change d\'application. Nécessite l\'autorisation d\'affichage par-dessus les autres applications.</string>
     <string name="floating_todo_overlay_rationale_title">Autoriser l\'affichage par-dessus les autres applications ?</string>
-    <string name="floating_todo_overlay_rationale_body">La superposition flottante des tâches reste visible au-dessus des autres applications pendant l\'exécution d\'un chat, vous pouvez ainsi suivre la liste des tâches de l\'agent sans rester dans AndCode. AndCode dessine uniquement la carte et ne collecte rien tant qu\'elle est affichée. Android vous demandera d\'accorder cette autorisation dans les paramètres système.</string>
+    <string name="floating_todo_overlay_rationale_body">La superposition flottante des tâches reste visible au-dessus des autres applications pendant l\'exécution d\'un chat, vous pouvez ainsi suivre la liste des tâches de l\'agent sans rester dans MAHDI CODE. MAHDI CODE dessine uniquement la carte et ne collecte rien tant qu\'elle est affichée. Android vous demandera d\'accorder cette autorisation dans les paramètres système.</string>
     <string name="floating_todo_overlay_rationale_action">Ouvrir les paramètres d\'autorisation</string>
     <string name="floating_todo_overlay_permission_row">Affichage par-dessus les autres applications</string>
     <string name="floating_todo_overlay_permission_not_granted">Non accordée</string>
@@ -468,8 +468,8 @@
     <string name="speech_error_audio">Erreur audio</string>
     <string name="speech_error_client">Erreur client</string>
     <string name="speech_error_permissions">L\'autorisation du microphone (RECORD_AUDIO) est manquante</string>
-    <string name="speech_error_permissions_recognizer_rejected">L\'autorisation du microphone est accordée à AndCode, mais le service de reconnaissance vocale (%1$s) a refusé la saisie vocale. Autorisez l\'accès au microphone pour ce service, ou choisissez un autre service de saisie vocale dans les paramètres Android.</string>
-    <string name="speech_error_permissions_self_recognizer">AndCode est le service de reconnaissance vocale par défaut d\'Android, donc la saisie vocale serait gérée par AndCode lui-même, qui n\'a pas de moteur de reconnaissance vocale. Choisissez un autre service de saisie vocale dans les paramètres Android.</string>
+    <string name="speech_error_permissions_recognizer_rejected">L\'autorisation du microphone est accordée à MAHDI CODE, mais le service de reconnaissance vocale (%1$s) a refusé la saisie vocale. Autorisez l\'accès au microphone pour ce service, ou choisissez un autre service de saisie vocale dans les paramètres Android.</string>
+    <string name="speech_error_permissions_self_recognizer">MAHDI CODE est le service de reconnaissance vocale par défaut d\'Android, donc la saisie vocale serait gérée par MAHDI CODE lui-même, qui n\'a pas de moteur de reconnaissance vocale. Choisissez un autre service de saisie vocale dans les paramètres Android.</string>
     <string name="speech_error_permission_permanently_denied">L\'autorisation du microphone (RECORD_AUDIO) a été refusée définitivement. Autorisez-la dans les paramètres Android pour utiliser la saisie vocale.</string>
     <string name="speech_error_open_recognizer_settings">Ouvrir les paramètres du microphone</string>
     <string name="speech_error_network">Erreur réseau</string>
@@ -731,12 +731,12 @@
     <string name="agent_instructions_label">Vos instructions</string>
     <string name="agent_instructions_hint">Par exemple : des réponses courtes et lancer les tests avant de terminer.</string>
     <string name="agent_instructions_save">Enregistrer</string>
-    <string name="agent_instructions_builtin_title">Contexte AndCode intégré (lecture seule)</string>
+    <string name="agent_instructions_builtin_title">Contexte MAHDI CODE intégré (lecture seule)</string>
     <string name="agent_instructions_saved">Enregistré. Les nouvelles règles s\'appliquent au prochain démarrage d\'un agent.</string>
     <string name="project_actions_malformed_title">Fichier d\'actions illisible</string>
     <string name="project_actions_malformed_desc">Vérifiez .and-code/actions.json</string>
     <string name="project_actions_trust_title">Faire confiance aux actions de ce projet ?</string>
-    <string name="project_actions_trust_body">Ces commandes viennent de %1$s dans %2$s, et non d\'AndCode. Ne les exécutez que si vous faites confiance à ce projet. AndCode redemandera à chaque modification du fichier.</string>
+    <string name="project_actions_trust_body">Ces commandes viennent de %1$s dans %2$s, et non d\'MAHDI CODE. Ne les exécutez que si vous faites confiance à ce projet. MAHDI CODE redemandera à chaque modification du fichier.</string>
     <string name="project_actions_trust_accept">Faire confiance et exécuter</string>
     <string name="project_actions_trust_scroll_hint">Faites défiler jusqu’en bas pour lire toutes les commandes avant de leur faire confiance.</string>
     <string name="project_actions_confirm_title">Exécuter « %1$s » ?</string>
@@ -805,7 +805,7 @@
     <string name="mcp_environment_hint">Variables d’environnement (une par ligne, NOM=valeur)</string>
     <string name="mcp_invalid_environment">Chaque variable doit avoir un nom, comme API_KEY=abc123. Vérifiez cette ligne : %1$s</string>
     <string name="mcp_remove_confirm_title">Supprimer %1$s ?</string>
-    <string name="mcp_remove_confirm_body">AndCode le supprime des paramètres d\'OpenCode : il ne reviendra pas après un redémarrage.</string>
+    <string name="mcp_remove_confirm_body">MAHDI CODE le supprime des paramètres d\'OpenCode : il ne reviendra pas après un redémarrage.</string>
     <string name="mcp_settings_row">Serveurs MCP</string>
 
     <string name="server_info_title">Informations du serveur</string>
@@ -821,10 +821,10 @@
     <string name="server_info_import_review">Vérifier</string>
     <string name="server_info_import_confirm_title">Importer cette configuration ?</string>
     <string name="server_info_import_apply">Importer</string>
-    <string name="server_info_import_nothing">Rien dans cette configuration ne peut être importé. Les réglages de fournisseur et de modèle et les serveurs MCP propres à AndCode restent tels quels.</string>
+    <string name="server_info_import_nothing">Rien dans cette configuration ne peut être importé. Les réglages de fournisseur et de modèle et les serveurs MCP propres à MAHDI CODE restent tels quels.</string>
     <string name="server_info_import_adds">Fusionné : %1$s</string>
     <string name="server_info_import_replaced">Déjà défini et remplacé : %1$s</string>
-    <string name="server_info_import_skipped">Conservé tel quel dans AndCode : %1$s</string>
+    <string name="server_info_import_skipped">Conservé tel quel dans MAHDI CODE : %1$s</string>
     <string name="server_info_import_invalid">Ce n’est pas une configuration valide : %1$s</string>
     <string name="server_info_no_providers">Aucun fournisseur configuré</string>
     <string name="server_info_no_commands">Aucune commande personnalisée</string>
@@ -869,7 +869,7 @@
     <string name="state_expanded">Développé</string>
     <string name="state_collapsed">Réduit</string>
     <string name="cd_search">Rechercher</string>
-    <string name="cd_app_logo">AndCode</string>
+    <string name="cd_app_logo">MAHDI CODE</string>
     <string name="cd_permission">Autorisation</string>
     <string name="cd_runtime_type">Type d\'environnement</string>
     <string name="cd_setting">Paramètre</string>
@@ -1258,14 +1258,14 @@
     <string name="antigravity_auth_verifying">Vérification…</string>
     <string name="antigravity_signed_in">Connecté à Antigravity</string>
     <string name="claude_pre_auth_dialog_title">Démarrer la connexion officielle à la CLI Claude Code</string>
-    <string name="claude_pre_auth_dialog_body">AndCode démarre la CLI officielle Claude Code dans l\'environnement Linux de cet appareil.\n\nL\'authentification et la communication avec Anthropic (ou le fournisseur que vous avez configuré) sont entièrement gérées par la CLI officielle Claude Code.\n\nAndCode transmet l\'URL de connexion et le code que vous saisissez au processus CLI local. Il ne copie pas le jeton OAuth obtenu dans les paramètres Android, ne l\'envoie pas à un serveur AndCode et ne le réutilise pour aucun autre outil.\n\nVous avez besoin de votre propre compte ou configuration de fournisseur utilisable. Les conditions d\'utilisation et de forfait actuelles d\'Anthropic s\'appliquent.</string>
+    <string name="claude_pre_auth_dialog_body">MAHDI CODE démarre la CLI officielle Claude Code dans l\'environnement Linux de cet appareil.\n\nL\'authentification et la communication avec Anthropic (ou le fournisseur que vous avez configuré) sont entièrement gérées par la CLI officielle Claude Code.\n\nAndCode transmet l\'URL de connexion et le code que vous saisissez au processus CLI local. Il ne copie pas le jeton OAuth obtenu dans les paramètres Android, ne l\'envoie pas à un serveur MAHDI CODE et ne le réutilise pour aucun autre outil.\n\nVous avez besoin de votre propre compte ou configuration de fournisseur utilisable. Les conditions d\'utilisation et de forfait actuelles d\'Anthropic s\'appliquent.</string>
     <string name="antigravity_pre_auth_dialog_title">Démarrer la connexion officielle à la CLI Antigravity</string>
-    <string name="antigravity_pre_auth_dialog_body">AndCode démarre la CLI officielle et non modifiée Google Antigravity dans l\'environnement Linux de cet appareil.\n\nL\'authentification, l\'accès aux modèles et la communication avec Google sont entièrement gérés par la CLI officielle Antigravity.\n\nAndCode n\'extrait, ne stocke ni ne transmet les jetons OAuth Google, et ne les réutilise pas pour d\'autres agents comme OpenCode ou Claude Code.\n\nVous avez besoin de votre propre compte Google utilisable. Les conditions d\'utilisation, conditions d\'offre et limites d\'usage actuelles de Google Antigravity s\'appliquent.</string>
+    <string name="antigravity_pre_auth_dialog_body">MAHDI CODE démarre la CLI officielle et non modifiée Google Antigravity dans l\'environnement Linux de cet appareil.\n\nL\'authentification, l\'accès aux modèles et la communication avec Google sont entièrement gérés par la CLI officielle Antigravity.\n\nAndCode n\'extrait, ne stocke ni ne transmet les jetons OAuth Google, et ne les réutilise pas pour d\'autres agents comme OpenCode ou Claude Code.\n\nVous avez besoin de votre propre compte Google utilisable. Les conditions d\'utilisation, conditions d\'offre et limites d\'usage actuelles de Google Antigravity s\'appliquent.</string>
     <string name="pre_auth_dialog_continue">Compris, continuer</string>
     <string name="risk_warning_title">Cela modifie ce que la CLI peut faire</string>
     <string name="risk_warning_full_access_body">Activer ce réglage permet à la CLI officielle de modifier des fichiers ou d\'exécuter des commandes sans vous demander votre accord au préalable.\n\nPRoot est un environnement de compatibilité, pas un sandbox de sécurité complet. Sauvegardez tout ce qui est important et n\'utilisez que des dépôts, prompts et serveurs MCP de confiance.</string>
     <string name="risk_warning_all_files_title">Autoriser l\'accès à tous les fichiers de l\'appareil ?</string>
-    <string name="risk_warning_all_files_body">Accorder ceci permet aux agents que vous exécutez de lire et modifier tout fichier accessible depuis le sélecteur de dossiers sur cet appareil, pas seulement le stockage propre d\'AndCode.\n\nN\'accordez ceci que si vous faites confiance aux agents, prompts et serveurs MCP que vous utilisez avec eux.</string>
+    <string name="risk_warning_all_files_body">Accorder ceci permet aux agents que vous exécutez de lire et modifier tout fichier accessible depuis le sélecteur de dossiers sur cet appareil, pas seulement le stockage propre d\'MAHDI CODE.\n\nN\'accordez ceci que si vous faites confiance aux agents, prompts et serveurs MCP que vous utilisez avec eux.</string>
     <string name="risk_warning_mcp_server_title">Ajout d\'un serveur MCP tiers</string>
     <string name="risk_warning_mcp_server_body">Les serveurs MCP peuvent lire les prompts, fichiers et sorties d\'outils, et certains peuvent effectuer des actions en votre nom. N\'ajoutez que des serveurs de confiance.</string>
     <string name="risk_warning_schedule_title">Exécutions planifiées et en arrière-plan</string>
@@ -1416,7 +1416,7 @@
     <string name="chat_preview_minimize">Réduire l\'aperçu</string>
     <string name="setup_step_development_tools">Outils de développement</string>
     <string name="setup_development_tools_description">Installe uniquement le nécessaire par défaut, ou incluez la chaîne complète d’outils.</string>
-    <string name="setup_required_tools_description">Linux, les agents sélectionnés, Git et les outils requis par AndCode. Ils sont toujours installés.</string>
+    <string name="setup_required_tools_description">Linux, les agents sélectionnés, Git et les outils requis par MAHDI CODE. Ils sont toujours installés.</string>
     <string name="setup_install_full_development_tools">Installer tous les outils de développement</string>
     <string name="setup_install_full_development_tools_description">Ajoute les runtimes, compilateurs, outils de build, éditeurs et utilitaires. Plus de données seront téléchargées.</string>
     <string name="setup_development_tools_settings_hint">Vous pouvez ignorer cette étape et installer la chaîne complète plus tard dans Paramètres → Environnement local.</string>
@@ -1596,9 +1596,9 @@
     <string name="codex_collab_action_fallback">Action du sous-agent</string>
     <string name="android_device_control_title">Autoriser l\'agent à contrôler cet appareil Android (MCP)</string>
     <string name="android_device_control_subtitle">Active le serveur MCP intégré and-code-android (infos appareil, presse-papiers, lancement d\'apps, automatisation UI via Accessibilité, notifications et outils ADB sans fil). Désactivé par défaut.</string>
-    <string name="android_accessibility_service_label">Contrôle UI de l\'agent AndCode</string>
-    <string name="android_accessibility_service_description">Service optionnel utilisé par le serveur MCP and-code-android pour lire l\'écran, prendre des captures d\'écran et effectuer des appuis, balayages ou saisies lorsque le contrôle Android est activé dans les paramètres d\'AndCode.</string>
-    <string name="android_notification_listener_label">Accès aux notifications de l\'agent AndCode</string>
+    <string name="android_accessibility_service_label">Contrôle UI de l\'agent MAHDI CODE</string>
+    <string name="android_accessibility_service_description">Service optionnel utilisé par le serveur MCP and-code-android pour lire l\'écran, prendre des captures d\'écran et effectuer des appuis, balayages ou saisies lorsque le contrôle Android est activé dans les paramètres d\'MAHDI CODE.</string>
+    <string name="android_notification_listener_label">Accès aux notifications de l\'agent MAHDI CODE</string>
     <string name="android_accessibility_settings_row">Paramètres d\'accessibilité Android (contrôle UI)</string>
     <string name="android_notification_access_settings_row">Paramètres d\'accès aux notifications Android</string>
     <string name="android_control_status_granted">Autorisé</string>
@@ -1612,7 +1612,7 @@
     <string name="mcp_opt_in_enable">Activer</string>
     <string name="mcp_opt_in_keep_off">Laisser désactivé</string>
     <string name="mcp_opt_in_android_title">Activer le MCP de contrôle Android ?</string>
-    <string name="mcp_opt_in_android_description">AndCode inclut le serveur MCP optionnel and-code-android permettant aux agents de lire les infos de l\'appareil, le presse-papiers, lancer des apps et (si vous accordez aussi les autorisations système) automatiser l\'interface, les notifications ou ADB sans fil. Désactivé par défaut, modifiable à tout moment dans les Paramètres.</string>
+    <string name="mcp_opt_in_android_description">MAHDI CODE inclut le serveur MCP optionnel and-code-android permettant aux agents de lire les infos de l\'appareil, le presse-papiers, lancer des apps et (si vous accordez aussi les autorisations système) automatiser l\'interface, les notifications ou ADB sans fil. Désactivé par défaut, modifiable à tout moment dans les Paramètres.</string>
     <string name="android_apk_install_title">Autoriser l\'installation d\'APK</string>
     <string name="android_apk_install_subtitle">Permet aux agents d\'installer des APK sur cet appareil via le débogage sans fil. Android ne demande aucune confirmation pour ces installations : activez-le seulement quand vous en avez besoin. Désactivé par défaut.</string>
     <string name="android_agent_display_title">Exécuter les applis de l\'agent en arrière-plan</string>
@@ -1624,12 +1624,12 @@
     <string name="android_agent_display_status_starting">Démarrage…</string>
     <string name="android_agent_display_status_lost">Arrêté : %1$s</string>
     <string name="interrupted_run_title">Une exécution a été interrompue</string>
-    <string name="interrupted_run_body">Android a fermé AndCode pendant une exécution, qui s\'est donc arrêtée. Votre conversation est enregistrée : envoyez \"continue\" dans cette discussion pour reprendre au dernier point enregistré.</string>
+    <string name="interrupted_run_body">Android a fermé MAHDI CODE pendant une exécution, qui s\'est donc arrêtée. Votre conversation est enregistrée : envoyez \"continue\" dans cette discussion pour reprendre au dernier point enregistré.</string>
     <string name="interrupted_run_reason_low_memory">Raison : l\'appareil manquait de mémoire.</string>
     <string name="interrupted_run_reason_killed">Raison : Android a arrêté l\'application pour libérer des ressources.</string>
     <string name="interrupted_run_reason_crash">Raison : l\'application a planté.</string>
     <string name="interrupted_run_reason_not_responding">Raison : l\'application ne répondait plus.</string>
-    <string name="interrupted_run_tip">Pour l\'éviter, gardez AndCode à l\'écran pendant les longues exécutions (l\'écran partagé fonctionne), surtout pendant l\'installation d\'autres applications, et excluez-la de l\'optimisation de la batterie et des \"applications en veille\".</string>
+    <string name="interrupted_run_tip">Pour l\'éviter, gardez MAHDI CODE à l\'écran pendant les longues exécutions (l\'écran partagé fonctionne), surtout pendant l\'installation d\'autres applications, et excluez-la de l\'optimisation de la batterie et des \"applications en veille\".</string>
     <string name="interrupted_run_ok">Compris</string>
     <string name="claude_import_terminal_sessions_title">Importer les sessions du terminal</string>
     <string name="claude_import_terminal_sessions_subtitle">Afficher une action dans le tiroir pour importer les discussions Claude Code lancées dans le terminal</string>
@@ -1676,7 +1676,7 @@
     <string name="diagnostics_model">Modèle</string>
     <string name="diagnostics_android">Android</string>
     <string name="diagnostics_share_button">Partager les diagnostics</string>
-    <string name="diagnostics_share_subject">Diagnostics AndCode</string>
+    <string name="diagnostics_share_subject">Diagnostics MAHDI CODE</string>
 
     <string name="codex_hooks_title">Hooks de Codex</string>
     <string name="codex_hooks_review_hint">Exécutez %1$s dans le terminal de ce projet et utilisez %2$s pour examiner les hooks ou modifier leur état de confiance.</string>
@@ -1758,4 +1758,14 @@
     <string name="provider_custom_optional_identity">Identité (facultatif — remplie depuis l\'URL)</string>
     <string name="provider_custom_connect_action">Connecter et tester</string>
     <string name="select_all">Tout sélectionner</string>
+
+    <string name="project_status_auto_agent_failover">Basculer automatiquement d\'agent si tous les fournisseurs sont épuisés</string>
+    <string name="project_status_failover_stats">Sauts : %1$d · Fournisseurs : %2$d · Modèles : %3$d · Agents : %4$d</string>
+    <string name="project_status_failover_reset">Réinitialiser les délais de bascule</string>
+    <string name="failover_switched_model_toast">Bascule auto vers %1$s (#%2$d)</string>
+    <string name="failover_switched_agent_toast">Bascule auto vers l\'agent %1$s (#%2$d)</string>
+    <string name="skills_library_title">Compétences et pouvoirs intégrés</string>
+    <string name="skills_library_appended">Compétence ajoutée : %1$s</string>
+    <string name="skills_search_hint">Rechercher des compétences…</string>
+    <string name="skills_add_action">Ajouter</string>
 </resources>
