@@ -93,6 +93,22 @@ class MainActivity : ComponentActivity() {
                 availableUpdate = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
             }
 
+            LaunchedEffect(Unit) {
+                AppUpdateChecker.manualCheckRequests.collect {
+                    val found = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
+                    if (found != null) {
+                        updateStage = UpdateDialogStage.Idle
+                        availableUpdate = found
+                    } else {
+                        Toast.makeText(
+                            this@MainActivity,
+                            if (isArabic) "أنت تستخدم أحدث إصدار (v${BuildConfig.VERSION_NAME})" else "You're on the latest version (v${BuildConfig.VERSION_NAME})",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
+            }
+
             availableUpdate?.let { release ->
                 AppUpdateDialog(
                     release = release,

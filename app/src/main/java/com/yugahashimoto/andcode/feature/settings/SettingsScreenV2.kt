@@ -390,6 +390,15 @@ fun SettingsScreenV2(
                     title = stringResource(R.string.project_status_title),
                     onClick = onOpenProjectStatus,
                 )
+                SettingsDivider()
+                val isArabicUpdate =
+                    androidx.compose.ui.platform.LocalConfiguration.current.locales.get(0)?.language == "ar"
+                SettingsRow(
+                    icon = Icons.Default.SystemUpdate,
+                    title = if (isArabicUpdate) "فحص التحديث الأخير" else "Check for updates",
+                    value = "v${com.yugahashimoto.andcode.BuildConfig.VERSION_NAME}",
+                    onClick = { com.yugahashimoto.andcode.core.update.AppUpdateChecker.requestManualCheck() },
+                )
             }
 
             SettingsSection(title = stringResource(R.string.section_sessions_settings)) {

@@ -1,6 +1,9 @@
 package com.yugahashimoto.andcode.core.update
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -24,6 +27,12 @@ object AppUpdateChecker {
     private const val CONNECT_TIMEOUT_MS = 8_000
     private const val READ_TIMEOUT_MS = 8_000
     private val VERSION_REGEX = Regex("""v?(\d+)\.(\d+)\.(\d+)""")
+    private val _manualCheckRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val manualCheckRequests: SharedFlow<Unit> = _manualCheckRequests.asSharedFlow()
+
+    fun requestManualCheck() {
+        _manualCheckRequests.tryEmit(Unit)
+    }
 
     suspend fun checkForUpdate(currentVersion: String): AppReleaseInfo? =
         withContext(Dispatchers.IO) {
