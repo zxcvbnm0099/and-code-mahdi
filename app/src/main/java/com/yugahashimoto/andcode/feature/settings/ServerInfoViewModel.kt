@@ -129,13 +129,30 @@ class ServerInfoViewModel(
                         Result.failure(e)
                     }
                 }
+            val configException = configResult?.exceptionOrNull()
+            val unsupportedConfig = configException is UnsupportedOperationException
+            val fallbackConfigJson =
+                if (unsupportedConfig && diag != null) {
+                    runCatching {
+                        File(diag.rootfsPath, "root/.config/opencode/opencode.json")
+                            .takeIf(File::isFile)
+                            ?.readText()
+                            ?.takeIf(String::isNotBlank)
+                    }.getOrNull()
+                } else {
+                    null
+                }
             _state.update {
                 it.copy(
-                    configJson = configResult?.getOrNull()?.toString() ?: it.configJson ?: "{}",
+                    configJson =
+                        configResult?.getOrNull()?.toString()
+                            ?: fallbackConfigJson
+                            ?: it.configJson
+                            ?: "{}",
                     configTimedOut = configResult == null,
                     diagnostics = diag ?: it.diagnostics,
                     isLoading = false,
-                    error = configResult?.exceptionOrNull()?.message,
+                    error = if (unsupportedConfig) null else configException?.message,
                 )
             }
             coroutineScope {
