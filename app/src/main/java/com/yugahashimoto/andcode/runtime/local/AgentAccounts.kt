@@ -372,6 +372,42 @@ internal class CodexSignInFiles(
 }
 
 /** Writes beside [file] and renames it over, so the CLI never reads half a sign-in. Only the app can read it. */
+internal class AntigravitySignInFiles(
+    private val rootfs: File,
+) : AgentSignInFiles {
+    private val tokenFile: File
+        get() = File(rootfs, AntigravityAuthCoordinator.GUEST_TOKEN_PATH)
+
+    override fun currentLabel(): String? {
+        val file = tokenFile.takeIf(File::isFile) ?: return null
+        val text = runCatching { file.readText() }.getOrNull().orEmpty()
+        val email =
+            runCatching {
+                val obj = JSONObject(text)
+                obj.optString("email").ifBlank { obj.optString("account") }
+            }.getOrNull().orEmpty()
+        return email.takeIf(String::isNotBlank) ?: "antigravity-${file.length()}-${file.lastModified()}"
+    }
+
+    override fun snapshot(): Map<String, ByteArray>? {
+        val file = tokenFile.takeIf(File::isFile) ?: return null
+        return runCatching { mapOf(TOKEN_PART to file.readBytes()) }.getOrNull()
+    }
+
+    override fun restore(parts: Map<String, ByteArray>) {
+        val bytes = parts[TOKEN_PART] ?: return
+        writeAtomically(tokenFile, bytes)
+    }
+
+    override fun clear() {
+        tokenFile.delete()
+    }
+
+    private companion object {
+        const val TOKEN_PART = "antigravity-oauth-token"
+    }
+}
+
 private fun writeAtomically(
     file: File,
     bytes: ByteArray,

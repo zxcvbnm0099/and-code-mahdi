@@ -33,10 +33,10 @@ import com.yugahashimoto.andcode.core.locale.AppLanguage
 import com.yugahashimoto.andcode.core.notification.RuntimeNotificationHelper
 import com.yugahashimoto.andcode.core.update.AppReleaseInfo
 import com.yugahashimoto.andcode.core.update.AppUpdateChecker
-import com.yugahashimoto.andcode.feature.update.AppUpdateDialog
 import com.yugahashimoto.andcode.feature.assistant.AndCodeVoiceInteractionService
 import com.yugahashimoto.andcode.feature.assistant.AssistantStatus
 import com.yugahashimoto.andcode.feature.chat.InterruptedRunDialog
+import com.yugahashimoto.andcode.feature.update.AppUpdateDialog
 import com.yugahashimoto.andcode.ui.AndCodeApp
 import com.yugahashimoto.andcode.ui.ChatDeepLink
 import com.yugahashimoto.andcode.ui.components.LocalHapticsEnabled
