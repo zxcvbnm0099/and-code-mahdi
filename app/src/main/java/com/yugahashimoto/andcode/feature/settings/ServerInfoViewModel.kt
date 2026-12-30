@@ -131,24 +131,10 @@ class ServerInfoViewModel(
                 }
             val configException = configResult?.exceptionOrNull()
             val unsupportedConfig = configException is UnsupportedOperationException
-            val fallbackConfigJson =
-                if (unsupportedConfig && diag != null) {
-                    runCatching {
-                        File(diag.rootfsPath, "root/.config/opencode/opencode.json")
-                            .takeIf(File::isFile)
-                            ?.readText()
-                            ?.takeIf(String::isNotBlank)
-                    }.getOrNull()
-                } else {
-                    null
-                }
+            val fallbackConfigJson = if (unsupportedConfig) loadLocalConfigFallback(diag?.rootfsPath) else null
             _state.update {
                 it.copy(
-                    configJson =
-                        configResult?.getOrNull()?.toString()
-                            ?: fallbackConfigJson
-                            ?: it.configJson
-                            ?: "{}",
+                    configJson = configResult?.getOrNull()?.toString() ?: fallbackConfigJson ?: it.configJson ?: "{}",
                     configTimedOut = configResult == null,
                     diagnostics = diag ?: it.diagnostics,
                     isLoading = false,
@@ -182,6 +168,16 @@ class ServerInfoViewModel(
                 _state.update { it.copy(skills = skills, skillsLoading = false) }
             }
         }
+    }
+
+    private fun loadLocalConfigFallback(rootfsPath: String?): String? {
+        if (rootfsPath.isNullOrBlank()) return null
+        return runCatching {
+            File(rootfsPath, "root/.config/opencode/opencode.json")
+                .takeIf(File::isFile)
+                ?.readText()
+                ?.takeIf(String::isNotBlank)
+        }.getOrNull()
     }
 
     private suspend fun <T> safeFetchList(block: suspend () -> List<T>): List<T> =
