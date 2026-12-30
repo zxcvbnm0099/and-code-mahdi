@@ -39,6 +39,7 @@
         Settings, which is the single place the system grant is requested from.
     -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!--
         Firebase Analytics pulls in advertising-ID and AdServices permissions; the app never uses
         advertising IDs or ad attribution, so they are removed here and collection is disabled in

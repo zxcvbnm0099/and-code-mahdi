@@ -2,7 +2,6 @@ package com.yugahashimoto.andcode
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -23,20 +22,26 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import com.yugahashimoto.andcode.core.locale.AppLanguage
 import com.yugahashimoto.andcode.core.notification.RuntimeNotificationHelper
 import com.yugahashimoto.andcode.core.update.AppReleaseInfo
 import com.yugahashimoto.andcode.core.update.AppUpdateChecker
+import com.yugahashimoto.andcode.core.update.AppUpdateDownloader
+import com.yugahashimoto.andcode.core.update.UpdateDownloadProgress
 import com.yugahashimoto.andcode.feature.assistant.AndCodeVoiceInteractionService
 import com.yugahashimoto.andcode.feature.assistant.AssistantStatus
 import com.yugahashimoto.andcode.feature.chat.InterruptedRunDialog
 import com.yugahashimoto.andcode.feature.update.AppUpdateDialog
+import com.yugahashimoto.andcode.feature.update.UpdateDialogStage
+import kotlinx.coroutines.launch
 import com.yugahashimoto.andcode.ui.AndCodeApp
 import com.yugahashimoto.andcode.ui.ChatDeepLink
 import com.yugahashimoto.andcode.ui.components.LocalHapticsEnabled
@@ -80,6 +85,8 @@ class MainActivity : ComponentActivity() {
 
             val preferences by app.preferences.state.collectAsState()
             var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
+            var updateStage by remember { mutableStateOf<UpdateDialogStage>(UpdateDialogStage.Idle) }
+            val updateScope = rememberCoroutineScope()
             val isArabic = resources.configuration.locales.get(0)?.language == "ar"
 
             LaunchedEffect(Unit) {
@@ -91,13 +98,46 @@ class MainActivity : ComponentActivity() {
                     release = release,
                     currentVersion = BuildConfig.VERSION_NAME,
                     isArabic = isArabic,
-                    onDownload = { url ->
-                        runCatching {
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    stage = updateStage,
+                    onStartDownload = {
+                        updateStage = UpdateDialogStage.Downloading(UpdateDownloadProgress(0L, release.sizeBytes))
+                        updateScope.launch {
+                            AppUpdateDownloader
+                                .downloadApk(
+                                    context = this@MainActivity,
+                                    downloadUrl = release.downloadUrl,
+                                    expectedSizeBytes = release.sizeBytes,
+                                    onProgress = { p -> updateStage = UpdateDialogStage.Downloading(p) },
+                                ).onSuccess { apk ->
+                                    updateStage = UpdateDialogStage.ReadyToInstall(apk)
+                                }.onFailure { err ->
+                                    updateStage =
+                                        UpdateDialogStage.Failed(
+                                            err.message ?: if (isArabic) "فشل تحميل التحديث" else "Failed to download update",
+                                        )
+                                }
                         }
-                        availableUpdate = null
                     },
-                    onDismiss = { availableUpdate = null },
+                    onInstallApk = { apk ->
+                        runCatching {
+                            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", apk)
+                            val installIntent =
+                                Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(uri, "application/vnd.android.package-archive")
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            startActivity(installIntent)
+                        }.onFailure { err ->
+                            updateStage =
+                                UpdateDialogStage.Failed(
+                                    err.message ?: if (isArabic) "تعذر فتح المثبّت" else "Could not open installer",
+                                )
+                        }
+                    },
+                    onDismiss = {
+                        availableUpdate = null
+                        updateStage = UpdateDialogStage.Idle
+                    },
                 )
             }
 
