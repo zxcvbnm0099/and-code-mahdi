@@ -375,14 +375,40 @@ internal class CodexSignInFiles(
 internal class AntigravitySignInFiles(
     private val rootfs: File,
 ) : AgentSignInFiles {
-    private val candidateFiles: List<Pair<String, File>>
-        get() =
-            CANDIDATE_PATHS.map { (key, relPath) ->
-                key to File(rootfs, relPath)
+    private fun discoverCredentialFiles(): List<Pair<String, File>> {
+        val discovered = linkedMapOf<String, File>()
+        CANDIDATE_PATHS.forEach { (key, relPath) ->
+            val file = File(rootfs, relPath)
+            if (file.isFile) discovered[key] = file
+        }
+        if (discovered.isEmpty()) {
+            SCAN_DIRS.forEach { relDir ->
+                val dir = File(rootfs, relDir)
+                if (!dir.isDirectory) return@forEach
+                dir
+                    .walkTopDown()
+                    .maxDepth(MAX_SCAN_DEPTH)
+                    .filter { it.isFile && isCredentialFileName(it.name) }
+                    .forEach { file ->
+                        val rel = file.relativeTo(rootfs).path.replace('/', '_')
+                        discovered.putIfAbsent(rel, file)
+                    }
             }
+        }
+        return discovered.toList()
+    }
+
+    private fun isCredentialFileName(name: String): Boolean {
+        val lower = name.lowercase()
+        return lower.contains("token") ||
+            lower.contains("oauth") ||
+            lower.contains("cred") ||
+            lower.contains("account") ||
+            lower.contains("auth")
+    }
 
     override fun currentLabel(): String? {
-        val existing = candidateFiles.filter { (_, file) -> file.isFile }
+        val existing = discoverCredentialFiles()
         if (existing.isEmpty()) return null
         for ((_, file) in existing) {
             val text = runCatching { file.readText() }.getOrNull().orEmpty()
@@ -401,8 +427,7 @@ internal class AntigravitySignInFiles(
 
     override fun snapshot(): Map<String, ByteArray>? {
         val captured =
-            candidateFiles
-                .filter { (_, file) -> file.isFile }
+            discoverCredentialFiles()
                 .mapNotNull { (key, file) ->
                     runCatching { key to file.readBytes() }.getOrNull()
                 }.toMap()
@@ -410,17 +435,25 @@ internal class AntigravitySignInFiles(
     }
 
     override fun restore(parts: Map<String, ByteArray>) {
-        candidateFiles.forEach { (key, file) ->
-            val bytes = parts[key] ?: return@forEach
-            writeAtomically(file, bytes)
+        val known = CANDIDATE_PATHS.toMap()
+        parts.forEach { (key, bytes) ->
+            val relPath = known[key] ?: key.replace('_', '/')
+            writeAtomically(File(rootfs, relPath), bytes)
         }
     }
 
     override fun clear() {
-        candidateFiles.forEach { (_, file) -> file.delete() }
+        discoverCredentialFiles().forEach { (_, file) -> file.delete() }
     }
 
     private companion object {
+        const val MAX_SCAN_DEPTH = 3
+        val SCAN_DIRS =
+            listOf(
+                "root/.gemini",
+                "root/.config/antigravity",
+                "root/.config/gemini",
+            )
         val CANDIDATE_PATHS =
             listOf(
                 "antigravity-oauth-token" to AntigravityAuthCoordinator.GUEST_TOKEN_PATH,
