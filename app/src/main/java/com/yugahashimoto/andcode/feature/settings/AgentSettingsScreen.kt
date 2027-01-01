@@ -187,6 +187,8 @@ fun AntigravityAgentSettingsScreen(
     onOpenUrl: (String) -> Unit,
     onBack: () -> Unit,
     onRemove: () -> Unit = {},
+    accounts: AgentAccountsState? = null,
+    accountActions: AgentAccountActions? = null,
 ) {
     AgentSettingsScaffold(title = stringResource(LocalAgent.ANTIGRAVITY.displayNameRes), onBack = onBack) {
         AgentCardSection {
@@ -217,6 +219,9 @@ fun AntigravityAgentSettingsScreen(
             if (antigravity.installed && antigravity.install !is AntigravityInstallStatus.Installing) {
                 RemoveAgentSection(LocalAgent.ANTIGRAVITY, antigravity.removal, onRemove)
             }
+        }
+        if (antigravity.installed && accounts != null && accountActions != null) {
+            AgentAccountsSection(state = accounts, signedIn = antigravity.signedIn, actions = accountActions)
         }
         SettingsSection(title = stringResource(R.string.settings_agents_section)) {
             AgentMcpSettingsRow(onOpenMcp)

@@ -117,56 +117,67 @@ class ServerInfoViewModel(
                 }
                 return@launch
             }
-            // Config reads the local JSON file quickly; exit the spinner immediately once it settles
-            // (or times out) so slow provider/command/skill probes can never freeze the screen.
-            val configResult =
-                withTimeoutOrNull(sectionTimeoutMillis) {
-                    try {
-                        Result.success(backend.config())
-                    } catch (cancel: CancellationException) {
-                        throw cancel
-                    } catch (e: Throwable) {
-                        Result.failure(e)
-                    }
+            loadConfigSection(backend, diag)
+            loadSidePanels(backend)
+        }
+    }
+
+    private suspend fun loadConfigSection(
+        backend: com.yugahashimoto.andcode.core.backend.AgentBackend,
+        diag: ServerDiagnostics?,
+    ) {
+        // Config reads the local JSON file quickly; exit the spinner immediately once it settles
+        // (or times out) so slow provider/command/skill probes can never freeze the screen.
+        val configResult =
+            withTimeoutOrNull(sectionTimeoutMillis) {
+                try {
+                    Result.success(backend.config())
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (e: Throwable) {
+                    Result.failure(e)
                 }
-            val configException = configResult?.exceptionOrNull()
-            val unsupportedConfig = configException is UnsupportedOperationException
-            val fallbackConfigJson = if (unsupportedConfig) loadLocalConfigFallback(diag?.rootfsPath) else null
-            _state.update {
-                it.copy(
-                    configJson = configResult?.getOrNull()?.toString() ?: fallbackConfigJson ?: it.configJson ?: "{}",
-                    configTimedOut = configResult == null,
-                    diagnostics = diag ?: it.diagnostics,
-                    isLoading = false,
-                    error = if (unsupportedConfig) null else configException?.message,
-                )
             }
-            coroutineScope {
-                val providersJob =
-                    async {
-                        withTimeoutOrNull(sectionTimeoutMillis) {
-                            safeFetchList { backend.configProviders() }
-                        }.orEmpty()
-                    }
-                val commandsJob =
-                    async {
-                        withTimeoutOrNull(sectionTimeoutMillis) {
-                            safeFetchList { backend.commands() }
-                        }.orEmpty()
-                    }
-                val skillsJob =
-                    async {
-                        withTimeoutOrNull(sectionTimeoutMillis) {
-                            safeFetchList { backend.skills() }
-                        }.orEmpty()
-                    }
-                val providers = providersJob.await()
-                _state.update { it.copy(configProviders = providers, providersLoading = false) }
-                val commands = commandsJob.await()
-                _state.update { it.copy(commands = commands, commandsLoading = false) }
-                val skills = skillsJob.await()
-                _state.update { it.copy(skills = skills, skillsLoading = false) }
-            }
+        val configException = configResult?.exceptionOrNull()
+        val unsupportedConfig = configException is UnsupportedOperationException
+        val fallbackConfigJson = if (unsupportedConfig) loadLocalConfigFallback(diag?.rootfsPath) else null
+        _state.update {
+            it.copy(
+                configJson = configResult?.getOrNull()?.toString() ?: fallbackConfigJson ?: it.configJson ?: "{}",
+                configTimedOut = configResult == null,
+                diagnostics = diag ?: it.diagnostics,
+                isLoading = false,
+                error = if (unsupportedConfig) null else configException?.message,
+            )
+        }
+    }
+
+    private suspend fun loadSidePanels(backend: com.yugahashimoto.andcode.core.backend.AgentBackend) {
+        coroutineScope {
+            val providersJob =
+                async {
+                    withTimeoutOrNull(sectionTimeoutMillis) {
+                        safeFetchList { backend.configProviders() }
+                    }.orEmpty()
+                }
+            val commandsJob =
+                async {
+                    withTimeoutOrNull(sectionTimeoutMillis) {
+                        safeFetchList { backend.commands() }
+                    }.orEmpty()
+                }
+            val skillsJob =
+                async {
+                    withTimeoutOrNull(sectionTimeoutMillis) {
+                        safeFetchList { backend.skills() }
+                    }.orEmpty()
+                }
+            val providers = providersJob.await()
+            _state.update { it.copy(configProviders = providers, providersLoading = false) }
+            val commands = commandsJob.await()
+            _state.update { it.copy(commands = commands, commandsLoading = false) }
+            val skills = skillsJob.await()
+            _state.update { it.copy(skills = skills, skillsLoading = false) }
         }
     }
 

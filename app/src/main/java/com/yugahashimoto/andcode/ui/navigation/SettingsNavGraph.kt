@@ -515,8 +515,12 @@ fun NavGraphBuilder.settingsNavGraph(
     }
 
     composable(ROUTE_SETTINGS_AGENT_ANTIGRAVITY) {
+        val app = context.applicationContext as com.yugahashimoto.andcode.AndCodeApplication
+        val state = antigravity()
+        val antigravityAccounts by app.antigravityAccounts.state.collectAsState()
+        androidx.compose.runtime.LaunchedEffect(state.signedIn) { app.antigravityAccounts.refresh() }
         AntigravityAgentSettingsScreen(
-            antigravity = antigravity(),
+            antigravity = state,
             onInstall = antigravityActions.onInstall,
             onUpdate = antigravityActions.onUpdate,
             onSelectPermissionMode = antigravityActions.onSelectPermissionMode,
@@ -530,6 +534,8 @@ fun NavGraphBuilder.settingsNavGraph(
             },
             onBack = { navController.popBackStack() },
             onRemove = antigravityActions.onRemove,
+            accounts = antigravityAccounts,
+            accountActions = app.antigravityAccounts.actions(),
         )
     }
 

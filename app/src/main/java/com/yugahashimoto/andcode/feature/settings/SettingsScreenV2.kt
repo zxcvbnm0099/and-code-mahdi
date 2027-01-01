@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.DataObject
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Folder
@@ -390,15 +391,6 @@ fun SettingsScreenV2(
                     title = stringResource(R.string.project_status_title),
                     onClick = onOpenProjectStatus,
                 )
-                SettingsDivider()
-                val isArabicUpdate =
-                    androidx.compose.ui.platform.LocalConfiguration.current.locales.get(0)?.language == "ar"
-                SettingsRow(
-                    icon = Icons.Default.SystemUpdate,
-                    title = if (isArabicUpdate) "فحص التحديث الأخير" else "Check for updates",
-                    value = "v${com.yugahashimoto.andcode.BuildConfig.VERSION_NAME}",
-                    onClick = { com.yugahashimoto.andcode.core.update.AppUpdateChecker.requestManualCheck() },
-                )
             }
 
             SettingsSection(title = stringResource(R.string.section_sessions_settings)) {
@@ -601,6 +593,15 @@ fun SettingsScreenV2(
                     icon = Icons.Default.Policy,
                     title = stringResource(R.string.legal_privacy_settings_row),
                     onClick = onOpenLegal,
+                )
+                SettingsDivider()
+                val isArabicUpdate =
+                    androidx.compose.ui.platform.LocalConfiguration.current.locales.get(0)?.language == "ar"
+                SettingsRow(
+                    icon = Icons.Default.Download,
+                    title = if (isArabicUpdate) "فحص التحديث الأخير" else "Check for updates",
+                    value = "v${com.yugahashimoto.andcode.BuildConfig.VERSION_NAME}",
+                    onClick = { com.yugahashimoto.andcode.core.update.AppUpdateChecker.requestManualCheck() },
                 )
             }
         }

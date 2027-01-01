@@ -46,19 +46,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.yugahashimoto.andcode.core.update.AppReleaseInfo
-import com.yugahashimoto.andcode.core.update.UpdateDownloadProgress
 import java.io.File
 import java.util.Locale
-
-sealed interface UpdateDialogStage {
-    data object Idle : UpdateDialogStage
-
-    data class Downloading(val progress: UpdateDownloadProgress) : UpdateDialogStage
-
-    data class ReadyToInstall(val apkFile: File) : UpdateDialogStage
-
-    data class Failed(val message: String) : UpdateDialogStage
-}
 
 @Suppress("LongParameterList")
 @Composable
@@ -202,7 +191,12 @@ private fun UpdateStageSection(
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    Text(text = "${p.percent}%", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = accentColor)
+                    Text(
+                        text = "${p.percent}%",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = accentColor,
+                    )
                 }
                 LinearProgressIndicator(
                     progress = { p.fraction },
@@ -222,7 +216,12 @@ private fun UpdateStageSection(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF059669), modifier = Modifier.size(20.dp))
                 Text(
-                    text = if (isArabic) "اكتمل التحميل! اضغط تثبيت الآن لتحديث التطبيق." else "Download complete! Tap Install Now to update.",
+                    text =
+                        if (isArabic) {
+                            "اكتمل التحميل! اضغط تثبيت الآن لتحديث التطبيق."
+                        } else {
+                            "Download complete! Tap Install Now to update."
+                        },
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF059669),

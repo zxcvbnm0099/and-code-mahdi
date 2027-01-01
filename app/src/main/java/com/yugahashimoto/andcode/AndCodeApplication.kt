@@ -187,6 +187,21 @@ class AndCodeApplication : Application() {
         )
     }
 
+    /** The saved Antigravity sign-ins for multi-account switching and quota failover. */
+    val antigravityAccounts: AgentAccounts by lazy {
+        AgentAccounts(
+            store =
+                AgentAccountStore(
+                    File(noBackupFilesDir, "agent-accounts/antigravity"),
+                    com.yugahashimoto.andcode.core.agent.AntigravitySignInFiles(sharedRootfs()),
+                ),
+            isBusy = { false },
+            beforeChange = {},
+            afterChange = { antigravityController.refresh() },
+            scope = applicationScope,
+        )
+    }
+
     /** The guest Linux environment every agent shares, where their sign-ins live. */
     private fun sharedRootfs(): File = File(filesDir, "runtime/environment/rootfs")
 

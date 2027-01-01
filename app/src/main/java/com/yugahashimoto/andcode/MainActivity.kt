@@ -41,10 +41,10 @@ import com.yugahashimoto.andcode.feature.assistant.AssistantStatus
 import com.yugahashimoto.andcode.feature.chat.InterruptedRunDialog
 import com.yugahashimoto.andcode.feature.update.AppUpdateDialog
 import com.yugahashimoto.andcode.feature.update.UpdateDialogStage
-import kotlinx.coroutines.launch
 import com.yugahashimoto.andcode.ui.AndCodeApp
 import com.yugahashimoto.andcode.ui.ChatDeepLink
 import com.yugahashimoto.andcode.ui.components.LocalHapticsEnabled
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
@@ -84,78 +84,7 @@ class MainActivity : ComponentActivity() {
             }
 
             val preferences by app.preferences.state.collectAsState()
-            var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
-            var updateStage by remember { mutableStateOf<UpdateDialogStage>(UpdateDialogStage.Idle) }
-            val updateScope = rememberCoroutineScope()
-            val isArabic = resources.configuration.locales.get(0)?.language == "ar"
-
-            LaunchedEffect(Unit) {
-                availableUpdate = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
-            }
-
-            LaunchedEffect(Unit) {
-                AppUpdateChecker.manualCheckRequests.collect {
-                    val found = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
-                    if (found != null) {
-                        updateStage = UpdateDialogStage.Idle
-                        availableUpdate = found
-                    } else {
-                        Toast.makeText(
-                            this@MainActivity,
-                            if (isArabic) "أنت تستخدم أحدث إصدار (v${BuildConfig.VERSION_NAME})" else "You're on the latest version (v${BuildConfig.VERSION_NAME})",
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-                }
-            }
-
-            availableUpdate?.let { release ->
-                AppUpdateDialog(
-                    release = release,
-                    currentVersion = BuildConfig.VERSION_NAME,
-                    isArabic = isArabic,
-                    stage = updateStage,
-                    onStartDownload = {
-                        updateStage = UpdateDialogStage.Downloading(UpdateDownloadProgress(0L, release.sizeBytes))
-                        updateScope.launch {
-                            AppUpdateDownloader
-                                .downloadApk(
-                                    context = this@MainActivity,
-                                    downloadUrl = release.downloadUrl,
-                                    expectedSizeBytes = release.sizeBytes,
-                                    onProgress = { p -> updateStage = UpdateDialogStage.Downloading(p) },
-                                ).onSuccess { apk ->
-                                    updateStage = UpdateDialogStage.ReadyToInstall(apk)
-                                }.onFailure { err ->
-                                    updateStage =
-                                        UpdateDialogStage.Failed(
-                                            err.message ?: if (isArabic) "فشل تحميل التحديث" else "Failed to download update",
-                                        )
-                                }
-                        }
-                    },
-                    onInstallApk = { apk ->
-                        runCatching {
-                            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", apk)
-                            val installIntent =
-                                Intent(Intent.ACTION_VIEW).apply {
-                                    setDataAndType(uri, "application/vnd.android.package-archive")
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                                }
-                            startActivity(installIntent)
-                        }.onFailure { err ->
-                            updateStage =
-                                UpdateDialogStage.Failed(
-                                    err.message ?: if (isArabic) "تعذر فتح المثبّت" else "Could not open installer",
-                                )
-                        }
-                    },
-                    onDismiss = {
-                        availableUpdate = null
-                        updateStage = UpdateDialogStage.Idle
-                    },
-                )
-            }
+            InAppUpdateHost()
 
             Box {
                 // The Settings switch for haptics reaches every screen through this local.
@@ -182,6 +111,86 @@ class MainActivity : ComponentActivity() {
             if (interruptedNotice != null) {
                 InterruptedRunDialog(notice = interruptedNotice, onDismiss = app.interruptedRuns::dismiss)
             }
+        }
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun InAppUpdateHost() {
+        var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
+        var updateStage by remember { mutableStateOf<UpdateDialogStage>(UpdateDialogStage.Idle) }
+        val updateScope = rememberCoroutineScope()
+        val isArabic = resources.configuration.locales.get(0)?.language == "ar"
+
+        LaunchedEffect(Unit) {
+            availableUpdate = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
+        }
+        LaunchedEffect(Unit) {
+            AppUpdateChecker.manualCheckRequests.collect {
+                val found = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_NAME)
+                if (found != null) {
+                    updateStage = UpdateDialogStage.Idle
+                    availableUpdate = found
+                } else {
+                    val msg =
+                        if (isArabic) {
+                            "أنت تستخدم أحدث إصدار (v${BuildConfig.VERSION_NAME})"
+                        } else {
+                            "You're on the latest version (v${BuildConfig.VERSION_NAME})"
+                        }
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        availableUpdate?.let { release ->
+            AppUpdateDialog(
+                release = release,
+                currentVersion = BuildConfig.VERSION_NAME,
+                isArabic = isArabic,
+                stage = updateStage,
+                onStartDownload = {
+                    updateStage = UpdateDialogStage.Downloading(UpdateDownloadProgress(0L, release.sizeBytes))
+                    updateScope.launch {
+                        AppUpdateDownloader
+                            .downloadApk(
+                                context = this@MainActivity,
+                                downloadUrl = release.downloadUrl,
+                                expectedSizeBytes = release.sizeBytes,
+                                onProgress = { p -> updateStage = UpdateDialogStage.Downloading(p) },
+                            ).onSuccess { apk ->
+                                updateStage = UpdateDialogStage.ReadyToInstall(apk)
+                            }.onFailure { err ->
+                                updateStage =
+                                    UpdateDialogStage.Failed(
+                                        err.message ?: if (isArabic) "فشل تحميل التحديث" else "Failed to download update",
+                                    )
+                            }
+                    }
+                },
+                onInstallApk = { apk -> launchApkInstaller(apk, isArabic) { msg -> updateStage = UpdateDialogStage.Failed(msg) } },
+                onDismiss = {
+                    availableUpdate = null
+                    updateStage = UpdateDialogStage.Idle
+                },
+            )
+        }
+    }
+
+    private fun launchApkInstaller(
+        apk: java.io.File,
+        isArabic: Boolean,
+        onError: (String) -> Unit,
+    ) {
+        runCatching {
+            val uri = FileProvider.getUriForFile(this, "$packageName.files", apk)
+            val installIntent =
+                Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            startActivity(installIntent)
+        }.onFailure { err ->
+            onError(err.message ?: if (isArabic) "تعذر فتح المثبّت" else "Could not open installer")
         }
     }
 

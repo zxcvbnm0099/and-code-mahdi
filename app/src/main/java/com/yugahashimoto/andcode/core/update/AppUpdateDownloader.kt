@@ -67,21 +67,30 @@ object AppUpdateDownloader {
         try {
             check(connection.responseCode in 200..299) { "HTTP ${connection.responseCode}" }
             val total = connection.contentLengthLong.takeIf { it > 0L } ?: expectedSizeBytes
-            var downloaded = 0L
             connection.inputStream.use { input ->
                 temp.outputStream().use { output ->
-                    val buffer = ByteArray(BUFFER_SIZE)
-                    var read = input.read(buffer)
-                    while (read >= 0) {
-                        output.write(buffer, 0, read)
-                        downloaded += read
-                        onProgress(UpdateDownloadProgress(downloaded, total))
-                        read = input.read(buffer)
-                    }
+                    copyWithProgress(input, output, total, onProgress)
                 }
             }
         } finally {
             connection.disconnect()
+        }
+    }
+
+    private fun copyWithProgress(
+        input: java.io.InputStream,
+        output: java.io.OutputStream,
+        total: Long,
+        onProgress: (UpdateDownloadProgress) -> Unit,
+    ) {
+        val buffer = ByteArray(BUFFER_SIZE)
+        var downloaded = 0L
+        var read = input.read(buffer)
+        while (read >= 0) {
+            output.write(buffer, 0, read)
+            downloaded += read
+            onProgress(UpdateDownloadProgress(downloaded, total))
+            read = input.read(buffer)
         }
     }
 }
