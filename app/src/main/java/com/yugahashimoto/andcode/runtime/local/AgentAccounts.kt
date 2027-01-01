@@ -375,36 +375,59 @@ internal class CodexSignInFiles(
 internal class AntigravitySignInFiles(
     private val rootfs: File,
 ) : AgentSignInFiles {
-    private val tokenFile: File
-        get() = File(rootfs, AntigravityAuthCoordinator.GUEST_TOKEN_PATH)
+    private val candidateFiles: List<Pair<String, File>>
+        get() =
+            CANDIDATE_PATHS.map { (key, relPath) ->
+                key to File(rootfs, relPath)
+            }
 
     override fun currentLabel(): String? {
-        val file = tokenFile.takeIf(File::isFile) ?: return null
-        val text = runCatching { file.readText() }.getOrNull().orEmpty()
-        val email =
-            runCatching {
-                val obj = JSONObject(text)
-                obj.optString("email").ifBlank { obj.optString("account") }
-            }.getOrNull().orEmpty()
-        return email.takeIf(String::isNotBlank) ?: "antigravity-${file.length()}-${file.lastModified()}"
+        val existing = candidateFiles.filter { (_, file) -> file.isFile }
+        if (existing.isEmpty()) return null
+        for ((_, file) in existing) {
+            val text = runCatching { file.readText() }.getOrNull().orEmpty()
+            val extracted =
+                runCatching {
+                    val obj = JSONObject(text)
+                    obj.optString("email")
+                        .ifBlank { obj.optString("account") }
+                        .ifBlank { obj.optString("active") }
+                }.getOrNull().orEmpty()
+            if (extracted.isNotBlank()) return extracted
+        }
+        val first = existing.first().second
+        return "antigravity-${first.length()}-${first.lastModified()}"
     }
 
     override fun snapshot(): Map<String, ByteArray>? {
-        val file = tokenFile.takeIf(File::isFile) ?: return null
-        return runCatching { mapOf(TOKEN_PART to file.readBytes()) }.getOrNull()
+        val captured =
+            candidateFiles
+                .filter { (_, file) -> file.isFile }
+                .mapNotNull { (key, file) ->
+                    runCatching { key to file.readBytes() }.getOrNull()
+                }.toMap()
+        return captured.takeIf { it.isNotEmpty() }
     }
 
     override fun restore(parts: Map<String, ByteArray>) {
-        val bytes = parts[TOKEN_PART] ?: return
-        writeAtomically(tokenFile, bytes)
+        candidateFiles.forEach { (key, file) ->
+            val bytes = parts[key] ?: return@forEach
+            writeAtomically(file, bytes)
+        }
     }
 
     override fun clear() {
-        tokenFile.delete()
+        candidateFiles.forEach { (_, file) -> file.delete() }
     }
 
     private companion object {
-        const val TOKEN_PART = "antigravity-oauth-token"
+        val CANDIDATE_PATHS =
+            listOf(
+                "antigravity-oauth-token" to AntigravityAuthCoordinator.GUEST_TOKEN_PATH,
+                "antigravity-google-accounts" to "root/.gemini/antigravity-cli/google_accounts.json",
+                "gemini-oauth-creds" to "root/.gemini/oauth_creds.json",
+                "gemini-google-accounts" to "root/.gemini/google_accounts.json",
+            )
     }
 }
 
