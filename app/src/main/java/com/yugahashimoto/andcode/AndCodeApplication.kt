@@ -87,6 +87,7 @@ import com.yugahashimoto.andcode.runtime.local.ClaudeWorkspaceFiles
 import com.yugahashimoto.andcode.runtime.local.CodexController
 import com.yugahashimoto.andcode.runtime.local.CodexKeepAliveService
 import com.yugahashimoto.andcode.runtime.local.CodexRuntime
+import com.yugahashimoto.andcode.runtime.local.AntigravitySignInFiles
 import com.yugahashimoto.andcode.runtime.local.CodexSignInFiles
 import com.yugahashimoto.andcode.runtime.local.CodexTarget
 import com.yugahashimoto.andcode.runtime.local.CustomProviderStore
@@ -193,7 +194,7 @@ class AndCodeApplication : Application() {
             store =
                 AgentAccountStore(
                     File(noBackupFilesDir, "agent-accounts/antigravity"),
-                    com.yugahashimoto.andcode.core.agent.AntigravitySignInFiles(sharedRootfs()),
+                    AntigravitySignInFiles(sharedRootfs()),
                 ),
             isBusy = { false },
             beforeChange = {},

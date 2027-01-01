@@ -518,7 +518,9 @@ fun NavGraphBuilder.settingsNavGraph(
         val app = context.applicationContext as com.yugahashimoto.andcode.AndCodeApplication
         val state = antigravity()
         val antigravityAccounts by app.antigravityAccounts.state.collectAsState()
-        androidx.compose.runtime.LaunchedEffect(state.signedIn) { app.antigravityAccounts.refresh() }
+        val antigravitySignedIn =
+            state.auth is com.yugahashimoto.andcode.runtime.local.AntigravityAuthCoordinator.State.SignedIn
+        androidx.compose.runtime.LaunchedEffect(antigravitySignedIn) { app.antigravityAccounts.refresh() }
         AntigravityAgentSettingsScreen(
             antigravity = state,
             onInstall = antigravityActions.onInstall,

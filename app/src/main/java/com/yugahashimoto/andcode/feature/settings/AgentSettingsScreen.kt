@@ -173,6 +173,7 @@ fun CodexAgentSettingsScreen(
 }
 
 /** Antigravity's own settings: the same install, sign-in and permission controls as the setup guide. */
+@Suppress("LongParameterList")
 @Composable
 fun AntigravityAgentSettingsScreen(
     antigravity: AntigravityControllerState,
@@ -221,7 +222,12 @@ fun AntigravityAgentSettingsScreen(
             }
         }
         if (antigravity.installed && accounts != null && accountActions != null) {
-            AgentAccountsSection(state = accounts, signedIn = antigravity.signedIn, actions = accountActions)
+            AgentAccountsSection(
+                state = accounts,
+                signedIn =
+                    antigravity.auth is com.yugahashimoto.andcode.runtime.local.AntigravityAuthCoordinator.State.SignedIn,
+                actions = accountActions,
+            )
         }
         SettingsSection(title = stringResource(R.string.settings_agents_section)) {
             AgentMcpSettingsRow(onOpenMcp)

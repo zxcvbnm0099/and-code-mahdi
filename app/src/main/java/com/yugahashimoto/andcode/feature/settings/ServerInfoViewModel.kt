@@ -123,7 +123,7 @@ class ServerInfoViewModel(
     }
 
     private suspend fun loadConfigSection(
-        backend: com.yugahashimoto.andcode.core.backend.AgentBackend,
+        backend: com.yugahashimoto.andcode.runtime.RuntimeTarget,
         diag: ServerDiagnostics?,
     ) {
         // Config reads the local JSON file quickly; exit the spinner immediately once it settles
@@ -152,7 +152,7 @@ class ServerInfoViewModel(
         }
     }
 
-    private suspend fun loadSidePanels(backend: com.yugahashimoto.andcode.core.backend.AgentBackend) {
+    private suspend fun loadSidePanels(backend: com.yugahashimoto.andcode.runtime.RuntimeTarget) {
         coroutineScope {
             val providersJob =
                 async {

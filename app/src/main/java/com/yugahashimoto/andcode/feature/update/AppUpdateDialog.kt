@@ -180,38 +180,7 @@ private fun UpdateStageSection(
     releaseNotes: String,
 ) {
     when (stage) {
-        is UpdateDialogStage.Downloading -> {
-            val p = stage.progress
-            val doneMb = String.format(Locale.US, "%.1f", p.downloadedBytes / (1024.0 * 1024.0))
-            val totalMb = String.format(Locale.US, "%.1f", p.totalBytes / (1024.0 * 1024.0))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        text = if (isArabic) "جاري تحميل التحديث…" else "Downloading update…",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = "${p.percent}%",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = accentColor,
-                    )
-                }
-                LinearProgressIndicator(
-                    progress = { p.fraction },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(999.dp)),
-                    color = accentColor,
-                )
-                if (p.totalBytes > 0L) {
-                    Text(
-                        text = "$doneMb MB / $totalMb MB",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
+        is UpdateDialogStage.Downloading -> UpdateDownloadingSection(stage, isArabic, accentColor)
         is UpdateDialogStage.ReadyToInstall -> {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF059669), modifier = Modifier.size(20.dp))
@@ -257,6 +226,44 @@ private fun UpdateStageSection(
                     modifier = Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun UpdateDownloadingSection(
+    stage: UpdateDialogStage.Downloading,
+    isArabic: Boolean,
+    accentColor: Color,
+) {
+    val p = stage.progress
+    val doneMb = String.format(Locale.US, "%.1f", p.downloadedBytes / (1024.0 * 1024.0))
+    val totalMb = String.format(Locale.US, "%.1f", p.totalBytes / (1024.0 * 1024.0))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                text = if (isArabic) "جاري تحميل التحديث…" else "Downloading update…",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = "${p.percent}%",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Bold,
+                color = accentColor,
+            )
+        }
+        LinearProgressIndicator(
+            progress = { p.fraction },
+            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(999.dp)),
+            color = accentColor,
+        )
+        if (p.totalBytes > 0L) {
+            Text(
+                text = "$doneMb MB / $totalMb MB",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
