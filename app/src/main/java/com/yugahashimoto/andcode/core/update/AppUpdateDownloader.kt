@@ -59,11 +59,12 @@ object AppUpdateDownloader {
         expectedSizeBytes: Long,
         onProgress: (UpdateDownloadProgress) -> Unit,
     ) {
-        val connection = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
-            instanceFollowRedirects = true
-            connectTimeout = CONNECT_TIMEOUT_MS
-            readTimeout = READ_TIMEOUT_MS
-        }
+        val connection =
+            (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = true
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+            }
         try {
             check(connection.responseCode in 200..299) { "HTTP ${connection.responseCode}" }
             val total = connection.contentLengthLong.takeIf { it > 0L } ?: expectedSizeBytes

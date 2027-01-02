@@ -148,8 +148,8 @@ android {
         applicationId = "com.mahdi.andcode"
         minSdk = 26
         targetSdk = 35
-        versionCode = 134
-        versionName = "1.2.103"
+        versionCode = 135
+        versionName = "1.2.104"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "IS_PLAY_DISTRIBUTION", "false")
 

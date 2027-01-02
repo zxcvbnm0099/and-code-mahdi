@@ -1,9 +1,9 @@
 package com.yugahashimoto.andcode.core.storage
 
-import kotlin.io.path.createTempDirectory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.io.path.createTempDirectory
 
 class LocalArtifactStoreTest {
     @Test

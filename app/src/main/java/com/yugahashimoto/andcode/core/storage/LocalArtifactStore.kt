@@ -136,8 +136,7 @@ class LocalArtifactStore(
         return target
     }
 
-    private fun sanitizeFileName(raw: String): String =
-        raw.replace(Regex("[^\\w\\u0600-\\u06FF .-]+"), "_").trim(' ', '.', '_')
+    private fun sanitizeFileName(raw: String): String = raw.replace(Regex("[^\\w\\u0600-\\u06FF .-]+"), "_").trim(' ', '.', '_')
 
     companion object {
         private val EXTENSIONS =

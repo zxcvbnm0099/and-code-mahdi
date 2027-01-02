@@ -37,13 +37,14 @@ object AppUpdateChecker {
     suspend fun checkForUpdate(currentVersion: String): AppReleaseInfo? =
         withContext(Dispatchers.IO) {
             runCatching {
-                val connection = (URL(LATEST_RELEASE_API).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = CONNECT_TIMEOUT_MS
-                    readTimeout = READ_TIMEOUT_MS
-                    setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "MAHDI-CODE/$currentVersion")
-                }
+                val connection =
+                    (URL(LATEST_RELEASE_API).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = CONNECT_TIMEOUT_MS
+                        readTimeout = READ_TIMEOUT_MS
+                        setRequestProperty("Accept", "application/vnd.github+json")
+                        setRequestProperty("User-Agent", "MAHDI-CODE/$currentVersion")
+                    }
                 try {
                     if (connection.responseCode !in 200..299) return@runCatching null
                     val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
