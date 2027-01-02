@@ -146,6 +146,38 @@ class AutoFailoverCascadeTest {
     }
 
     @Test
+    fun `wraps around across agents when allowWrapAround is enabled`() {
+        val cascade = AutoFailoverCascade(maxHops = 6)
+        val runtimes =
+            listOf(
+                RuntimeCandidate("opencode", "OpenCode", 90),
+                RuntimeCandidate("claude", "Claude Code", 80),
+                RuntimeCandidate("codex", "Codex", 70),
+            )
+        val hop1 = cascade.nextAction(wrapReq("opencode", runtimes))
+        val hop2 = cascade.nextAction(wrapReq("claude", runtimes))
+        val hop3 = cascade.nextAction(wrapReq("codex", runtimes))
+        assertEquals(FailoverAction.SwitchAgent("claude", "Claude Code", 1, "runtime-exhausted"), hop1)
+        assertEquals(FailoverAction.SwitchAgent("codex", "Codex", 2, "runtime-exhausted"), hop2)
+        assertEquals(FailoverAction.SwitchAgent("opencode", "OpenCode", 3, "runtime-round-robin"), hop3)
+    }
+
+    private fun wrapReq(
+        runtimeId: String,
+        runtimes: List<RuntimeCandidate>,
+    ) = FailoverRequest(
+        currentRuntimeId = runtimeId,
+        currentProviderId = null,
+        currentModelId = null,
+        errorMessage = "quota exceeded",
+        providers = emptyList(),
+        connectedProviderIds = emptySet(),
+        availableRuntimes = runtimes,
+        allowAgentSwitch = true,
+        allowWrapAround = true,
+    )
+
+    @Test
     fun `classifies 402, resource_exhausted, and region-locked errors as failover eligible`() {
         assertEquals(ChatErrorKind.USAGE_LIMIT_REACHED, classifyChatError("HTTP 402 Payment Required"))
         assertEquals(ChatErrorKind.USAGE_LIMIT_REACHED, classifyChatError("RESOURCE_EXHAUSTED: quota exceeded"))

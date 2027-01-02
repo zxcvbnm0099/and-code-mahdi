@@ -566,6 +566,7 @@ fun AndCodeApp(
                                     explicitBackup = explicitBackup,
                                     availableRuntimes = availableRuntimes,
                                     allowAgentSwitch = prefs.autoAgentFailoverEnabled,
+                                    allowWrapAround = prefs.autoAgentFailoverEnabled,
                                 ),
                             )
                     ) {

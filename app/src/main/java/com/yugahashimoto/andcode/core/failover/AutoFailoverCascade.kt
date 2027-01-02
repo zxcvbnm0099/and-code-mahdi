@@ -58,6 +58,7 @@ data class FailoverRequest(
     val explicitBackup: Pair<String, String>? = null,
     val availableRuntimes: List<RuntimeCandidate> = emptyList(),
     val allowAgentSwitch: Boolean = true,
+    val allowWrapAround: Boolean = false,
 )
 
 /**
@@ -126,20 +127,34 @@ class AutoFailoverCascade(
     ): FailoverAction {
         if (!request.allowAgentSwitch) return FailoverAction.Exhausted
         request.currentRuntimeId?.let { exhaustedRuntimes[it] = now + cooldownMs }
-        val nextRuntime =
+        val sortedRuntimes =
             request.availableRuntimes
-                .filter { it.id != request.currentRuntimeId && it.id !in exhaustedRuntimes }
                 .sortedWith(compareByDescending<RuntimeCandidate> { it.priority }.thenBy { it.label.lowercase() })
-                .firstOrNull()
-                ?: return FailoverAction.Exhausted
+        var nextRuntime = sortedRuntimes.firstOrNull { it.id != request.currentRuntimeId && it.id !in exhaustedRuntimes }
+        var reason = "runtime-exhausted"
+        if (nextRuntime == null && request.allowWrapAround && sortedRuntimes.size > 1) {
+            // Wrap around smoothly: Agent 1 -> Agent 2 -> Agent 3 -> Agent 1 (bounded by maxHops).
+            exhaustedRuntimes.clear()
+            exhaustedModels.clear()
+            exhaustedProviders.clear()
+            val currentIdx = sortedRuntimes.indexOfFirst { it.id == request.currentRuntimeId }
+            val nextIdx = if (currentIdx >= 0) (currentIdx + 1) % sortedRuntimes.size else 0
+            nextRuntime = sortedRuntimes[nextIdx]
+            reason = "runtime-round-robin"
+        }
+        nextRuntime ?: return FailoverAction.Exhausted
         hopCount++
         return FailoverAction.SwitchAgent(
             runtimeId = nextRuntime.id,
             agentLabel = nextRuntime.label,
             hop = hopCount,
-            reason = "runtime-exhausted",
+            reason = reason,
         )
     }
+
+    /** Returns the display-ordered continuous agent rotation chain (1 -> 2 -> 3 -> ...). */
+    fun orderedRotationChain(runtimes: List<RuntimeCandidate>): List<RuntimeCandidate> =
+        runtimes.sortedWith(compareByDescending<RuntimeCandidate> { it.priority }.thenBy { it.label.lowercase() })
 
     private fun markCurrentExhausted(
         providerId: String?,

@@ -180,6 +180,15 @@ object BuiltInSkillsCatalog {
                         "- Respond concisely in the user's language (Arabic/English) with verified facts and clear steps.\n" +
                         "- Separate confirmed outcomes from limitations; never invent metrics or test results.",
             ),
+            BuiltInSkill(
+                id = "blood_lang_engineer",
+                category = SkillCategory.ARCH,
+                titleEn = "Blood Language Engineer",
+                titleAr = "مهندس لغة Blood (anomalyco/blood)",
+                summaryEn = "Builds, checks, tests, and targets native/Wasm apps in Blood.",
+                summaryAr = "يكتب ويبني ويختبر مشاريع Blood الأصلية وWebAssembly بسرعة عالية.",
+                promptBlock = com.yugahashimoto.andcode.core.agents.BloodToolchainCatalog.skillPromptBlock,
+            ),
         )
 
     fun filter(

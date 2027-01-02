@@ -64,16 +64,7 @@ fun LiveStreamingCodeCard(
     val clipboard = LocalClipboardManager.current
     val lineCount = remember(content) { if (content.isEmpty()) 0 else content.count { it == '\n' } + 1 }
 
-    LaunchedEffect(isStreaming) {
-        expanded = isStreaming
-    }
-
-    val pulseAlpha by rememberInfiniteTransition(label = "live_dot").animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
-        label = "live_alpha",
-    )
+    LaunchedEffect(isStreaming) { expanded = isStreaming }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -81,69 +72,101 @@ fun LiveStreamingCodeCard(
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
     ) {
         Column {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { expanded = !expanded }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(8.dp)
-                            .alpha(if (isStreaming) pulseAlpha else 1f)
-                            .clip(CircleShape)
-                            .background(if (isStreaming) Color(0xFF10B981) else MaterialTheme.colorScheme.outline),
-                )
-                Text(
-                    text = fileName,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = "$lineCount L",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                IconButton(
-                    onClick = { clipboard.setText(AnnotatedString(content)) },
-                    modifier = Modifier.size(28.dp),
-                ) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                }
-                Icon(
-                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            AnimatedVisibility(
+            LiveStreamingCardHeader(
+                fileName = fileName,
+                lineCount = lineCount,
+                isStreaming = isStreaming,
+                expanded = expanded,
+                onToggle = { expanded = !expanded },
+                onCopy = { clipboard.setText(AnnotatedString(content)) },
+            )
+            LiveStreamingCardBody(
                 visible = expanded && content.isNotEmpty(),
-                enter = expandVertically(),
-                exit = shrinkVertically(),
-            ) {
-                val scroll = rememberScrollState()
-                LaunchedEffect(content.length) {
-                    if (isStreaming) scroll.animateScrollTo(scroll.maxValue)
-                }
-                Text(
-                    text = content,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 260.dp)
-                            .verticalScroll(scroll)
-                            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                )
-            }
+                content = content,
+                isStreaming = isStreaming,
+            )
         }
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun LiveStreamingCardHeader(
+    fileName: String,
+    lineCount: Int,
+    isStreaming: Boolean,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onCopy: () -> Unit,
+) {
+    val pulseAlpha by rememberInfiniteTransition(label = "live_dot").animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
+        label = "live_alpha",
+    )
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggle)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(8.dp)
+                    .alpha(if (isStreaming) pulseAlpha else 1f)
+                    .clip(CircleShape)
+                    .background(if (isStreaming) Color(0xFF10B981) else MaterialTheme.colorScheme.outline),
+        )
+        Text(
+            text = fileName,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = "$lineCount L",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        IconButton(onClick = onCopy, modifier = Modifier.size(28.dp)) {
+            Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+        }
+        Icon(
+            imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+@Composable
+private fun LiveStreamingCardBody(
+    visible: Boolean,
+    content: String,
+    isStreaming: Boolean,
+) {
+    AnimatedVisibility(visible = visible, enter = expandVertically(), exit = shrinkVertically()) {
+        val scroll = rememberScrollState()
+        LaunchedEffect(content.length) {
+            if (isStreaming) scroll.animateScrollTo(scroll.maxValue)
+        }
+        Text(
+            text = content,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 260.dp)
+                    .verticalScroll(scroll)
+                    .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+        )
     }
 }

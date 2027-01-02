@@ -47,22 +47,24 @@ object ApkTempUploader {
                 setRequestProperty("Max-Days", "3")
             }
         try {
-            connection.outputStream.use { out ->
-                file.inputStream().use { input ->
-                    val buffer = ByteArray(BUFFER_SIZE)
-                    var read = input.read(buffer)
-                    while (read >= 0) {
-                        out.write(buffer, 0, read)
-                        read = input.read(buffer)
-                    }
-                }
-            }
+            streamFileToConnection(file, connection)
             check(connection.responseCode in 200..299) { "Upload failed with HTTP ${connection.responseCode}" }
             val body = connection.inputStream.bufferedReader().use { it.readText().trim() }
             check(body.startsWith("http")) { "Unexpected host response: $body" }
             return body
         } finally {
             connection.disconnect()
+        }
+    }
+
+    private fun streamFileToConnection(
+        file: File,
+        connection: HttpURLConnection,
+    ) {
+        connection.outputStream.use { out ->
+            file.inputStream().use { input ->
+                input.copyTo(out, BUFFER_SIZE)
+            }
         }
     }
 }

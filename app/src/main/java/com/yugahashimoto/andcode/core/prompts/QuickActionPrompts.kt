@@ -58,5 +58,12 @@ object QuickActionPrompts {
                 promptEn = "Audit API key handling, shell escaping, URL validation, and storage permissions for vulnerabilities.",
                 promptAr = "افحص حماية مفاتيح API والمدخلات والروابط وصلاحيات التخزين بحثاً عن أي ثغرات وأصلحها.",
             ),
+            QuickActionPrompt(
+                id = "blood_build_check",
+                titleEn = "Blood Check & Build",
+                titleAr = "فحص وبناء Blood",
+                promptEn = "Inspect .blood files, run blood test, blood check, and blood lint, and fix any diagnostics cleanly.",
+                promptAr = "افحص ملفات .blood وشغّل blood test وblood check وblood lint وأصلح أي أخطاء بدقة.",
+            ),
         )
 }
